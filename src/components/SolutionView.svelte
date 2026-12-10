@@ -1,0 +1,142 @@
+<script lang="ts">
+  import type { Solution } from '../core/types';
+  import Tex from './Tex.svelte';
+  import DistChart from './DistChart.svelte';
+  import { fmt, fmtP } from '../core/utils/format';
+
+  let { s }: { s: Solution } = $props();
+  let copied = $state(false);
+
+  async function copyR() {
+    try {
+      await navigator.clipboard.writeText(s.rCode);
+      copied = true;
+      setTimeout(() => (copied = false), 1500);
+    } catch { /* pano erişimi yoksa sessiz geç */ }
+  }
+</script>
+
+<section class="summary" class:reject={s.decision === 'reject'}>
+  <div class="kpi"><span>İstatistik</span><strong><Tex src={s.statistic.tex} /></strong></div>
+  <div class="kpi"><span>p-değeri</span><strong>{fmtP(s.pValue)}</strong></div>
+  <div class="kpi"><span>Kritik değer</span><strong>{s.rejection.critical}</strong></div>
+  <div class="verdict">{s.decision === 'reject' ? 'H₀ reddedilir' : 'H₀ reddedilemez'}</div>
+</section>
+
+{#each s.warnings as w}
+  <div class="callout warn"><b>Dikkat:</b> {w}</div>
+{/each}
+
+<ol class="stages">
+  <li class="stage s1">
+    <h3><span class="num">1</span> Hipotezler</h3>
+    <p>{s.hypotheses.verbal}</p>
+    <Tex display src={`${s.hypotheses.h0} \\qquad ${s.hypotheses.h1}`} />
+  </li>
+
+  <li class="stage s2">
+    <h3><span class="num">2</span> İstatistiksel test ve gerekçe</h3>
+    <p><b>{s.testChoice.name}.</b> {s.testChoice.reason}</p>
+  </li>
+
+  <li class="stage s3">
+    <h3><span class="num">3</span> Anlamlılık düzeyi ve örneklem</h3>
+    <p>{s.alphaAndN.text}</p>
+  </li>
+
+  <li class="stage s4">
+    <h3><span class="num">4</span> Örnekleme dağılımı</h3>
+    <p>{s.samplingDist.text}</p>
+    {#if s.samplingDist.tex}<Tex display src={s.samplingDist.tex} />{/if}
+  </li>
+
+  <li class="stage s5">
+    <h3><span class="num">5</span> Ret bölgesi ve kritik değer</h3>
+    <p>{s.rejection.text}</p>
+    {#if s.rejection.tex}<Tex display src={s.rejection.tex} />{/if}
+    {#if s.chart}<DistChart spec={s.chart} />{/if}
+  </li>
+
+  <li class="stage s6">
+    <h3><span class="num">6</span> İşlemler, karar ve yorum</h3>
+    {#each s.steps as st}
+      <div class="substep">
+        <h4>{st.title}</h4>
+        {#if st.text}<p>{st.text}</p>{/if}
+        {#if st.table}
+          <div class="table-wrap">
+            <table>
+              <thead><tr>{#each st.table.headers as h}<th>{h}</th>{/each}</tr></thead>
+              <tbody>
+                {#each st.table.rows as row, i}
+                  <tr class={st.table.rowClass?.[i] ?? ''}>{#each row as c}<td>{c}</td>{/each}</tr>
+                {/each}
+              </tbody>
+            </table>
+          </div>
+        {/if}
+        {#if st.tex}<Tex display src={st.tex} />{/if}
+      </div>
+    {/each}
+    <div class="decision" class:reject={s.decision === 'reject'}>
+      <b>Karar ve yorum:</b> {s.interpretation}
+    </div>
+    {#if s.effectSize}<p class="muted small">Etki büyüklüğü: {s.effectSize.text}</p>{/if}
+  </li>
+</ol>
+
+<section class="rcode">
+  <div class="rhead">
+    <h3>R ile doğrula</h3>
+    <button class="ghost" onclick={copyR}>{copied ? 'Kopyalandı ✓' : 'Kopyala'}</button>
+  </div>
+  <pre><code>{s.rCode}</code></pre>
+</section>
+
+<style>
+  .summary {
+    display: grid; grid-template-columns: repeat(3, 1fr) auto; gap: 10px; align-items: center;
+    background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 12px 14px; margin-bottom: 12px;
+    border-left: 6px solid var(--fail);
+  }
+  .summary.reject { border-left-color: var(--rej); }
+  .kpi span { display: block; font-size: 0.75rem; color: var(--muted); }
+  .kpi strong { font-size: 1.05rem; }
+  .verdict { font-weight: 700; padding: 8px 12px; border-radius: 999px; background: #e2e8f0; color: #334155; white-space: nowrap; }
+  .summary.reject .verdict { background: #ffe4e6; color: #be123c; }
+  @media (max-width: 560px) {
+    .summary { grid-template-columns: 1fr 1fr; }
+    .verdict { grid-column: 1 / -1; text-align: center; }
+  }
+
+  .stages { list-style: none; padding: 0; margin: 0; display: grid; gap: 12px; min-width: 0; }
+  .stages > li { min-width: 0; }
+  .stage { background: var(--card); border: 1px solid var(--line); border-left: 5px solid var(--c); border-radius: 14px; padding: 12px 16px; }
+  .stage h3 { margin: 0 0 6px; font-size: 1.02rem; display: flex; align-items: center; gap: 8px; color: var(--c); }
+  .num { display: inline-grid; place-items: center; width: 24px; height: 24px; border-radius: 50%; background: var(--c); color: #fff; font-size: 0.8rem; }
+  .s1 { --c: #4f46e5; } .s2 { --c: #0d9488; } .s3 { --c: #2563eb; }
+  .s4 { --c: #7c3aed; } .s5 { --c: #e11d48; } .s6 { --c: #c2410c; }
+  .stage p { margin: 4px 0; }
+
+  .substep { border-top: 1px dashed var(--line); padding-top: 8px; margin-top: 8px; }
+  .substep:first-of-type { border-top: 0; margin-top: 0; }
+  h4 { margin: 0 0 4px; font-size: 0.92rem; }
+
+  .table-wrap { overflow-x: auto; }
+  table { border-collapse: collapse; font-size: 0.88rem; min-width: 100%; font-variant-numeric: tabular-nums; }
+  th, td { padding: 5px 9px; text-align: center; border-bottom: 1px solid var(--line); white-space: nowrap; }
+  th { background: #f8fafc; font-weight: 600; }
+  tr.pos td:last-child { color: #047857; font-weight: 600; }
+  tr.neg td:last-child { color: #be123c; font-weight: 600; }
+  tr.muted td { color: #94a3b8; text-decoration: line-through; }
+
+  .decision { margin-top: 10px; padding: 10px 12px; border-radius: 10px; background: #f1f5f9; }
+  .decision.reject { background: #fff1f2; }
+  .small { font-size: 0.85rem; }
+
+  .rcode { margin-top: 14px; background: #0f172a; color: #e2e8f0; border-radius: 14px; padding: 10px 14px; }
+  .rhead { display: flex; justify-content: space-between; align-items: center; }
+  .rcode h3 { margin: 0; font-size: 0.95rem; color: #a5b4fc; }
+  .rcode pre { margin: 8px 0 4px; overflow-x: auto; font-size: 0.82rem; line-height: 1.5; }
+  .rcode .ghost { color: #e2e8f0; border-color: #334155; }
+</style>

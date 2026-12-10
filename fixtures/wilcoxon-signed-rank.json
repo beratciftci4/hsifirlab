@@ -1,0 +1,47 @@
+[
+  {
+    "name": "Tek örneklem, kesin, H1: M > 10 (kafe örneği, 1 sıfır fark)",
+    "input": { "mode": "one", "x": [12.5, 9.8, 14.2, 11.0, 15.6, 10.0, 13.1, 8.7, 16.4, 12.9, 11.8, 9.5], "m0": 10, "alternative": "greater", "method": "exact" },
+    "expected": { "V": 59, "p": 0.00927734375, "decision": "reject" }
+  },
+  {
+    "name": "Tek örneklem, kesin, çift yönlü, n=8",
+    "input": { "mode": "one", "x": [1.2, -0.4, 2.5, 3.1, -1.7, 0.9, 2.2, -0.3], "m0": 0, "alternative": "two.sided", "method": "exact" },
+    "expected": { "V": 28, "p": 0.1953125, "decision": "fail" }
+  },
+  {
+    "name": "Tek örneklem, kesin, H1: M < 0, n=8",
+    "input": { "mode": "one", "x": [1.2, -0.4, 2.5, 3.1, -1.7, 0.9, 2.2, -0.3], "m0": 0, "alternative": "less", "method": "exact" },
+    "expected": { "V": 28, "p": 0.92578125 }
+  },
+  {
+    "name": "Eşleştirilmiş, normal + düzeltme, eşit değer + sıfır, H1: >",
+    "input": { "mode": "paired", "x": [68, 54, 79, 55, 66, 65, 80, 58, 70, 63], "y": [62, 55, 71, 48, 66, 59, 74, 52, 68, 60], "alternative": "greater", "method": "normal", "correct": true },
+    "expected": { "V": 44, "p": 0.0060368986215614436, "decision": "reject" }
+  },
+  {
+    "name": "Eşleştirilmiş, normal + düzeltme, çift yönlü",
+    "input": { "mode": "paired", "x": [68, 54, 79, 55, 66, 65, 80, 58, 70, 63], "y": [62, 55, 71, 48, 66, 59, 74, 52, 68, 60], "alternative": "two.sided", "method": "normal", "correct": true },
+    "expected": { "p": 0.012073797243122887 }
+  },
+  {
+    "name": "n=30, eşit değerli, normal + düzeltme, çift yönlü",
+    "input": { "mode": "one", "x": [0.4, 0.7, 0.13, -0.49, -0.05, -0.59, 0.46, 1.74, -0.09, -0.22, 0.89, 0.76, 0.51, -0.53, 0.37, 1.1, -0.94, -0.06, -1.5, -0.89, -1.44, 0.16, -0.87, 0.67, 0.56, 0.21, -2.12, -0.14, 0.35, 0.51], "m0": 0, "alternative": "two.sided", "method": "normal", "correct": true },
+    "expected": { "V": 243.5, "p": 0.829004128562979 }
+  },
+  {
+    "name": "n=30, normal, düzeltmesiz, çift yönlü",
+    "input": { "mode": "one", "x": [0.4, 0.7, 0.13, -0.49, -0.05, -0.59, 0.46, 1.74, -0.09, -0.22, 0.89, 0.76, 0.51, -0.53, 0.37, 1.1, -0.94, -0.06, -1.5, -0.89, -1.44, 0.16, -0.87, 0.67, 0.56, 0.21, -2.12, -0.14, 0.35, 0.51], "m0": 0, "alternative": "two.sided", "method": "normal", "correct": false },
+    "expected": { "p": 0.8209963306586536 }
+  },
+  {
+    "name": "n=30, normal + düzeltme, H1: <",
+    "input": { "mode": "one", "x": [0.4, 0.7, 0.13, -0.49, -0.05, -0.59, 0.46, 1.74, -0.09, -0.22, 0.89, 0.76, 0.51, -0.53, 0.37, 1.1, -0.94, -0.06, -1.5, -0.89, -1.44, 0.16, -0.87, 0.67, 0.56, 0.21, -2.12, -0.14, 0.35, 0.51], "m0": 0, "alternative": "less", "method": "normal", "correct": true },
+    "expected": { "p": 0.593496427234911 }
+  },
+  {
+    "name": "n=30, normal + düzeltme, H1: >",
+    "input": { "mode": "one", "x": [0.4, 0.7, 0.13, -0.49, -0.05, -0.59, 0.46, 1.74, -0.09, -0.22, 0.89, 0.76, 0.51, -0.53, 0.37, 1.1, -0.94, -0.06, -1.5, -0.89, -1.44, 0.16, -0.87, 0.67, 0.56, 0.21, -2.12, -0.14, 0.35, 0.51], "m0": 0, "alternative": "greater", "method": "normal", "correct": true },
+    "expected": { "p": 0.4145020642814895 }
+  }
+]

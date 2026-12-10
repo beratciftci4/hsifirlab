@@ -1,0 +1,62 @@
+# H₀ Lab
+
+**Hangi istatistiksel testi kullanacağını bul, testi öğren, kendi verinle sınav formatında adım adım çöz.**
+
+İstatistik bölümü öğrencileri ve istatistik dersi alan diğer bölüm öğrencileri için Türkçe, tamamen tarayıcıda çalışan bir öğrenme aracı. Fikir, ESTÜ İST311 *Parametrik Olmayan İstatistiksel Teknikler* dersinden çıktı.
+
+🔗 **Canlı:** https://beratciftci4.github.io/hsifir/
+
+## Modüller
+
+| Modül | Durum |
+|---|---|
+| 🧭 **Hangi test?** sihirbazı: soru-cevapla test önerisi, gerekçesi ve parametrik alternatifi | Geliyor |
+| 📚 **Test kütüphanesi**: varsayımlar, formüller, H₀/H₁ kalıpları, sık yapılan hatalar | ✅ |
+| 🧮 **Hesaplayıcı**: 6 aşamalı çözüm, p-değeri, kritik değer, ret bölgesi grafiği, R kodu | ✅ |
+
+### 6 aşamalı çözüm formatı
+1. Hipotezler (sözel + sembolik)
+2. İstatistiksel test ve seçilme gerekçesi
+3. Anlamlılık düzeyi ve n
+4. Örnekleme dağılımı
+5. Ret bölgesi ve kritik değer
+6. İşlem adımları (ara hesaplar görünür), karar ve bağlama dönük yorum
+
+## Testler
+
+- [x] Wilcoxon işaret sıralaması (tek örneklem / bağımlı; kesin + normal yaklaşım)
+- [ ] İşaret testi · Mann-Whitney U · Ki-kare bağımsızlık (Yates) · Kruskal-Wallis · Spearman
+- [ ] Binom · Ki-kare uyum · KS · Runs · Fisher · Medyan · McNemar · Friedman · Cochran Q · Kendall τ · Kontenjans C
+- [ ] Parametrik: z, t, F, ANOVA, Pearson
+
+## Doğruluk
+
+- Kritik değerler sabit tablolardan değil, **kesin dağılımdan** hesaplanır. Kural, ders kitabı tablolarıyla (Siegel & Castellan, Conover) aynıdır: **P(T ≤ T_tablo) ≤ α** koşulunu sağlayan en büyük değer.
+- Her test, R (`wilcox.test` vb.) ve SciPy ile üretilmiş referans değerlere karşı otomatik test edilir (`fixtures/`). Testler geçmezse site yayınlanmaz.
+- R ile kendin doğrulamak için: `Rscript scripts/generate-fixtures.R`
+
+## Teknoloji
+
+Svelte 5 · Vite · TypeScript · jStat · KaTeX · Vitest · GitHub Pages. Sunucu yok, ücretli servis yok.
+
+```bash
+npm install
+npm run dev      # http://localhost:5173
+npm test         # referans testleri
+npm run build
+```
+
+## Klasör yapısı
+
+```
+src/
+├─ core/            # framework'ten bağımsız hesap motoru (dağılımlar, sıralama, biçimlendirme)
+├─ tests/<test-id>/ # her test ayrı modül: meta.ts, compute.ts, index.ts, compute.test.ts
+├─ tests/registry.ts
+├─ components/      # SolutionView, DistChart, Tex, hesaplayıcı formları
+└─ pages/
+fixtures/           # R/SciPy referans sonuçları
+scripts/            # R doğrulama scripti
+```
+
+**Yeni test eklemek:** `src/tests/<id>/` klasörünü oluştur, `registry.ts`'e bir satır ekle.

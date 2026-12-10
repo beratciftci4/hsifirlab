@@ -1,0 +1,47 @@
+<script lang="ts">
+  import { getTest, designLabels } from '../tests/registry';
+  import TestInfo from '../components/TestInfo.svelte';
+  import OneOrPairedCalculator from '../components/OneOrPairedCalculator.svelte';
+
+  let { id }: { id: string } = $props();
+  const test = $derived(getTest(id));
+  let tab = $state<'calc' | 'info'>('calc');
+</script>
+
+{#if !test}
+  <p>Bu test bulunamadı. <a href="#/kutuphane">Kütüphaneye dön</a></p>
+{:else}
+  <header class="th">
+    <a class="back" href="#/kutuphane">← Kütüphane</a>
+    <h1>{test.meta.name}</h1>
+    <div class="tags">
+      {#each test.meta.designs as d}<span class="tag">{designLabels[d]}</span>{/each}
+      {#if test.meta.parametricAlternative}<span class="tag alt">Alternatifi: {test.meta.parametricAlternative}</span>{/if}
+    </div>
+  </header>
+
+  <div class="tabs">
+    <button class:on={tab === 'calc'} onclick={() => (tab = 'calc')}>🧮 Hesapla</button>
+    <button class:on={tab === 'info'} onclick={() => (tab = 'info')}>📘 Bilgi kartı</button>
+  </div>
+
+  {#if tab === 'info'}
+    <TestInfo meta={test.meta} />
+  {:else if test.meta.inputType === 'oneOrPaired'}
+    <OneOrPairedCalculator {test} />
+  {:else}
+    <p class="muted">Bu test için hesaplayıcı henüz hazır değil.</p>
+  {/if}
+{/if}
+
+<style>
+  .th { margin-bottom: 10px; }
+  .back { font-size: 0.88rem; color: var(--muted); text-decoration: none; }
+  h1 { margin: 4px 0 8px; font-size: 1.6rem; }
+  .tags { display: flex; flex-wrap: wrap; gap: 6px; }
+  .tag { font-size: 0.78rem; background: #eef2ff; color: #3730a3; padding: 3px 10px; border-radius: 999px; }
+  .tag.alt { background: #f0fdfa; color: #0f766e; }
+  .tabs { display: flex; gap: 6px; border-bottom: 1px solid var(--line); margin: 14px 0; }
+  .tabs button { border: 0; background: none; font: inherit; padding: 8px 12px; cursor: pointer; color: var(--muted); border-bottom: 3px solid transparent; margin-bottom: -1px; }
+  .tabs button.on { color: #312e81; font-weight: 600; border-bottom-color: #4f46e5; }
+</style>

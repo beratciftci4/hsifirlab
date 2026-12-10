@@ -1,0 +1,98 @@
+// H₀ Lab: tüm testlerin paylaştığı tipler.
+// Hesap motoru (core/ ve tests/*/compute.ts) Svelte'ten bağımsızdır.
+
+export type Alternative = 'two.sided' | 'less' | 'greater';
+
+export type Design =
+  | 'one'            // tek örneklem
+  | 'paired'         // bağımlı iki örneklem
+  | 'independent2'   // bağımsız iki örneklem
+  | 'k-independent'  // k bağımsız örneklem
+  | 'k-related'      // k bağımlı örneklem
+  | 'association';   // ilişki / korelasyon
+
+export type Scale = 'nominal' | 'ordinal' | 'interval' | 'ratio';
+
+/** Giriş bileşenini seçer: aynı tipteki testler aynı formu paylaşır. */
+export type InputType = 'oneOrPaired' | 'twoSamples' | 'kSamples' | 'contingency' | 'bivariate';
+
+export interface Hypothesis {
+  verbal: string;   // sözel kalıp
+  symbolic: string; // TeX
+}
+
+export interface TestMeta {
+  id: string;
+  name: string;
+  shortName: string;
+  purpose: string;
+  designs: Design[];
+  scales: Scale[];
+  parametricAlternative?: string;
+  assumptions: string[];
+  sampleSize: { rule: string; small: string; large: string };
+  formulas: { label: string; tex: string; note?: string }[];
+  hypotheses: Record<Alternative, Hypothesis>;
+  pitfalls: string[];
+  rNotes: string[];   // "R'da bu değer şöyle görünür" notları
+  inputType: InputType;
+}
+
+export interface TableData {
+  headers: string[];
+  rows: (string | number)[][];
+  footer?: (string | number)[];
+  /** Satır vurgulama: satır indeksi → css sınıfı */
+  rowClass?: (string | undefined)[];
+}
+
+export interface Step {
+  title: string;
+  text?: string;
+  tex?: string;
+  table?: TableData;
+}
+
+export type ChartSpec =
+  | {
+      kind: 'discrete';
+      xs: number[];
+      ps: number[];
+      reject: boolean[];
+      observed: number;
+      xLabel: string;
+    }
+  | {
+      kind: 'normal';
+      observed: number;
+      critical: number;          // pozitif z değeri
+      alternative: Alternative;
+      xLabel: string;
+    };
+
+/** Hesaplayıcı çıktısı: 6 aşamalı çözüm formatı */
+export interface Solution {
+  hypotheses: { verbal: string; h0: string; h1: string };            // 1
+  testChoice: { name: string; reason: string };                       // 2
+  alphaAndN: { alpha: number; n: number; text: string };              // 3
+  samplingDist: { text: string; tex?: string; exact: boolean };       // 4
+  rejection: { text: string; tex?: string; critical: string };        // 5
+  steps: Step[];                                                      // 6
+  statistic: { name: string; value: number; tex: string };
+  pValue: number;
+  decision: 'reject' | 'fail';
+  interpretation: string;
+  effectSize?: { name: string; value: number; text: string };
+  chart?: ChartSpec;
+  warnings: string[];
+  rCode: string;
+}
+
+/** Her test modülünün uyması gereken sözleşme */
+export interface TestModule<I = any> {
+  meta: TestMeta;
+  compute: (input: I) => Solution;
+  example?: { label: string; input: I; story: string }[];
+}
+
+export class InputError extends Error {}
