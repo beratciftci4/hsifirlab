@@ -1,5 +1,6 @@
-import { InputError, type Solution } from '../../core/types';
-import { fmt, tex, texP } from '../../core/utils/format';
+import { InputError, type Solution, type Step } from '../../core/types';
+import { pbinom } from '../../core/distributions/binomial';
+import { fmt, fmtP, tex, texP } from '../../core/utils/format';
 import { pchisqUpper, qchisqUpper } from '../../core/distributions/continuous';
 import { type BlocksInput, prepareBlocks, rMatrix } from '../_shared/blocks';
 import { decisionHead, decisionTex } from '../_shared/common';
@@ -28,6 +29,29 @@ export function compute(input: CochranInput): Solution {
   const props = C.map((c) => c / b);
   const hi = props.indexOf(Math.max(...props)), lo = props.indexOf(Math.min(...props));
 
+  let posthoc = '';
+  const extraSteps: Step[] = [];
+  if (k >= 3) {
+    const m = (k * (k - 1)) / 2;
+    const rows: (string | number)[][] = [], rowClass: (string | undefined)[] = [], sig: string[] = [];
+    for (let i = 0; i < k; i++) for (let j = i + 1; j < k; j++) {
+      const b10 = data.filter((r) => r[i] === 1 && r[j] === 0).length, b01 = data.filter((r) => r[i] === 0 && r[j] === 1).length;
+      const nn = b10 + b01;
+      const p = nn === 0 ? 1 : Math.min(1, 2 * pbinom(Math.min(b10, b01), nn, 0.5));
+      const padj = Math.min(1, m * p);
+      const s = padj <= alpha;
+      if (s) sig.push(`${treatments[i]} – ${treatments[j]}`);
+      rows.push([`${treatments[i]} – ${treatments[j]}`, b10, b01, fmtP(p), fmtP(padj), s ? 'Farklı' : '—']);
+      rowClass.push(s ? 'hl' : undefined);
+    }
+    extraSteps.push({
+      title: `Çoklu karşılaştırma (ikili kesin McNemar, Bonferroni, m = ${m})`,
+      text: reject ? 'H₀ reddedildiği için koşul çiftleri karşılaştırılır. b: 1→0, c: 0→1 değişen blok sayısı.' : 'H₀ reddedilmediği için çoklu karşılaştırma yorumlanmaz.',
+      table: { headers: ['Çift', 'b', 'c', 'p', 'p (Bonferroni)', 'Sonuç'], rows, rowClass },
+    });
+    if (reject) posthoc = sig.length ? ` İkili karşılaştırmalarda farklı olan çiftler: ${sig.join(', ')}.` : ' Bonferroni düzeltmeli ikili karşılaştırmalarda hiçbir çift anlamlı çıkmadı.';
+  }
+
   return {
     hypotheses: {
       verbal: `H₀: "1" oranı ${treatments.join(', ')} koşullarında eşittir. H₁: En az bir koşulun oranı farklıdır.`,
@@ -55,12 +79,13 @@ export function compute(input: CochranInput): Solution {
         title: 'p-değeri ve karşılaştırma',
         tex: `p = P(\\chi^2_{${df}} \\ge ${tex(Q, 4)}) ${texP(pValue)} \\qquad Q = ${tex(Q, 3)} ${Q >= crit ? '\\ge' : '<'} ${tex(crit, 3)} \\;\\Rightarrow\\; ${decisionTex(reject)}`,
       },
+      ...extraSteps,
     ],
     statistic: { name: 'Q', value: Q, tex: `Q = ${tex(Q, 3)}` },
     pValue,
     decision: reject ? 'reject' : 'fail',
     interpretation: `${decisionHead(alpha, pValue, reject)} Koşullar arasında "1" oranının farklı olduğunu söylemek için yeterli kanıt ${reject ? 'vardır' : 'yoktur'}. Oranlar: ${treatments.map((t, j) => `${t} %${fmt(100 * props[j], 1)}`).join(', ')}.` +
-      (reject ? ` En yüksek oran ${treatments[hi]}, en düşük ${treatments[lo]} koşulunda.` : ''),
+      (reject ? ` En yüksek oran ${treatments[hi]}, en düşük ${treatments[lo]} koşulunda.${posthoc}` : ''),
     chart: { kind: 'continuous', dist: 'chisq', df, observed: Q, critical: crit, alternative: 'upper', xLabel: 'Q' },
     warnings,
     rCode: [

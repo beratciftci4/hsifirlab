@@ -25,6 +25,7 @@ export const meta: TestMeta = {
     'two.sided': { verbal: 'H₀: "1" (başarı) oranı tüm koşullarda eşittir. H₁: En az bir koşulun oranı farklıdır.', symbolic: 'H_0: p_1 = p_2 = \\dots = p_k \\qquad H_1: \\exists\\, i \\neq j:\\; p_i \\neq p_j' },
   },
   pitfalls: [
+    'H₀ reddedilince hangi koşulların farklı olduğunu söylemeden bırakmak: ikili McNemar testleri Bonferroni düzeltmesiyle yapılır.',
     'Veriyi 0/1 dışında kodlamak: hücrelerde yalnızca 0 ve 1 olmalı.',
     'Paydadaki ΣRᵢ² yerine (ΣRᵢ)² yazmak.',
     'Bağımsız gruplarda kullanmak: farklı kişilerden oluşan gruplarda ki-kare (k × 2) kullanılır.',

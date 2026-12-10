@@ -22,7 +22,7 @@ export const meta: TestMeta = {
     { label: 'Kareler ortalamaları', tex: 'KO_G = \\frac{KT_G}{k - 1}, \\qquad KO_H = \\frac{KT_H}{N - k}' },
     { label: 'Test istatistiği', tex: 'F = \\frac{KO_G}{KO_H} \\;\\sim\\; F_{k-1,\\; N-k}' },
     { label: 'Etki büyüklüğü', tex: '\\eta^2 = \\frac{KT_G}{KT_T}' },
-    { label: 'Bonferroni çoklu karşılaştırma', tex: 't_{ij} = \\frac{\\bar y_i - \\bar y_j}{\\sqrt{KO_H\\left(\\frac{1}{n_i} + \\frac{1}{n_j}\\right)}}, \\quad p_{\\text{düz}} = \\min(1,\\, m \\cdot p)' },
+    { label: 'Tukey HSD çoklu karşılaştırma', tex: 'q_{ij} = \\frac{|\\bar y_i - \\bar y_j|}{\\sqrt{\\frac{KO_H}{2}\\left(\\frac{1}{n_i} + \\frac{1}{n_j}\\right)}} \\;\\sim\\; q_{k,\\,N-k}, \\qquad HSD = q_{\\alpha;\\,k,\\,N-k}\\sqrt{\\frac{KO_H}{n}}', note: 'Grup büyüklükleri eşit değilse Tukey-Kramer formülü (soldaki) kullanılır.' },
   ],
   hypotheses: {
     'two.sided': { verbal: 'H₀: Tüm grup ortalamaları eşittir. H₁: En az bir grubun ortalaması farklıdır.', symbolic: 'H_0: \\mu_1 = \\mu_2 = \\dots = \\mu_k \\qquad H_1: \\exists\\, i \\neq j:\\; \\mu_i \\neq \\mu_j' },
@@ -35,7 +35,7 @@ export const meta: TestMeta = {
   ],
   rNotes: [
     'summary(aov(deger ~ grup, data = df)) ANOVA tablosunu verir.',
-    'pairwise.t.test(deger, grup, p.adjust.method = "bonferroni") burada verilen çoklu karşılaştırmayla aynıdır; TukeyHSD(aov(...)) de yaygın kullanılır.',
+    'TukeyHSD(aov(deger ~ grup, data = df)) burada verilen Tukey HSD sonuçlarıyla aynıdır.',
   ],
   parametric: true,
   nonparametricAlternative: 'Kruskal-Wallis H testi',

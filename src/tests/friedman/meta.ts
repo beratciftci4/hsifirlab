@@ -22,6 +22,7 @@ export const meta: TestMeta = {
     { label: 'Blok içi sıralama', tex: 'R_j = \\sum_{i=1}^{b} r_{ij}, \\qquad \\sum_j R_j = \\frac{b\\,k(k+1)}{2}', note: 'Her satır kendi içinde 1\'den k\'ya sıralanır.' },
     { label: 'Test istatistiği', tex: 'F_r = \\frac{12}{b\\,k(k+1)} \\sum_{j=1}^{k} R_j^2 - 3b(k+1)' },
     { label: 'Eşit değer düzeltmeli', tex: 'F_r = \\frac{12 \\sum_j \\left(R_j - \\frac{b(k+1)}{2}\\right)^2}{b\\,k(k+1) - \\frac{\\sum (t^3 - t)}{k - 1}}' },
+    { label: 'Nemenyi çoklu karşılaştırma', tex: 'CD = \\frac{q_{\\alpha;\\,k,\\,\\infty}}{\\sqrt{2}}\\sqrt{\\frac{k(k+1)}{6b}}', note: 'İki koşulun ortalama sıraları arasındaki fark CD\'yi aşarsa çift farklıdır.' },
     { label: 'Kendall uyum katsayısı', tex: 'W = \\frac{F_r}{b(k - 1)}', note: 'Etki büyüklüğü: 0 (uyum yok) – 1 (tam uyum).' },
   ],
   hypotheses: {

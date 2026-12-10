@@ -48,7 +48,7 @@
         mode, alternative, alpha, method, correct,
         x: parseNumbers(xText, mode === 'paired' ? (xName || 'X') : 'Veri'),
         y: mode === 'paired' ? parseNumbers(yText, yName || 'Y') : undefined,
-        m0: mode === 'one' ? parseNumber(m0Text, isMean ? 'μ₀' : 'M₀') : 0,
+        m0: mode === 'one' && !test.meta.controls?.noRef ? parseNumber(m0Text, isMean ? 'μ₀' : 'M₀') : 0,
         sigma: showSigma ? parseNumber(sigmaText, 'σ') : undefined,
         labels: { variable, unit, x: xName, y: yName },
       };
@@ -73,7 +73,7 @@
       <textarea rows="3" bind:value={xText} placeholder="12,5  9,8  14,2  11  15,6 …"></textarea>
     </label>
     <div class="grid3">
-      <label><span>{isMean ? 'Test edilen ortalama (μ₀)' : 'Test edilen medyan (M₀)'}</span><input inputmode="decimal" bind:value={m0Text} /></label>
+      {#if !test.meta.controls?.noRef}<label><span>{isMean ? 'Test edilen ortalama (μ₀)' : 'Test edilen medyan (M₀)'}</span><input inputmode="decimal" bind:value={m0Text} /></label>{/if}
       <label><span>Değişken adı <small class="muted">(yorum için)</small></span><input bind:value={variable} placeholder="ör. bekleme süresi" /></label>
       <label><span>Birim</span><input bind:value={unit} placeholder="ör. dk" /></label>
     </div>

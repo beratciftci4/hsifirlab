@@ -1,6 +1,7 @@
 import type { Solution, Step } from '../../core/types';
 import { rankAverage, tieGroups } from '../../core/utils/rank';
-import { fmt, tex, texP } from '../../core/utils/format';
+import { fmt, fmtP, tex, texP } from '../../core/utils/format';
+import { ptukey, qtukey } from '../../core/distributions/tukey';
 import { pchisqUpper, qchisqUpper } from '../../core/distributions/continuous';
 import { friedmanExact, upperTail, upperCritical, binDist } from '../../core/distributions/rankExact';
 import type { ChartSpec } from '../../core/types';
@@ -68,6 +69,30 @@ export function compute(input: FriedmanInput): Solution {
     },
   ];
 
+  let posthoc = '';
+  if (k >= 3) {
+    const se = Math.sqrt((k * (k + 1)) / (6 * b));
+    const cd = (qtukey(1 - alpha, k, Infinity) / Math.SQRT2) * se;
+    const rows: (string | number)[][] = [], rowClass: (string | undefined)[] = [], sig: string[] = [];
+    for (let i = 0; i < k; i++) for (let j = i + 1; j < k; j++) {
+      const diff = (R[i] - R[j]) / b;
+      const z = Math.abs(diff) / se;
+      const p = Math.max(0, 1 - ptukey(z * Math.SQRT2, k, Infinity));
+      const s = p <= alpha;
+      if (s) sig.push(`${treatments[i]} – ${treatments[j]}`);
+      rows.push([`${treatments[i]} – ${treatments[j]}`, fmt(diff, 3), fmt(z, 3), fmtP(p), s ? 'Farklı' : '—']);
+      rowClass.push(s ? 'hl' : undefined);
+    }
+    steps.push({
+      title: 'Çoklu karşılaştırma (Nemenyi)',
+      text: (reject ? 'H₀ reddedildiği için koşul çiftleri karşılaştırılır.' : 'H₀ reddedilmediği için çoklu karşılaştırma yorumlanmaz.') +
+        ` Ortalama sıralar arasındaki fark kritik farkı (CD = ${fmt(cd, 3)}) aşarsa çift farklıdır.`,
+      tex: `CD = \\frac{q_{\\alpha;\\,k,\\,\\infty}}{\\sqrt{2}} \\sqrt{\\frac{k(k+1)}{6b}} = ${tex(cd, 3)}`,
+      table: { headers: ['Çift', 'R̄ᵢ − R̄ⱼ', 'z', 'p (Nemenyi)', 'Sonuç'], rows, rowClass },
+    });
+    if (reject) posthoc = sig.length ? ` Nemenyi testine göre farklı olan çiftler: ${sig.join(', ')}.` : ' Nemenyi testinde hiçbir çift anlamlı çıkmadı.';
+  }
+
   return {
     hypotheses: {
       verbal: `H₀: ${treatments.join(', ')} koşullarında ${varName} medyanları eşittir. H₁: En az bir koşulun medyanı farklıdır.`,
@@ -89,11 +114,11 @@ export function compute(input: FriedmanInput): Solution {
     pValue,
     decision: reject ? 'reject' : 'fail',
     interpretation: `${decisionHead(alpha, pValue, reject)} Koşullar arasında ${varName} bakımından fark olduğunu söylemek için yeterli kanıt ${reject ? 'vardır' : 'yoktur'}.` +
-      (reject ? ` En yüksek sıra toplamı ${treatments[hi]} (${fmt(R[hi])}), en düşük ${treatments[lo]} (${fmt(R[lo])}).` : ''),
+      (reject ? ` En yüksek sıra toplamı ${treatments[hi]} (${fmt(R[hi])}), en düşük ${treatments[lo]} (${fmt(R[lo])}).${posthoc}` : ''),
     effectSize: { name: 'W', value: W, text: `Kendall W = ${fmt(W, 3)} (${effectLabel(W, [0.1, 0.3, 0.5])} etki)` },
     chart: exact ? exactChart(dist!, Fr, crit) : { kind: 'continuous', dist: 'chisq', df, observed: Fr, critical: crit, alternative: 'upper', xLabel: 'F_r' },
     warnings,
-    rCode: [rMatrix(data, blocks, treatments), 'friedman.test(veri)'].join('\n'),
+    rCode: [rMatrix(data, blocks, treatments), 'friedman.test(veri)', ...(k >= 3 ? ['PMCMRplus::frdAllPairsNemenyiTest(veri)   # Nemenyi çoklu karşılaştırma'] : [])].join('\n'),
   };
 }
 

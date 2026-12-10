@@ -2,6 +2,7 @@ import { InputError, type Alternative, type Solution, type Step } from '../../co
 import { fmt, tex } from '../../core/utils/format';
 import { qnorm } from '../../core/distributions/normal';
 import { ALT_TEX, decisionHead, mean, rVec, tTest } from '../_shared/common';
+import { assumptionCheck } from '../_shared/assumptions';
 
 export interface PearsonInput {
   x: number[];
@@ -33,7 +34,8 @@ export function compute(input: PearsonInput): Solution {
     ci = [Math.tanh(z - h), Math.tanh(z + h)];
   }
 
-  const steps: Step[] = [];
+  const chk = assumptionCheck([{ name: xName, values: x }, { name: yName, values: y }], { alternative: 'Spearman ya da Kendall korelasyonu' });
+  const steps: Step[] = [chk.step];
   if (n <= 30) steps.push({
     title: 'Sapmalar ve çarpımlar',
     table: {
@@ -67,7 +69,7 @@ export function compute(input: PearsonInput): Solution {
     interpretation: `${decisionHead(alpha, res.p, res.reject)} ${xName} ile ${yName} arasında ${{ 'two.sided': 'doğrusal bir ilişki', greater: 'pozitif doğrusal bir ilişki', less: 'negatif doğrusal bir ilişki' }[alternative]} olduğunu söylemek için yeterli kanıt ${res.reject ? 'vardır' : 'yoktur'}. İlişki ${strength}, ${r >= 0 ? 'pozitif' : 'negatif'}: r = ${fmt(r, 3)}; r² = ${fmt(r * r, 3)} (${yName} değişkenliğinin %${fmt(100 * r * r, 1)}'i ${xName} ile doğrusal olarak açıklanıyor).`,
     effectSize: { name: 'r', value: r, text: `r = ${fmt(r, 3)} (${strength}); belirtme katsayısı r² = ${fmt(r * r, 3)}` },
     chart: { kind: 'continuous', dist: 't', df, observed: t, critical: res.tc, alternative, xLabel: 't' },
-    warnings: [],
+    warnings: chk.warnings,
     rCode: [`x <- ${rVec(x)}   # ${xName}`, `y <- ${rVec(y)}   # ${yName}`, `cor.test(x, y, method = "pearson", alternative = "${alternative}", conf.level = ${1 - alpha})`].join('\n'),
   };
 }

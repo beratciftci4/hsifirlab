@@ -3,6 +3,7 @@ import { fmt, tex } from '../../core/utils/format';
 import { qt } from '../../core/distributions/continuous';
 import { qnorm } from '../../core/distributions/normal';
 import { names } from '../_shared/location';
+import { assumptionCheck } from '../_shared/assumptions';
 import { ALT_TEX, cap, decisionHead, effectLabel, mean, normalTest, rVec, tTest } from '../_shared/common';
 
 export interface TOneInput {
@@ -43,13 +44,13 @@ export function compute(input: TOneInput): Solution {
   const ciQ = useZ ? qnorm(1 - alpha / 2) : qt(1 - alpha / 2, df);
   const ci = [xbar - ciQ * se, xbar + ciQ * se];
 
-  const warnings: string[] = [];
-  if (n < 30) warnings.push(`n = ${n} < 30: test ${mode === 'paired' ? 'farkların' : 'verinin'} normal dağıldığını varsayar. Normallik şüpheliyse Wilcoxon işaret sıralaması testini kullanın.`);
+  const chk = assumptionCheck([{ name: mode === 'paired' ? 'farklar (d)' : 'veri', values: d }], { alternative: 'Wilcoxon işaret sıralaması testi' });
+  const warnings: string[] = [...chk.warnings];
 
   const sym = mode === 'paired' ? 'd' : 'x';
   const mu = mode === 'paired' ? '\\mu_D' : '\\mu';
   const ref = tex(m0);
-  const steps: Step[] = [];
+  const steps: Step[] = [chk.step];
   if (n <= 30) steps.push({
     title: mode === 'paired' ? 'Farklar' : 'Veri',
     table: {

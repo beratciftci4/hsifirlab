@@ -2,6 +2,7 @@ import { InputError, type Alternative, type Solution, type Step } from '../../co
 import { fmt, tex } from '../../core/utils/format';
 import { qt } from '../../core/distributions/continuous';
 import { fTest } from '../f-test/compute';
+import { assumptionCheck } from '../_shared/assumptions';
 import { ALT_TEX, decisionHead, effectLabel, mean, rVec, tTest, variance } from '../_shared/common';
 
 export interface TIndInput {
@@ -32,6 +33,8 @@ export function compute(input: TIndInput): Solution {
     },
   }];
 
+  const chk = assumptionCheck([{ name: g1, values: x }, { name: g2, values: y }], { levene: true, alternative: 'Mann-Whitney U testi' });
+  steps.push(chk.step);
   let method = input.method;
   if (method === 'auto') {
     const f = fTest(x, y, 'two.sided', 0.05);
@@ -70,8 +73,7 @@ export function compute(input: TIndInput): Solution {
 
   const pooledSd = Math.sqrt(((n1 - 1) * v1 + (n2 - 1) * v2) / (n1 + n2 - 2));
   const d = (m1 - m2) / pooledSd;
-  const warnings: string[] = [];
-  if (n1 < 30 || n2 < 30) warnings.push('Gruplardan en az birinde n < 30: test normallik varsayar. Şüpheliyse Mann-Whitney U testini kullanın.');
+  const warnings: string[] = chk.warnings.filter((w) => !w.startsWith('Levene') || method === 'student');
   const isWelch = method === 'welch';
 
   return {

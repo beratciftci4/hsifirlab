@@ -1,7 +1,9 @@
 import { InputError, type Solution, type Step } from '../../core/types';
 import { fmt, fmtP, tex, texP } from '../../core/utils/format';
-import { pf, qf, pt } from '../../core/distributions/continuous';
+import { pf, qf } from '../../core/distributions/continuous';
+import { ptukey, qtukey } from '../../core/distributions/tukey';
 import { decisionHead, decisionTex, effectLabel, mean, rStr, rVec } from '../_shared/common';
+import { assumptionCheck } from '../_shared/assumptions';
 
 export interface AnovaInput {
   groups: { name?: string; values: number[] }[];
@@ -36,7 +38,9 @@ export function compute(input: AnovaInput): Solution {
   const reject = pValue <= alpha + 1e-12;
   const eta2 = ssb / sst;
 
+  const chk = assumptionCheck(groups.map((g, j) => ({ name: names[j], values: g.values })), { levene: true, alternative: 'Kruskal-Wallis H testi' });
   const steps: Step[] = [
+    chk.step,
     {
       title: 'Grup istatistikleri',
       table: {
@@ -66,23 +70,26 @@ export function compute(input: AnovaInput): Solution {
 
   let posthoc = '';
   if (k >= 3) {
-    const m = (k * (k - 1)) / 2;
+    const qc = qtukey(1 - alpha, k, df2);
+    const equalN = ns.every((n) => n === ns[0]);
     const rows: (string | number)[][] = [], rowClass: (string | undefined)[] = [], sig: string[] = [];
     for (let i = 0; i < k; i++) for (let j = i + 1; j < k; j++) {
-      const t = (means[i] - means[j]) / Math.sqrt(msw * (1 / ns[i] + 1 / ns[j]));
-      const p = 2 * (1 - pt(Math.abs(t), df2));
-      const padj = Math.min(1, m * p);
-      const s = padj <= alpha;
+      const se = Math.sqrt((msw / 2) * (1 / ns[i] + 1 / ns[j]));
+      const q = Math.abs(means[i] - means[j]) / se;
+      const p = Math.max(0, 1 - ptukey(q, k, df2));
+      const s = p <= alpha;
       if (s) sig.push(`${names[i]} – ${names[j]}`);
-      rows.push([`${names[i]} – ${names[j]}`, fmt(means[i] - means[j], 4), fmt(t, 3), fmtP(p), fmtP(padj), s ? 'Farklı' : '—']);
+      rows.push([`${names[i]} – ${names[j]}`, fmt(means[i] - means[j], 4), fmt(q, 3), fmtP(p), s ? 'Farklı' : '—']);
       rowClass.push(s ? 'hl' : undefined);
     }
     steps.push({
-      title: `Çoklu karşılaştırma (Bonferroni, m = ${m})`,
-      text: reject ? 'H₀ reddedildiği için grup çiftleri karşılaştırılır.' : 'H₀ reddedilmediği için çoklu karşılaştırma yorumlanmaz.',
-      table: { headers: ['Çift', 'Fark', 't', 'p', 'p (Bonferroni)', 'Sonuç'], rows, rowClass },
+      title: 'Çoklu karşılaştırma (Tukey HSD)',
+      text: (reject ? 'H₀ reddedildiği için grup çiftleri karşılaştırılır.' : 'H₀ reddedilmediği için çoklu karşılaştırma yorumlanmaz.') +
+        ` Kritik değer q(${fmt(alpha)}; ${k}, ${df2}) = ${fmt(qc, 3)}` + (equalN ? `; HSD = q·√(KO_H/n) = ${fmt(qc * Math.sqrt(msw / ns[0]), 4)} (ortalama farkı bundan büyükse çift farklıdır).` : '.'),
+      tex: `q_{ij} = \\frac{|\\bar y_i - \\bar y_j|}{\\sqrt{\\frac{KO_H}{2}\\left(\\frac{1}{n_i} + \\frac{1}{n_j}\\right)}}`,
+      table: { headers: ['Çift', 'Fark', 'q', 'p (Tukey)', 'Sonuç'], rows, rowClass },
     });
-    if (reject) posthoc = sig.length ? ` Farklı olan çiftler: ${sig.join(', ')}.` : ' Bonferroni düzeltmesinden sonra hiçbir çift anlamlı çıkmadı.';
+    if (reject) posthoc = sig.length ? ` Tukey HSD'ye göre farklı olan çiftler: ${sig.join(', ')}.` : ' Tukey HSD testinde hiçbir çift anlamlı çıkmadı.';
   }
 
   const hi = means.indexOf(Math.max(...means)), lo = means.indexOf(Math.min(...means));
@@ -102,13 +109,13 @@ export function compute(input: AnovaInput): Solution {
     interpretation: `${decisionHead(alpha, pValue, reject)} Grupların ${varName} ortalamalarından en az birinin farklı olduğunu söylemek için yeterli kanıt ${reject ? 'vardır' : 'yoktur'}.` + (reject ? ` En yüksek ortalama ${names[hi]} (${fmt(means[hi], 3)}), en düşük ${names[lo]} (${fmt(means[lo], 3)}).${posthoc}` : ''),
     effectSize: { name: 'η²', value: eta2, text: `η² = KT_G / KT_T = ${fmt(eta2, 3)} (${effectLabel(eta2, [0.01, 0.06, 0.14])} etki; ölçüt 0,01 / 0,06 / 0,14)` },
     chart: { kind: 'continuous', dist: 'f', df: df1, df2, observed: F, critical: crit, alternative: 'upper', xLabel: 'F' },
-    warnings: [],
+    warnings: chk.warnings,
     rCode: [
       ...groups.map((g, j) => `g${j + 1} <- ${rVec(g.values)}   # ${names[j]}`),
       `df <- data.frame(deger = c(${groups.map((_, j) => `g${j + 1}`).join(', ')}),`,
       `                 grup = factor(rep(c(${names.map(rStr).join(', ')}), c(${ns.join(', ')}))))`,
       'summary(aov(deger ~ grup, data = df))',
-      'pairwise.t.test(df$deger, df$grup, p.adjust.method = "bonferroni")',
+      'TukeyHSD(aov(deger ~ grup, data = df))',
     ].join('\n'),
   };
 }

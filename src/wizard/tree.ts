@@ -31,7 +31,7 @@ export type Node = Question | Result;
 const SCALE_HELP =
   'Nominal: yalnızca kategori (cinsiyet, evet/hayır). Sıralayıcı: sıralanabilir ama aralıklar eşit değil (memnuniyet 1–5, sıralama). Aralıklı/oranlı: ölçülen sayısal değer (puan, süre, ağırlık).';
 const NORMAL_HELP =
-  'Histogram/Q-Q grafiği ya da Shapiro-Wilk testiyle (p > 0,05) karar verilir. n ≥ 30 ise merkezi limit teoremi sayesinde ortalamaya dayalı testler genellikle güvenlidir.';
+  'Histogram/Q-Q grafiği ya da Shapiro-Wilk testiyle (p > 0,05) karar verilir; varyans eşitliği Levene testiyle kontrol edilir (ikisi de Testler sayfasında). n ≥ 30 ise merkezi limit teoremi sayesinde ortalamaya dayalı testler genellikle güvenlidir.';
 
 export const START = 'start';
 
@@ -39,12 +39,22 @@ export const tree: Record<string, Node> = {
   start: {
     kind: 'q', step: 'Örneklem sayısı',
     question: 'Araştırma sorunda kaç örneklem (grup ya da ölçüm) var?',
-    help: 'İki değişken arasındaki ilişkiyi (korelasyon) inceliyorsan son seçeneği seç.',
+    help: 'İki değişken arasındaki ilişkiyi (korelasyon, regresyon) inceliyorsan ya da bir parametrik testin varsayımlarını kontrol etmek istiyorsan son seçeneklerden birini seç.',
     options: [
       { label: 'Tek örneklem', hint: 'Bir grubu bir değere ya da dağılıma karşı test ediyorum', next: 'one-goal' },
       { label: 'İki örneklem', hint: 'İki grup ya da aynı birimlerde iki ölçüm', next: 'two-dep' },
       { label: 'k örneklem (3 veya daha fazla)', hint: 'Üç ve daha fazla grup ya da ölçüm', next: 'k-dep' },
-      { label: 'İki değişken arası ilişki', hint: 'Korelasyon / bağımlılık', next: 'assoc-scale' },
+      { label: 'İki değişken arası ilişki', hint: 'Korelasyon / regresyon / bağımlılık', next: 'assoc-scale' },
+      { label: 'Varsayım kontrolü', hint: 'Normallik ya da varyans eşitliği', next: 'assume' },
+    ],
+  },
+
+  // ---------------- VARSAYIMLAR ----------------
+  assume: {
+    kind: 'q', step: 'Varsayım', question: 'Hangi varsayımı kontrol etmek istiyorsun?',
+    options: [
+      { label: 'Normallik', hint: 'Veri (ya da farklar, artıklar) normal dağılıyor mu?', next: 'r-shapiro' },
+      { label: 'Varyansların eşitliği', hint: 'İki ya da daha fazla bağımsız grup', next: 'r-levene' },
     ],
   },
 
@@ -202,8 +212,15 @@ export const tree: Record<string, Node> = {
     kind: 'q', step: 'Normallik', question: 'İki değişkenli normallik ve doğrusal ilişki varsayılabiliyor mu?',
     help: 'Serpme diyagramına bak: ilişki doğrusal mı, belirgin aykırı değer var mı?',
     options: [
-      { label: 'Evet', next: 'r-pearson' },
+      { label: 'Evet', next: 'assoc-goal' },
       { label: 'Hayır', hint: 'aykırı değer var, normal değil ya da ilişki monoton ama doğrusal değil', next: 'r-spearman' },
+    ],
+  },
+  'assoc-goal': {
+    kind: 'q', step: 'Amaç', question: 'Amacın ne?',
+    options: [
+      { label: 'İlişkinin gücünü ve yönünü ölçmek', hint: 'İki değişken simetrik', next: 'r-pearson' },
+      { label: 'Bir değişkeni diğeriyle açıklamak / tahmin etmek', hint: 'Y bağımlı, X bağımsız', next: 'r-regression' },
     ],
   },
 
@@ -371,5 +388,20 @@ export const tree: Record<string, Node> = {
     kind: 'r', test: 'Pearson korelasyonu (parametrik)', testId: 'pearson',
     reason: 'İki sayısal değişken, iki değişkenli normallik ve doğrusal ilişki var.',
     alternatives: ['Spearman sıra korelasyonu (parametrik olmayan karşılığı)'],
+  },
+  'r-regression': {
+    kind: 'r', test: 'Basit doğrusal regresyon', testId: 'regression',
+    reason: 'Sayısal bir Y değişkeni, sayısal bir X değişkeniyle doğrusal bir denklemle açıklanıyor. Eğim t testiyle sınanır; R² açıklanan değişkenlik oranıdır.',
+    note: 'Normallik ve eşit varyans varsayımları Y için değil, artıklar için kontrol edilir.',
+  },
+  'r-shapiro': {
+    kind: 'r', test: 'Shapiro-Wilk normallik testi', testId: 'shapiro-wilk',
+    reason: 'Parametreleri veriden tahmin edilen bir normal dağılıma uyum sınanıyor. Küçük ve orta örneklemlerde en güçlü normallik testlerinden biridir.',
+    note: 'Bağımsız gruplarda her grup ayrı, eşleştirilmiş veride farklar sınanır. p > α ise normallik varsayılır.',
+  },
+  'r-levene': {
+    kind: 'r', test: 'Levene testi (medyan merkezli)', testId: 'levene',
+    reason: 'Bağımsız grupların varyanslarının eşitliği sınanıyor. Medyan merkezli Levene testi normallikten sapmaya dayanıklıdır.',
+    alternatives: ['İki varyans F testi (iki grup ve normallik varsa)'],
   },
 };

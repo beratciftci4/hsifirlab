@@ -2,6 +2,7 @@
   import type { Solution } from '../core/types';
   import Tex from './Tex.svelte';
   import DistChart from './DistChart.svelte';
+  import Scatter from './Scatter.svelte';
   import { fmt, fmtP } from '../core/utils/format';
 
   let { s }: { s: Solution } = $props();
@@ -92,6 +93,7 @@
           </div>
         {/if}
         {#if st.tex}<Tex display src={st.tex} />{/if}
+        {#if st.scatter}<Scatter spec={st.scatter} />{/if}
       </div>
     {/each}
     <div class="decision" class:reject={s.decision === 'reject'}>

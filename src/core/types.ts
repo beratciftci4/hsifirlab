@@ -48,6 +48,7 @@ export interface TestMeta {
     altLabels?: Record<Alternative, string>; // H₁ seçeneklerinin teste özel adları
     param?: 'mean' | 'median';  // tek örneklem formunda μ₀ mı M₀ mı
     sigma?: boolean;            // z yönteminde bilinen σ alanı
+    noRef?: boolean;            // tek örneklem formunda M₀/μ₀ alanını gizle
   };
 }
 
@@ -64,6 +65,16 @@ export interface Step {
   text?: string;
   tex?: string;
   table?: TableData;
+  scatter?: ScatterSpec;
+}
+
+/** Saçılım grafiği (regresyon / korelasyon) */
+export interface ScatterSpec {
+  x: number[];
+  y: number[];
+  line?: { b0: number; b1: number; label: string };
+  xLabel: string;
+  yLabel: string;
 }
 
 export type ChartSpec =
