@@ -147,6 +147,20 @@ export const generators: Record<string, { title: string; make: () => Exercise }>
       };
     },
   },
+  'two-proportions': {
+    title: 'İki oran z testi',
+    make() {
+      const n1 = pick([80, 100, 120, 150]), n2 = pick([80, 100, 120, 150]), p = pick([0.2, 0.3, 0.4]), d = pick([0, 0.08, 0.15]);
+      const x1 = Array.from({ length: n1 }, () => Math.random() < p + d).filter(Boolean).length;
+      const x2 = Array.from({ length: n2 }, () => Math.random() < p).filter(Boolean).length;
+      const alt: Alternative = pick(['two.sided', 'greater']), alpha = pick(ALPHAS);
+      return {
+        testId: 'two-proportions', data: [],
+        story: `Yeni eğitim programına katılan ${n1} çalışandan ${x1}'i, katılmayan ${n2} çalışandan ${x2}'si terfi aldı. Programa katılanların terfi oranı katılmayanlarınkinden ${altText[alt]} mı? Süreklilik düzeltmesi yapmadan z testiyle α = ${fmt(alpha)}.`,
+        input: { x1, n1, x2, n2, alternative: alt, alpha, correct: false, labels: { g1: 'Katılan', g2: 'Katılmayan', success: 'terfi' } },
+      };
+    },
+  },
   't-one': {
     title: 'Tek örneklem t testi',
     make() {

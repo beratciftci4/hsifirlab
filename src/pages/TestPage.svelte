@@ -11,6 +11,8 @@
   import BlocksCalculator from '../components/BlocksCalculator.svelte';
   import SequenceCalculator from '../components/SequenceCalculator.svelte';
   import DistributionCalculator from '../components/DistributionCalculator.svelte';
+  import TwoProportionsCalculator from '../components/TwoProportionsCalculator.svelte';
+  import TwoWayCalculator from '../components/TwoWayCalculator.svelte';
 
   let { id, mode, tab: initialTab }: { id: string; mode?: string; tab?: string } = $props();
   const test = $derived(getTest(id));
@@ -57,6 +59,10 @@
     <BlocksCalculator {test} />
   {:else if test.meta.inputType === 'sequence'}
     <SequenceCalculator {test} />
+  {:else if test.meta.inputType === 'twoWay'}
+    <TwoWayCalculator {test} />
+  {:else if test.meta.inputType === 'twoProportions'}
+    <TwoProportionsCalculator {test} />
   {:else if test.meta.inputType === 'distribution'}
     <DistributionCalculator {test} />
   {:else}

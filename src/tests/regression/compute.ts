@@ -2,7 +2,7 @@ import { InputError, type Alternative, type Solution, type Step } from '../../co
 import { fmt, fmtP, tex } from '../../core/utils/format';
 import { pf, pt as pt0, qt } from '../../core/distributions/continuous';
 import { shapiroWilk } from '../../core/distributions/shapiro';
-import { ALT_TEX, decisionHead, mean, rVec, tTest } from '../_shared/common';
+import { ALT_TEX, decisionHead, mean, rVec, tTest, pText } from '../_shared/common';
 
 export interface RegressionInput {
   x: number[];
@@ -48,8 +48,8 @@ export function compute(input: RegressionInput): Solution {
   if (n >= 3 && sse > 1e-12 * (syy || 1)) {
     const sw = shapiroWilk(e);
     const ok = sw.p > 0.05;
-    normTxt = `Artıklar için Shapiro-Wilk: W = ${fmt(sw.W, 4)}, p = ${fmtP(sw.p)} → ${ok ? 'normallik varsayılabilir' : 'normallik şüpheli'}.`;
-    if (!ok) warnings.push(`Artıklar normal dağılmıyor olabilir (Shapiro-Wilk p = ${fmtP(sw.p)}). Küçük örneklemde t ve F testlerinin sonuçları dikkatle yorumlanmalı; Spearman korelasyonu alternatif olabilir.`);
+    normTxt = `Artıklar için Shapiro-Wilk: W = ${fmt(sw.W, 4)}, ${pText(sw.p)} → ${ok ? 'normallik varsayılabilir' : 'normallik şüpheli'}.`;
+    if (!ok) warnings.push(`Artıklar normal dağılmıyor olabilir (Shapiro-Wilk ${pText(sw.p)}). Küçük örneklemde t ve F testlerinin sonuçları dikkatle yorumlanmalı; Spearman korelasyonu alternatif olabilir.`);
   }
   if (n < 5) warnings.push('Çok az gözlem var; tahminler ve testler güvenilir değildir.');
 

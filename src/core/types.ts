@@ -14,7 +14,7 @@ export type Design =
 export type Scale = 'nominal' | 'ordinal' | 'interval' | 'ratio';
 
 /** Giriş bileşenini seçer: aynı tipteki testler aynı formu paylaşır. */
-export type InputType = 'oneOrPaired' | 'twoSamples' | 'kSamples' | 'contingency' | 'bivariate' | 'proportion' | 'gof' | 'blocks' | 'sequence' | 'distribution';
+export type InputType = 'oneOrPaired' | 'twoSamples' | 'kSamples' | 'contingency' | 'bivariate' | 'proportion' | 'gof' | 'blocks' | 'sequence' | 'distribution' | 'twoProportions' | 'twoWay';
 
 export interface Hypothesis {
   verbal: string;   // sözel kalıp
@@ -66,6 +66,14 @@ export interface Step {
   tex?: string;
   table?: TableData;
   scatter?: ScatterSpec;
+  lines?: LinesSpec;
+}
+
+/** Çizgi grafiği (ör. etkileşim grafiği) */
+export interface LinesSpec {
+  xLabels: string[];
+  xTitle: string;
+  series: { label: string; ys: number[] }[];
 }
 
 /** Saçılım grafiği (regresyon / korelasyon) */

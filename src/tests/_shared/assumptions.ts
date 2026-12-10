@@ -3,6 +3,7 @@ import type { Step } from '../../core/types';
 import { shapiroWilk } from '../../core/distributions/shapiro';
 import { pf } from '../../core/distributions/continuous';
 import { fmt, fmtP } from '../../core/utils/format';
+import { pText } from './common';
 
 export function median(v: number[]) {
   const s = [...v].sort((a, b) => a - b), m = s.length >> 1;
@@ -49,7 +50,7 @@ export function assumptionCheck(groups: { name: string; values: number[] }[], op
     const ok = lev.p >= a;
     rows.push([`Levene (medyan): varyans eşitliği`, groups.reduce((s, g) => s + g.values.length, 0), `F = ${fmt(lev.F, 3)}`, fmtP(lev.p), ok ? 'varyanslar eşit varsayılabilir' : 'varyanslar farklı']);
     rowClass.push(ok ? undefined : 'hl');
-    if (!ok) warnings.push(`Levene testi varyansların eşit olmadığını gösteriyor (p = ${fmtP(lev.p)}).`);
+    if (!ok) warnings.push(`Levene testi varyansların eşit olmadığını gösteriyor (${pText(lev.p)}).`);
   }
   if (bad.length) warnings.push(`Shapiro-Wilk testine göre ${bad.join(', ')} için normallik varsayımı sağlanmıyor (α = 0,05). ${opts.alternative} daha güvenli olabilir.`);
   const step: Step = {

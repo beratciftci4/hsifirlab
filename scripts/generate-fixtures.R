@@ -132,6 +132,14 @@ for (f in oku("pearson.json")) satir3(f$name, cor.test(v(f$input$x), v(f$input$y
 cat("--- Regresyon, Shapiro-Wilk, Levene ---\n")
 for (f in oku("regression.json")) { x <- v(f$x); y <- v(f$y)
   satir3("regresyon eğim", summary(lm(y ~ x))$coefficients[2, 4], f$p) }
+for (f in oku("two-proportions.json")) { i <- f$input
+  satir3("iki oran (Yates)", prop.test(c(i$x1, i$x2), c(i$n1, i$n2), correct = TRUE)$p.value, f$p_cc)
+  satir3("iki oran (düzeltmesiz)", prop.test(c(i$x1, i$x2), c(i$n1, i$n2), correct = FALSE)$p.value, f$p_nocc) }
+for (f in oku("anova-two.json")) { c3 <- f$cells; a <- length(c3); b <- length(c3[[1]]); r <- length(c3[[1]][[1]])
+  deger <- unlist(c3); A <- factor(rep(1:a, each = b * r)); B <- factor(rep(rep(1:b, each = r), times = a))
+  tab <- summary(aov(if (r > 1) deger ~ A * B else deger ~ A + B))[[1]]
+  satir3("iki yönlü ANOVA A", tab[["Pr(>F)"]][1], f$expected$A$p)
+  if (r > 1) satir3("iki yönlü ANOVA A×B", tab[["Pr(>F)"]][3], f$expected$AB$p) }
 sw <- oku("shapiro.json")
 for (ad in names(sw$sets)) satir3(paste("Shapiro-Wilk", ad), shapiro.test(v(sw$sets[[ad]]))$p.value, sw$out[[ad]][[2]])
 for (f in oku("levene.json")) { g <- lapply(f$input$groups, function(x) v(x$values))

@@ -131,7 +131,8 @@ export const tree: Record<string, Node> = {
     kind: 'q', step: 'n / beklenen frekans', question: 'Kontenjans tablosunda beklenen frekanslar ne durumda?',
     help: 'Beklenen frekans: E = (satır toplamı × sütun toplamı) / n.',
     options: [
-      { label: 'Yeterli', hint: 'hücrelerin en fazla %20\'si 5\'ten küçük ve hiçbiri 1\'den küçük değil', next: 'r-chisq-ind' },
+      { label: 'Yeterli, iki kategori (başarı / başarısızlık) ve oranlar karşılaştırılıyor', hint: 'ör. iki grubun dönüşüm oranı; tek yönlü H₁ de kurulabilir', next: 'r-two-prop' },
+      { label: 'Yeterli (genel tablo)', hint: 'hücrelerin en fazla %20\'si 5\'ten küçük ve hiçbiri 1\'den küçük değil', next: 'r-chisq-ind' },
       { label: '2×2 tablo ve bazı beklenen frekanslar < 5', hint: 'ya da n < 20', next: 'r-fisher' },
     ],
   },
@@ -172,7 +173,8 @@ export const tree: Record<string, Node> = {
   'kind-normal': {
     kind: 'q', step: 'Normallik', question: 'Gruplarda normallik ve varyans homojenliği varsayılabiliyor mu?', help: NORMAL_HELP,
     options: [
-      { label: 'Evet', next: 'r-anova' },
+      { label: 'Evet, tek faktör (gruplar tek bir değişkene göre oluşmuş)', next: 'r-anova' },
+      { label: 'Evet, iki faktör (ör. gübre × tohum çeşidi)', hint: 'iki faktörün ana etkileri ve etkileşimi', next: 'r-anova-two' },
       { label: 'Hayır', next: 'r-kruskal' },
     ],
   },
@@ -393,6 +395,16 @@ export const tree: Record<string, Node> = {
     kind: 'r', test: 'Basit doğrusal regresyon', testId: 'regression',
     reason: 'Sayısal bir Y değişkeni, sayısal bir X değişkeniyle doğrusal bir denklemle açıklanıyor. Eğim t testiyle sınanır; R² açıklanan değişkenlik oranıdır.',
     note: 'Normallik ve eşit varyans varsayımları Y için değil, artıklar için kontrol edilir.',
+  },
+  'r-anova-two': {
+    kind: 'r', test: 'İki yönlü ANOVA', testId: 'anova-two',
+    reason: 'Sayısal bir değişken iki faktörün birleşimleriyle oluşan gruplarda karşılaştırılıyor. Her faktörün ana etkisi ve, hücrelerde tekrarlı gözlem varsa, etkileşim ayrı F testleriyle sınanır.',
+    note: 'Önce etkileşime bakılır; etkileşim anlamlıysa ana etkiler tek başına yorumlanmaz.',
+  },
+  'r-two-prop': {
+    kind: 'r', test: 'İki oran z testi', testId: 'two-proportions',
+    reason: 'İki bağımsız grupta iki kategorili bir değişkenin oranları karşılaştırılıyor ve beklenen sayılar normal yaklaşım için yeterli. Çift yönlü test 2 × 2 ki-kare testiyle aynı sonucu verir (χ² = z²); tek yönlü hipotez yalnızca z ile kurulabilir.',
+    alternatives: ['Ki-kare bağımsızlık testi (2 × 2, çift yönlü)', 'Fisher kesin testi (beklenen sayılar küçükse)'],
   },
   'r-shapiro': {
     kind: 'r', test: 'Shapiro-Wilk normallik testi', testId: 'shapiro-wilk',

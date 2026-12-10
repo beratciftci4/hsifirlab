@@ -29,11 +29,11 @@
 |---|---|
 | Tek örneklem | Binom, ki-kare uyum, Kolmogorov-Smirnov, diziler (runs), işaret, Wilcoxon işaret sıralaması |
 | Bağımlı iki örneklem | İşaret, Wilcoxon işaret sıralaması, McNemar |
-| Bağımsız iki örneklem | Mann-Whitney U, medyan, iki örneklem KS, ki-kare (2 × 2, Yates), Fisher kesin |
+| Bağımsız iki örneklem | Mann-Whitney U, medyan, iki örneklem KS, ki-kare (2 × 2, Yates), Fisher kesin, iki oran z testi |
 | k bağımsız örneklem | Kruskal-Wallis + Dunn, medyan, ki-kare r × c |
 | k bağımlı örneklem | Friedman + Nemenyi, Cochran Q + ikili McNemar |
 | İlişki | Spearman, Kendall τ, kontenjans C / Cramér V |
-| Parametrik | Tek örneklem / eşleştirilmiş t ve z, bağımsız t (Student, Welch), F (iki varyans), tek yönlü ANOVA + Tukey HSD, Pearson, basit doğrusal regresyon |
+| Parametrik | Tek örneklem / eşleştirilmiş t ve z, bağımsız t (Student, Welch), F (iki varyans), tek ve iki yönlü ANOVA (+ Tukey HSD, etkileşim grafiği), Pearson, basit doğrusal regresyon |
 | Varsayımlar | Shapiro-Wilk (normallik), Levene (varyans eşitliği); t, ANOVA ve Pearson çözümlerinde otomatik kontrol |
 
 ## Veri girişi

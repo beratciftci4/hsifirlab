@@ -24,12 +24,14 @@ import { pearson } from './pearson';
 import { shapiro } from './shapiro-wilk';
 import { leveneTest } from './levene';
 import { regression } from './regression';
+import { twoProportions } from './two-proportions';
+import { anovaTwo } from './anova-two';
 
 /**
  * Yeni test eklemek: src/tests/<id>/ klasörünü oluştur (meta.ts, compute.ts, index.ts, compute.test.ts)
  * ve aşağıdaki listeye bir satır ekle.
  */
-export const registry: TestModule[] = [binomial, chiSquareGof, ksOne, runs, signTest, wilcoxonSignedRank, mcnemar, mannWhitney, medianTest, ksTwo, chiSquareIndependence, fisher, kruskalWallis, friedman, cochranQ, spearman, kendall, tOne, tIndependent, fTestModule, anova, pearson, regression, shapiro, leveneTest];
+export const registry: TestModule[] = [binomial, chiSquareGof, ksOne, runs, signTest, wilcoxonSignedRank, mcnemar, mannWhitney, medianTest, ksTwo, chiSquareIndependence, fisher, kruskalWallis, friedman, cochranQ, spearman, kendall, tOne, tIndependent, fTestModule, anova, anovaTwo, pearson, regression, twoProportions, shapiro, leveneTest];
 
 export function getTest(id: string): TestModule | undefined {
   return registry.find((t) => t.meta.id === id);

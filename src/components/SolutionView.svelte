@@ -3,6 +3,7 @@
   import Tex from './Tex.svelte';
   import DistChart from './DistChart.svelte';
   import Scatter from './Scatter.svelte';
+  import LinePlot from './LinePlot.svelte';
   import { fmt, fmtP } from '../core/utils/format';
 
   let { s }: { s: Solution } = $props();
@@ -94,6 +95,7 @@
         {/if}
         {#if st.tex}<Tex display src={st.tex} />{/if}
         {#if st.scatter}<Scatter spec={st.scatter} />{/if}
+        {#if st.lines}<LinePlot spec={st.lines} />{/if}
       </div>
     {/each}
     <div class="decision" class:reject={s.decision === 'reject'}>
