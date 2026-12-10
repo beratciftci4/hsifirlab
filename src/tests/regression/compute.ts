@@ -61,7 +61,7 @@ export function compute(input: RegressionInput): Solution {
   });
   steps.push({
     title: 'Kareler toplamları ve katsayılar',
-    tex: `\\bar x = ${tex(mx, 4)}, \\quad \\bar y = ${tex(my, 4)}, \\quad S_{xx} = ${tex(sxx, 4)}, \\quad S_{xy} = ${tex(sxy, 4)} \\\\ b_1 = \\frac{S_{xy}}{S_{xx}} = \\frac{${tex(sxy, 4)}}{${tex(sxx, 4)}} = ${tex(b1, 4)}, \\qquad b_0 = \\bar y - b_1 \\bar x = ${tex(b0, 4)} \\\\ \\hat y = ${tex(b0, 4)} ${b1 < 0 ? '-' : '+'} ${tex(Math.abs(b1), 4)}\\,x`,
+    tex: `\\bar x = ${tex(mx, 4)}, \\quad \\bar y = ${tex(my, 4)} \\\\ S_{xx} = ${tex(sxx, 4)}, \\quad S_{xy} = ${tex(sxy, 4)} \\\\ b_1 = \\frac{S_{xy}}{S_{xx}} = \\frac{${tex(sxy, 4)}}{${tex(sxx, 4)}} = ${tex(b1, 4)} \\\\ b_0 = \\bar y - b_1 \\bar x = ${tex(b0, 4)} \\\\ \\hat y = ${tex(b0, 4)} ${b1 < 0 ? '-' : '+'} ${tex(Math.abs(b1), 4)}\\,x`,
   });
   if (n <= 25) steps.push({
     title: 'Tahminler ve artıklar',
@@ -82,7 +82,7 @@ export function compute(input: RegressionInput): Solution {
       ],
       rowClass: ['', '', 'total'],
     },
-    tex: `R^2 = \\frac{KT_R}{KT_T} = \\frac{${tex(ssr, 4)}}{${tex(syy, 4)}} = ${tex(r2, 4)}, \\qquad s = \\sqrt{KO_H} = ${tex(s, 4)}`,
+    tex: `R^2 = \\frac{KT_R}{KT_T} = \\frac{${tex(ssr, 4)}}{${tex(syy, 4)}} = ${tex(r2, 4)} \\\\ s = \\sqrt{KO_H} = ${tex(s, 4)}`,
   });
   steps.push({
     title: 'Katsayılar tablosu',
@@ -92,12 +92,12 @@ export function compute(input: RegressionInput): Solution {
         ['b₀ (sabit)', fmt(b0, 4), fmt(se0, 4), fmt(b0 / se0, 3), fmtP(p0)],
         ['b₁ (eğim)', fmt(b1, 4), fmt(se1, 4), fmt(t, 3), fmtP(Math.min(1, 2 * Math.min(pt0(t, df), 1 - pt0(t, df))))],
       ],
-      rowClass: ['muted', 'hl'],
+      rowClass: ['', 'hl'],
     },
   });
   steps.push({
     title: 'Eğim testi',
-    tex: `SH(b_1) = \\frac{s}{\\sqrt{S_{xx}}} = \\frac{${tex(s, 4)}}{\\sqrt{${tex(sxx, 4)}}} = ${tex(se1, 4)}, \\qquad t = \\frac{b_1}{SH(b_1)} = ${tex(t, 4)} \\\\ ${res.pTex}`,
+    tex: `SH(b_1) = \\frac{s}{\\sqrt{S_{xx}}} = \\frac{${tex(s, 4)}}{\\sqrt{${tex(sxx, 4)}}} = ${tex(se1, 4)} \\\\ t = \\frac{b_1}{SH(b_1)} = ${tex(t, 4)} \\\\ ${res.pTex}`,
   });
   if (normTxt) steps.push({ title: 'Varsayım kontrolü (artıklar)', text: normTxt });
 
@@ -109,13 +109,13 @@ export function compute(input: RegressionInput): Solution {
     },
     testChoice: { name: 'Basit doğrusal regresyon, eğim için t testi', reason: `${yName} (bağımlı) ile ${xName} (bağımsız) sayısal; ${yName} değişkeninin ${xName} ile doğrusal olarak açıklanıp açıklanmadığı sınanıyor.` },
     alphaAndN: { alpha, n, text: `α = ${fmt(alpha)}; n = ${n} gözlem çifti, sd = n − 2 = ${df}.` },
-    samplingDist: { exact: true, text: 'Hatalar normal dağılıyorsa ve H₀ doğruysa t istatistiği n − 2 serbestlik dereceli t dağılımına uyar.', tex: `t = \\frac{b_1}{SH(b_1)} \;\\sim\; t_{${df}}` },
+    samplingDist: { exact: true, text: 'Hatalar normal dağılıyorsa ve H₀ doğruysa t istatistiği n − 2 serbestlik dereceli t dağılımına uyar.', tex: `t = \\frac{b_1}{SH(b_1)} \\;\\sim\\; t_{${df}}` },
     rejection: { text: alternative === 'two.sided' ? 'Çift yönlü test: ret bölgesi iki kuyrukta.' : `Tek yönlü test: ret bölgesi ${alternative === 'greater' ? 'sağ' : 'sol'} kuyrukta.`, tex: `\\text{Ret bölgesi: } ${res.rejectionTex}`, critical: res.critical },
     steps,
     statistic: { name: 't', value: t, tex: `t = ${tex(t, 3)}` },
     pValue: res.p,
     decision: res.reject ? 'reject' : 'fail',
-    interpretation: `${decisionHead(alpha, res.p, res.reject)} ${res.reject ? `${xName} ${yName} değişkenini anlamlı biçimde açıklamaktadır: ${xName} 1 birim arttıkça ${yName} ortalama ${fmt(Math.abs(b1), 4)} birim ${yDir}.` : `${xName} ile ${yName} arasında anlamlı bir doğrusal ilişki gösterilemedi.`} R² = ${fmt(r2, 4)}: ${yName} değişkenliğinin %${fmt(r2 * 100, 1)} kadarı ${xName} ile açıklanmaktadır. β₁ için %${fmt((1 - alpha) * 100)} güven aralığı: [${fmt(ci[0], 4)}; ${fmt(ci[1], 4)}].`,
+    interpretation: `${decisionHead(alpha, res.p, res.reject)} ${res.reject ? `${xName}, ${yName} değişkenini anlamlı biçimde açıklamaktadır: ${xName} 1 birim arttıkça ${yName} ortalama ${fmt(Math.abs(b1), 4)} birim ${yDir}.` : `${xName} ile ${yName} arasında anlamlı bir doğrusal ilişki gösterilemedi.`} R² = ${fmt(r2, 4)}: ${yName} değişkenliğinin %${fmt(r2 * 100, 1)} kadarı ${xName} ile açıklanmaktadır. β₁ için %${fmt((1 - alpha) * 100)} güven aralığı: [${fmt(ci[0], 4)}; ${fmt(ci[1], 4)}].`,
     effectSize: { name: 'R²', value: r2, text: `R² = ${fmt(r2, 4)} (r = ${fmt(Math.sign(b1) * Math.sqrt(Math.max(0, r2)), 4)})` },
     chart: { kind: 'continuous', dist: 't', df, observed: t, critical: res.tc, alternative, xLabel: 't' },
     warnings,

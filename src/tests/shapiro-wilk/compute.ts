@@ -53,7 +53,7 @@ export function compute(input: SwInput): Solution {
   });
   steps.push({
     title: 'p-değeri ve karşılaştırma',
-    tex: `p ${texP(r.p)} \\qquad W = ${tex(r.W, 4)} ${r.W <= Wc ? '\\le' : '>'} W_{\\text{tablo}} = ${tex(Wc, 4)} \;\\Rightarrow\; ${decisionTex(reject)}`,
+    tex: `p ${texP(r.p)} \\qquad W = ${tex(r.W, 4)} ${r.W <= Wc ? '\\le' : '>'} W_{\\text{tablo}} = ${tex(Wc, 4)} \\;\\Rightarrow\\; ${decisionTex(reject)}`,
     text: 'p-değeri Royston (1995) yaklaşımıyla hesaplanır; R shapiro.test ile aynıdır.',
   });
 

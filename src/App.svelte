@@ -4,12 +4,14 @@
   import Library from './pages/Library.svelte';
   import TestPage from './pages/TestPage.svelte';
   import Wizard from './pages/Wizard.svelte';
+  import Practice from './pages/Practice.svelte';
 
   const testId = $derived(route.path.match(/^\/test\/([\w-]+)/)?.[1]);
   const query = $derived(new URLSearchParams(route.path.split('?')[1] ?? ''));
   const nav = [
     { href: '#/sihirbaz', label: 'Hangi test?', match: '/sihirbaz' },
     { href: '#/kutuphane', label: 'Testler', match: '/kutuphane' },
+    { href: '#/alistirma', label: 'Alıştırma', match: '/alistirma' },
   ];
 </script>
 
@@ -31,6 +33,8 @@
     <Library />
   {:else if route.path.startsWith('/sihirbaz')}
     <Wizard />
+  {:else if route.path.startsWith('/alistirma')}
+    <Practice />
   {:else}
     <Home />
   {/if}
@@ -47,6 +51,7 @@
   .logo sub { color: #a5b4fc; }
   nav { display: flex; gap: 4px; }
   nav a { color: #c7d2fe; text-decoration: none; padding: 6px 10px; border-radius: 8px; font-size: 0.95rem; }
+  @media (max-width: 480px) { nav { gap: 0; } nav a { padding: 6px 7px; font-size: 0.85rem; } }
   nav a.active, nav a:hover { background: rgba(255,255,255,.12); color: #fff; }
   main { padding-top: 18px; padding-bottom: 32px; min-height: 70vh; }
   .foot { font-size: 0.8rem; color: var(--muted); padding: 18px 16px 28px; border-top: 1px solid var(--line); }

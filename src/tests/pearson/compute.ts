@@ -35,7 +35,10 @@ export function compute(input: PearsonInput): Solution {
   }
 
   const chk = assumptionCheck([{ name: xName, values: x }, { name: yName, values: y }], { alternative: 'Spearman ya da Kendall korelasyonu' });
-  const steps: Step[] = [chk.step];
+  const steps: Step[] = [
+    { title: 'Saçılım grafiği', text: 'Noktaların doğrusal bir eğilim izleyip izlemediğine ve aykırı değer olup olmadığına bakılır.', scatter: { x, y, line: { b0: my - (sxy / sxx) * mx, b1: sxy / sxx, label: 'En küçük kareler doğrusu' }, xLabel: xName, yLabel: yName } },
+    chk.step,
+  ];
   if (n <= 30) steps.push({
     title: 'Sapmalar ve çarpımlar',
     table: {

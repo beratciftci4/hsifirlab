@@ -13,6 +13,7 @@
 | 🧭 **Hangi test?** sihirbazı: soru-cevapla test önerisi, gerekçesi ve parametrik alternatifi | ✅ |
 | 📚 **Test kütüphanesi**: varsayımlar, formüller, H₀/H₁ kalıpları, sık yapılan hatalar | ✅ |
 | 🧮 **Hesaplayıcı**: 6 aşamalı çözüm, p-değeri, kritik değer, ret bölgesi grafiği, R kodu, yazdır / PDF | ✅ |
+| ✏️ **Alıştırma**: rastgele soru, testi seçme, istatistiği hesaplama ve karar; anında geri bildirim ve adım adım çözüm | ✅ |
 
 ### 6 aşamalı çözüm formatı
 1. Hipotezler (sözel + sembolik)
@@ -30,9 +31,10 @@
 | Bağımlı iki örneklem | İşaret, Wilcoxon işaret sıralaması, McNemar |
 | Bağımsız iki örneklem | Mann-Whitney U, medyan, iki örneklem KS, ki-kare (2 × 2, Yates), Fisher kesin |
 | k bağımsız örneklem | Kruskal-Wallis + Dunn, medyan, ki-kare r × c |
-| k bağımlı örneklem | Friedman, Cochran Q |
+| k bağımlı örneklem | Friedman + Nemenyi, Cochran Q + ikili McNemar |
 | İlişki | Spearman, Kendall τ, kontenjans C / Cramér V |
-| Parametrik | Tek örneklem / eşleştirilmiş t ve z, bağımsız t (Student, Welch), F (iki varyans), tek yönlü ANOVA + Bonferroni, Pearson |
+| Parametrik | Tek örneklem / eşleştirilmiş t ve z, bağımsız t (Student, Welch), F (iki varyans), tek yönlü ANOVA + Tukey HSD, Pearson, basit doğrusal regresyon |
+| Varsayımlar | Shapiro-Wilk (normallik), Levene (varyans eşitliği); t, ANOVA ve Pearson çözümlerinde otomatik kontrol |
 
 ## Veri girişi
 

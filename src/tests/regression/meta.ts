@@ -24,7 +24,7 @@ export const meta: TestMeta = {
     { label: 'Kareler toplamları', tex: 'S_{xx} = \\sum (x_i - \\bar x)^2, \\qquad S_{xy} = \\sum (x_i - \\bar x)(y_i - \\bar y)' },
     { label: 'En küçük kareler tahmini', tex: 'b_1 = \\frac{S_{xy}}{S_{xx}}, \\qquad b_0 = \\bar y - b_1 \\bar x' },
     { label: 'Hata kareler ortalaması', tex: 'KO_H = s^2 = \\frac{\\sum (y_i - \\hat y_i)^2}{n - 2}' },
-    { label: 'Eğim testi', tex: 't = \\frac{b_1 - 0}{s / \\sqrt{S_{xx}}} \;\\sim\; t_{n-2}, \\qquad F = t^2 = \\frac{KO_R}{KO_H} \;\\sim\; F_{1,\\, n-2}' },
+    { label: 'Eğim testi', tex: 't = \\frac{b_1 - 0}{s / \\sqrt{S_{xx}}} \\;\\sim\\; t_{n-2}, \\qquad F = t^2 = \\frac{KO_R}{KO_H} \\;\\sim\\; F_{1,\\, n-2}' },
     { label: 'Belirlilik katsayısı', tex: 'R^2 = \\frac{KT_R}{KT_T} = 1 - \\frac{KT_H}{KT_T} = r^2' },
     { label: 'β₁ için güven aralığı', tex: 'b_1 \\pm t_{\\alpha/2;\\, n-2}\\, \\frac{s}{\\sqrt{S_{xx}}}' },
   ],

@@ -27,7 +27,7 @@ export function compute(input: LeveneInput): Solution {
     hypotheses: { verbal: `H₀: ${names.join(', ')} gruplarının ${varName} varyansları eşittir. H₁: En az bir grubun varyansı farklıdır.`, h0: `H_0: \\sigma_1^2 = ${k > 2 ? '\\dots = ' : ''}\\sigma_${k}^2`, h1: 'H_1: \\text{En az bir } \\sigma_j^2 \\text{ farklıdır}' },
     testChoice: { name: 'Levene testi (Brown-Forsythe, medyan merkezli)', reason: `${k} bağımsız grubun varyanslarının eşitliği sınanıyor. Medyan merkezli Levene testi normallikten sapmaya dayanıklı olduğu için F testine tercih edildi.` },
     alphaAndN: { alpha, n: N, text: `α = ${fmt(alpha)}; k = ${k}, N = ${N}; sd = (${r.df1}, ${r.df2}).` },
-    samplingDist: { exact: false, text: 'H₀ doğruysa W istatistiği yaklaşık F dağılımına uyar.', tex: `W \;\\dot\\sim\; F_{k-1,\\,N-k} = F_{${r.df1},\\,${r.df2}}` },
+    samplingDist: { exact: false, text: 'H₀ doğruysa W istatistiği yaklaşık F dağılımına uyar.', tex: `W \\;\\dot\\sim\\; F_{k-1,\\,N-k} = F_{${r.df1},\\,${r.df2}}` },
     rejection: { text: 'Gruplardaki sapmaların ortalamaları birbirinden uzaklaştıkça W büyür; test sağ kuyrukludur.', tex: `\\text{Ret bölgesi: } W \\ge F_{${tex(alpha)};\\,${r.df1},${r.df2}} = ${tex(crit, 3)}`, critical: `F_tablo = ${fmt(crit, 3)}` },
     steps: [
       {
@@ -43,7 +43,7 @@ export function compute(input: LeveneInput): Solution {
         title: 'Test istatistiği',
         tex: `W = \\frac{KT_G(z) / (k-1)}{KT_H(z) / (N-k)} = \\frac{${tex(r.ssb, 4)} / ${r.df1}}{${tex(r.ssw, 4)} / ${r.df2}} = ${tex(r.F, 4)}`,
       },
-      { title: 'p-değeri ve karşılaştırma', tex: `p ${texP(r.p)} \\qquad W ${r.F >= crit ? '\\ge' : '<'} ${tex(crit, 3)} \;\\Rightarrow\; ${decisionTex(reject)}` },
+      { title: 'p-değeri ve karşılaştırma', tex: `p ${texP(r.p)} \\qquad W ${r.F >= crit ? '\\ge' : '<'} ${tex(crit, 3)} \\;\\Rightarrow\\; ${decisionTex(reject)}` },
     ],
     statistic: { name: 'W', value: r.F, tex: `W = ${tex(r.F, 3)}` },
     pValue: r.p,

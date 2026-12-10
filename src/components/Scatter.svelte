@@ -4,7 +4,7 @@
 
   let { spec }: { spec: ScatterSpec } = $props();
   const clipId = `scclip-${Math.random().toString(36).slice(2, 9)}`;
-  const W = 640, H = 260, PL = 48, PR = 14, PT = 14, PB = 40;
+  const W = 520, H = 280, PL = 48, PR = 14, PT = 14, PB = 40;
   const iw = W - PL - PR, ih = H - PT - PB;
 
   function ticks(lo: number, hi: number) {

@@ -129,4 +129,13 @@ for (f in oku("anova.json")) { g <- lapply(f$input$groups, function(x) v(x$value
   df <- data.frame(y = unlist(g), grup = factor(rep(seq_along(g), sapply(g, length))))
   satir3(f$name, summary(aov(y ~ grup, data = df))[[1]][["Pr(>F)"]][1], f$expected$p) }
 for (f in oku("pearson.json")) satir3(f$name, cor.test(v(f$input$x), v(f$input$y), alternative = f$input$alternative)$p.value, f$expected$p)
+cat("--- Regresyon, Shapiro-Wilk, Levene ---\n")
+for (f in oku("regression.json")) { x <- v(f$x); y <- v(f$y)
+  satir3("regresyon eğim", summary(lm(y ~ x))$coefficients[2, 4], f$p) }
+sw <- oku("shapiro.json")
+for (ad in names(sw$sets)) satir3(paste("Shapiro-Wilk", ad), shapiro.test(v(sw$sets[[ad]]))$p.value, sw$out[[ad]][[2]])
+for (f in oku("levene.json")) { g <- lapply(f$input$groups, function(x) v(x$values))
+  z <- unlist(lapply(g, function(x) abs(x - median(x))))   # car::leveneTest ile aynı (medyan merkezli)
+  grup <- factor(rep(seq_along(g), sapply(g, length)))
+  satir3(paste("Levene", f$name), summary(aov(z ~ grup))[[1]][["Pr(>F)"]][1], f$expected$p) }
 cat(if (ok3) "Parametrik testler: tüm p-değerleri R ile uyumlu.\n" else "Parametrik testler: UYUMSUZLUK VAR.\n")

@@ -107,12 +107,12 @@ export function compute(input: BivariateInput): Solution {
     samplingTex = `r_s \\in [-1, 1], \\qquad E(r_s) = 0`;
   } else if (method === 't') {
     const df = n - 2;
-    const t = Math.abs(rs) >= 1 ? Math.sign(rs) * Infinity : rs * Math.sqrt(df / (1 - rs * rs));
+    const t = Math.abs(rs) >= 1 ? Math.sign(rs) * 1e12 : rs * Math.sqrt(df / (1 - rs * rs));
     let p = alternative === 'two.sided' ? 2 * Math.min(pt(t, df), 1 - pt(t, df)) : alternative === 'greater' ? 1 - pt(t, df) : pt(t, df);
     pValue = Math.min(1, p);
     reject = pValue <= alpha + 1e-12;
     const tc = qt(1 - q, df);
-    statistic = { name: 't', value: t, tex: `t = ${tex(t, 3)}` };
+    statistic = { name: 't', value: t, tex: Math.abs(rs) >= 1 ? `t \\to ${rs < 0 ? '-' : ''}\\infty` : `t = ${tex(t, 3)}` };
     critical = alternative === 'two.sided' ? `±t = ±${fmt(tc, 3)}` : alternative === 'greater' ? `t = ${fmt(tc, 3)}` : `t = −${fmt(tc, 3)}`;
     rejectionText = `t dağılımı (sd = ${df}) tablosundan kritik değer bulunur.`;
     rejectionTex = alternative === 'two.sided' ? `|t| \\ge t_{\\alpha/2;\\,${df}} = ${tex(tc, 3)}` : alternative === 'greater' ? `t \\ge t_{\\alpha;\\,${df}} = ${tex(tc, 3)}` : `t \\le -t_{\\alpha;\\,${df}} = -${tex(tc, 3)}`;

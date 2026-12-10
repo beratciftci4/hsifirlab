@@ -19,7 +19,7 @@ export const meta: TestMeta = {
   },
   formulas: [
     { label: 'Test istatistiği', tex: 'W = \\frac{\\left(\\sum_{i=1}^{\\lfloor n/2 \\rfloor} a_i\\,\\left(x_{(n+1-i)} - x_{(i)}\\right)\\right)^2}{\\sum_{i=1}^{n} (x_i - \\bar x)^2}', note: 'aᵢ katsayıları normal dağılımın sıra istatistiklerinden gelir (Royston yaklaşımı).' },
-    { label: 'Karar', tex: 'W \\le W_{\\alpha;\\,n} \;\\Rightarrow\; H_0 \\text{ reddedilir}', note: 'W 1\'e yakınsa veri normale yakındır; küçük W normallikten sapmayı gösterir.' },
+    { label: 'Karar', tex: 'W \\le W_{\\alpha;\\,n} \\;\\Rightarrow\\; H_0 \\text{ reddedilir}', note: 'W 1\'e yakınsa veri normale yakındır; küçük W normallikten sapmayı gösterir.' },
   ],
   hypotheses: {
     'two.sided': { verbal: 'H₀: Veri normal dağılımdan gelir. H₁: Veri normal dağılımdan gelmez.', symbolic: 'H_0: X \\sim N(\\mu, \\sigma^2) \\qquad H_1: X \\not\\sim N(\\mu, \\sigma^2)' },

@@ -1,5 +1,6 @@
 // Alıştırma modu: her test için rastgele, elle çözülebilecek büyüklükte soru üretir.
 import type { Alternative } from '../core/types';
+import { fmt } from '../core/utils/format';
 
 export interface DataBlock { label: string; values: (number | string)[] }
 export interface Exercise {
@@ -33,7 +34,7 @@ export const generators: Record<string, { title: string; make: () => Exercise }>
       const alt: Alternative = pick(['two.sided', 'greater']), alpha = pick(ALPHAS);
       return {
         testId: 'sign', data: [{ label: 'Yeni ambalaj', values: x }, { label: 'Eski ambalaj', values: y }],
-        story: `${n} tüketici iki ambalajı 1–10 arasında puanladı. Yeni ambalajın puanı eskisinden ${altText[alt]} mı? İşaret testiyle α = ${alpha} düzeyinde sınayın (sıfır farklar atılır).`,
+        story: `${n} tüketici iki ambalajı 1–10 arasında puanladı. Yeni ambalajın puanı eskisinden ${altText[alt]} mı? İşaret testiyle α = ${fmt(alpha)} düzeyinde sınayın (sıfır farklar atılır).`,
         input: { mode: 'paired', x, y, alternative: alt, alpha, method: 'auto', correct: true, labels: { x: 'Yeni ambalaj', y: 'Eski ambalaj' } },
       };
     },
@@ -46,7 +47,7 @@ export const generators: Record<string, { title: string; make: () => Exercise }>
       const alt: Alternative = pick(['two.sided', 'greater']), alpha = pick(ALPHAS);
       return {
         testId: 'wilcoxon-signed-rank', data: [{ label: 'Süre (dk)', values: x }],
-        story: `Bir kargo firması teslimat hazırlık süresinin medyanının ${m0} dk olduğunu söylüyor. ${x.length} gözlemde medyan ${m0} dk'dan ${altText[alt]} mı? α = ${alpha}.`,
+        story: `Bir kargo firması teslimat hazırlık süresinin medyanının ${m0} dk olduğunu söylüyor. ${x.length} gözlemde medyan ${m0} dk'dan ${altText[alt]} mı? α = ${fmt(alpha)}.`,
         input: { mode: 'one', x, m0, alternative: alt, alpha, method: 'auto', correct: true, labels: { variable: 'hazırlık süresi', unit: 'dk' } },
       };
     },
@@ -60,7 +61,7 @@ export const generators: Record<string, { title: string; make: () => Exercise }>
       const alt: Alternative = pick(['two.sided', 'greater']), alpha = pick(ALPHAS);
       return {
         testId: 'mann-whitney', data: [{ label: 'Yöntem A', values: x }, { label: 'Yöntem B', values: y }],
-        story: `İki öğretim yöntemiyle eğitilen öğrencilerin sınav puanları. A yönteminin puanları B'ninkinden ${altText[alt]} mı? Mann-Whitney U testiyle α = ${alpha}.`,
+        story: `İki öğretim yöntemiyle eğitilen öğrencilerin sınav puanları. A yönteminin puanları B'ninkinden ${altText[alt]} mı? Mann-Whitney U testiyle α = ${fmt(alpha)}.`,
         input: { x, y, alternative: alt, alpha, method: 'auto', correct: true, labels: { x: 'Yöntem A', y: 'Yöntem B', variable: 'sınav puanı' } },
       };
     },
@@ -75,7 +76,7 @@ export const generators: Record<string, { title: string; make: () => Exercise }>
       const alpha = pick(ALPHAS);
       return {
         testId: 'kruskal-wallis', data: groups.map((g) => ({ label: g.name, values: g.values })),
-        story: `Üç fidan türünün bir aydaki boy uzamaları (cm). Türlerin medyan uzamaları farklı mı? Kruskal-Wallis testiyle (ki-kare yaklaşımı) α = ${alpha}.`,
+        story: `Üç fidan türünün bir aydaki boy uzamaları (cm). Türlerin medyan uzamaları farklı mı? Kruskal-Wallis testiyle (ki-kare yaklaşımı) α = ${fmt(alpha)}.`,
         input: { groups, alpha, method: 'chisq', correct: true, labels: { variable: 'boy uzaması' } },
       };
     },
@@ -83,14 +84,18 @@ export const generators: Record<string, { title: string; make: () => Exercise }>
   spearman: {
     title: 'Spearman sıra korelasyonu',
     make() {
-      const n = rnd(7, 10), rho = pick([0, 0.5, 0.9]);
-      const base = Array.from({ length: n }, (_, i) => i + 1).sort(() => Math.random() - 0.5);
-      const noise = base.map((v) => rho * v + (1 - rho) * rnd(1, n) + Math.random() * 0.01);
-      const y = noise.map((v) => noise.filter((w) => w < v).length + 1);
+      const n = rnd(7, 10), rho = pick([0, 0.5, 0.8]);
+      let base: number[] = [], y: number[] = [];
+      for (let k = 0; k < 20; k++) {
+        base = Array.from({ length: n }, (_, i) => i + 1).sort(() => Math.random() - 0.5);
+        const noise = base.map((v) => rho * v + (1 - rho) * Math.random() * n);
+        y = noise.map((v) => noise.filter((w) => w < v).length + 1);
+        if (y.some((v, i) => v !== base[i]) && y.some((v, i) => v !== n + 1 - base[i])) break;
+      }
       const alt: Alternative = pick(['two.sided', 'greater']), alpha = pick(ALPHAS);
       return {
         testId: 'spearman', data: [{ label: '1. jüri', values: base }, { label: '2. jüri', values: y }],
-        story: `İki jüri üyesi ${n} yarışmacıyı sıraladı. Sıralamalar arasında ${alt === 'greater' ? 'pozitif' : 'anlamlı'} bir ilişki var mı? α = ${alpha}.`,
+        story: `İki jüri üyesi ${n} yarışmacıyı sıraladı. Sıralamalar arasında ${alt === 'greater' ? 'pozitif' : 'anlamlı'} bir ilişki var mı? α = ${fmt(alpha)}.`,
         input: { x: base, y, alternative: alt, alpha, method: 'auto', labels: { x: '1. jüri', y: '2. jüri' } },
       };
     },
@@ -104,7 +109,7 @@ export const generators: Record<string, { title: string; make: () => Exercise }>
       const rows = ['Kadın', 'Erkek'], alpha = pick(ALPHAS);
       return {
         testId: 'chi-square-independence', data: [], table: { rows, cols, cells: table },
-        story: `Bir ankette cinsiyet ile "${cols.length === 2 ? 'spor yapıyor musunuz?' : 'sosyal medya kullanım düzeyi'}" sorusunun yanıtı çapraz tabloya döküldü. İki değişken bağımsız mı? α = ${alpha}${cols.length === 2 ? ' (2×2 tabloda Yates düzeltmesi uygulanır)' : ''}.`,
+        story: `Bir ankette cinsiyet ile "${cols.length === 2 ? 'spor yapıyor musunuz?' : 'sosyal medya kullanım düzeyi'}" sorusunun yanıtı çapraz tabloya döküldü. İki değişken bağımsız mı? α = ${fmt(alpha)}${cols.length === 2 ? ' (2×2 tabloda Yates düzeltmesi uygulanır)' : ''}.`,
         input: { table, rowNames: rows, colNames: cols, alpha, correct: true, design: 'independence', labels: { rowVar: 'Cinsiyet', colVar: 'Yanıt' } },
       };
     },
@@ -121,7 +126,7 @@ export const generators: Record<string, { title: string; make: () => Exercise }>
       const cats = ['Pzt', 'Salı', 'Çrş', 'Prş', 'Cuma', 'Cmt'].slice(0, k), alpha = pick(ALPHAS);
       return {
         testId: 'chi-square-gof', data: [{ label: 'Gün', values: cats }, { label: 'Arıza sayısı', values: counts }],
-        story: `Bir fabrikada ${n} arızanın iş günlerine dağılımı. Arızalar günlere eşit olasılıkla mı dağılıyor? α = ${alpha}.`,
+        story: `Bir fabrikada ${n} arızanın iş günlerine dağılımı. Arızalar günlere eşit olasılıkla mı dağılıyor? α = ${fmt(alpha)}.`,
         input: { categories: cats.map((name, i) => ({ name, observed: counts[i] })), alpha, labels: { variable: 'arıza günü' } },
         hint: 'Beklenen frekanslar eşittir: n / k.',
       };
@@ -136,7 +141,7 @@ export const generators: Record<string, { title: string; make: () => Exercise }>
       const alpha = pick(ALPHAS);
       return {
         testId: 'binomial', data: [],
-        story: `Bir ürünün kusurlu oranının %${p0 * 100} olduğu iddia ediliyor. Rastgele seçilen ${n} üründen ${x} tanesi kusurlu çıktı. Kusurlu oranı %${p0 * 100}'den büyük mü? Binom tablosuyla (kesin) α = ${alpha}.`,
+        story: `Bir ürünün kusurlu oranının %${Math.round(p0 * 100)} olduğu iddia ediliyor. Rastgele seçilen ${n} üründen ${x} tanesi kusurlu çıktı. Gerçek kusurlu oranı iddia edilenden büyük mü? Binom tablosuyla (kesin) α = ${fmt(alpha)}.`,
         input: { x, n, p0, alternative: 'greater', alpha, method: 'exact', correct: true, labels: { success: 'kusurlu' } },
         hint: 'Test istatistiği başarı sayısı X\'tir; karar için P(X ≥ x) hesaplanır.',
       };
@@ -150,7 +155,7 @@ export const generators: Record<string, { title: string; make: () => Exercise }>
       const alt: Alternative = pick(['two.sided', 'less', 'greater']), alpha = pick(ALPHAS);
       return {
         testId: 't-one', data: [{ label: 'Ağırlık (g)', values: x }],
-        story: `Paket ağırlıklarının ortalamasının ${m0} g olması gerekiyor. ${n} paketlik örneklemde ortalama ${m0} g'dan ${altText[alt]} mı? Normal dağılım varsayılıyor; α = ${alpha}.`,
+        story: `Paket ağırlıklarının ortalamasının ${m0} g olması gerekiyor. ${n} paketlik örneklemde ortalama ${m0} g'dan ${altText[alt]} mı? Normal dağılım varsayılıyor; α = ${fmt(alpha)}.`,
         input: { mode: 'one', x, m0, alternative: alt, alpha, method: 't', labels: { variable: 'paket ağırlığı', unit: 'g' } },
       };
     },
@@ -163,7 +168,7 @@ export const generators: Record<string, { title: string; make: () => Exercise }>
       const alt: Alternative = pick(['two.sided', 'greater']), alpha = pick(ALPHAS);
       return {
         testId: 't-independent', data: [{ label: 'Şube A', values: x }, { label: 'Şube B', values: y }],
-        story: `İki şubenin günlük satışları (bin TL). A şubesinin ortalaması B'ninkinden ${altText[alt]} mı? Normallik ve eşit varyans varsayılıyor (birleşik varyanslı t); α = ${alpha}.`,
+        story: `İki şubenin günlük satışları (bin TL). A şubesinin ortalaması B'ninkinden ${altText[alt]} mı? Normallik ve eşit varyans varsayılıyor (birleşik varyanslı t); α = ${fmt(alpha)}.`,
         input: { x, y, alternative: alt, alpha, method: 'student', labels: { x: 'Şube A', y: 'Şube B', variable: 'günlük satış' } },
       };
     },
@@ -176,7 +181,7 @@ export const generators: Record<string, { title: string; make: () => Exercise }>
       const alpha = pick(ALPHAS);
       return {
         testId: 'anova', data: groups.map((g) => ({ label: g.name, values: g.values })),
-        story: `Üç diyetle beslenen deneklerin bir aydaki kilo kayıpları (kg). Ortalama kilo kayıpları farklı mı? Varsayımlar sağlanıyor; α = ${alpha}.`,
+        story: `Üç diyetle beslenen deneklerin bir aydaki kilo kayıpları (kg). Ortalama kilo kayıpları farklı mı? Varsayımlar sağlanıyor; α = ${fmt(alpha)}.`,
         input: { groups, alpha, labels: { variable: 'kilo kaybı' } },
       };
     },
