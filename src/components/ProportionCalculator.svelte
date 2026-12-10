@@ -4,6 +4,7 @@
   import { parseNumber } from '../core/utils/parse';
   import CalcShell from './CalcShell.svelte';
   import TestOptions from './TestOptions.svelte';
+  import CsvImport, { type CsvResult } from './CsvImport.svelte';
   import { runSolve } from './calc-helpers';
 
   let { test }: { test: TestModule } = $props();
@@ -48,6 +49,13 @@
     } catch (e) { error = (e as Error).message; solution = null; return; }
     ({ solution, error } = runSolve(test, input));
   }
+  function fromCsv(r: CsvResult): string | void {
+    if (r.kind !== 'categorical') return;
+    if (r.counts.length !== 2) return `Sütunda iki kategori bekleniyor; ${r.counts.length} kategori bulundu.`;
+    const s = r.counts.find((c) => c.name.toLowerCase() === success.trim().toLowerCase()) ?? r.counts[0];
+    success = s.name;
+    xText = String(s.count); nText = String(r.counts[0].count + r.counts[1].count);
+  }
 </script>
 
 <CalcShell {test} {story} {error} {solution} onexample={loadExample} onsolve={solve}>
@@ -62,6 +70,7 @@
     <textarea rows="2" bind:value={raw} placeholder="E H E E H E"></textarea>
     <div class="pasterow"><button type="button" class="chip" onclick={countRaw}>Say</button> <span class="muted">{rawMsg}</span></div>
   </details>
+  <CsvImport need={'categorical'} onload={fromCsv} />
   <TestOptions meta={test.meta} {altLabels} bind:alternative bind:alpha bind:method bind:correct />
 </CalcShell>
 

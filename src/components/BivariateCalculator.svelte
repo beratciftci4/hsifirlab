@@ -4,6 +4,7 @@
   import { parseNumbers } from '../core/utils/parse';
   import CalcShell from './CalcShell.svelte';
   import TestOptions from './TestOptions.svelte';
+  import CsvImport, { type CsvResult } from './CsvImport.svelte';
   import { runSolve, toText, countOf } from './calc-helpers';
 
   let { test }: { test: TestModule } = $props();
@@ -56,6 +57,10 @@
     } catch (e) { error = (e as Error).message; solution = null; return; }
     ({ solution, error } = runSolve(test, input));
   }
+  function fromCsv(r: CsvResult): string | void {
+    if (r.kind !== 'pair') return;
+    xText = toText(r.x); yText = toText(r.y); xName = r.xName; yName = r.yName;
+  }
 </script>
 
 <CalcShell {test} {story} {error} {solution} onexample={loadExample} onsolve={solve}>
@@ -77,6 +82,7 @@
     <textarea rows="4" bind:value={pasteText} placeholder={'Saat\tNot\n1\t2\n2\t1\n2\t3'}></textarea>
     <div class="pasterow"><button type="button" class="chip" onclick={applyPaste}>Aktar</button> <span class="muted">{pasteMsg}</span></div>
   </details>
+  <CsvImport need={'pair'} onload={fromCsv} />
   <TestOptions meta={test.meta} {altLabels} bind:alternative bind:alpha bind:method bind:correct />
 </CalcShell>
 

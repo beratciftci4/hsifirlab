@@ -24,7 +24,7 @@ export const meta: TestMeta = {
     { label: 'Test istatistiği', tex: '\\chi^2 = \\sum \\frac{(O - E)^2}{E}, \\qquad sd = k - 1' },
   ],
   hypotheses: {
-    'two.sided': { verbal: 'H₀: Grupların medyanları eşittir. H₁: En az bir grubun medyanı farklıdır.', symbolic: 'H_0: M_1 = \\dots = M_k \\qquad H_1: \\exists\\, i \\neq j:\; M_i \\neq M_j' },
+    'two.sided': { verbal: 'H₀: Grupların medyanları eşittir. H₁: En az bir grubun medyanı farklıdır.', symbolic: 'H_0: M_1 = \\dots = M_k \\qquad H_1: \\exists\\, i \\neq j:\\; M_i \\neq M_j' },
   },
   pitfalls: [
     'Medyanı her grup için ayrı hesaplamak: TÜM gözlemlerin birleşik medyanı kullanılır.',

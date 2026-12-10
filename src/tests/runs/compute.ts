@@ -67,11 +67,11 @@ export function compute(input: SequenceInput): Solution {
     rejectionText = parts.length
       ? `Kesin dağılımdan (Swed-Eisenhart tablosu) ${alternative === 'two.sided' ? 'α/2' : 'α'} kuyruk olasılığını aşmayan değerler: ${parts.join(' ya da ')} ise H₀ reddedilir.`
       : 'Bu n₁, n₂ ile ret bölgesi oluşmaz.';
-    rejectionTex = parts.length ? `\\text{Ret bölgesi: } ${parts.join(' \;\\text{ya da}\; ').replace(/≤/g, '\\le').replace(/≥/g, '\\ge')}` : undefined;
+    rejectionTex = parts.length ? `\\text{Ret bölgesi: } ${parts.join(' \\;\\text{ya da}\\; ').replace(/≤/g, '\\le').replace(/≥/g, '\\ge')}` : undefined;
     statistic = { name: 'r', value: r, tex: `r = ${r}` };
     methodSteps.push({
       title: 'Kesin p-değeri',
-      tex: (alternative === 'less' ? `p = P(R \\le ${r})` : alternative === 'greater' ? `p = P(R \\ge ${r})` : `p = 2\\min\\{P(R \\le ${r}),\\, P(R \\ge ${r})\\}`) + ` ${texP(pValue)} \;\\Rightarrow\; ${decisionTex(reject)}`,
+      tex: (alternative === 'less' ? `p = P(R \\le ${r})` : alternative === 'greater' ? `p = P(R \\ge ${r})` : `p = 2\\min\\{P(R \\le ${r}),\\, P(R \\ge ${r})\\}`) + ` ${texP(pValue)} \\;\\Rightarrow\\; ${decisionTex(reject)}`,
     });
     chart = {
       kind: 'discrete', xs, ps, observed: r, xLabel: 'r', digits: 0,
@@ -120,7 +120,7 @@ export function compute(input: SequenceInput): Solution {
     alphaAndN: { alpha, n, text: `α = ${fmt(alpha)}; n₁ = ${n1} ("${A}"), n₂ = ${n2} ("${B}"), n = ${n}.` },
     samplingDist: exact
       ? { exact: true, text: `H₀ doğruysa ${n1} adet "${A}" ve ${n2} adet "${B}" sembolünün her dizilişi eşit olasılıklıdır; dizi sayısı r'nin kesin dağılımı bu dizilişlerden elde edilir.`, tex: `r \\in \\{${rMin}, \\dots, ${rMax}\\}, \\qquad E(r) = ${tex(mu, 3)}` }
-      : { exact: false, text: 'n₁ ve n₂ büyük olduğundan r yaklaşık normal dağılır.', tex: `r \;\\dot\\sim\; N(\\mu_r = ${tex(mu, 3)},\; \\sigma_r^2 = ${tex(sigma2, 3)})` },
+      : { exact: false, text: 'n₁ ve n₂ büyük olduğundan r yaklaşık normal dağılır.', tex: `r \\;\\dot\\sim\\; N(\\mu_r = ${tex(mu, 3)},\\; \\sigma_r^2 = ${tex(sigma2, 3)})` },
     rejection: { text: rejectionText, tex: rejectionTex, critical },
     steps,
     statistic,

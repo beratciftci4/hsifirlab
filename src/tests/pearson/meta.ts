@@ -19,8 +19,8 @@ export const meta: TestMeta = {
   },
   formulas: [
     { label: 'Korelasyon katsayısı', tex: 'r = \\frac{\\sum (x_i - \\bar x)(y_i - \\bar y)}{\\sqrt{\\sum (x_i - \\bar x)^2 \\sum (y_i - \\bar y)^2}} = \\frac{S_{xy}}{\\sqrt{S_{xx} S_{yy}}}' },
-    { label: 't istatistiği', tex: 't = r\\sqrt{\\frac{n - 2}{1 - r^2}} \;\\sim\; t_{n-2}' },
-    { label: 'Güven aralığı (Fisher z)', tex: 'z\' = \\tfrac{1}{2}\\ln\\frac{1 + r}{1 - r}, \\qquad z\' \\pm \\frac{z_{\\alpha/2}}{\\sqrt{n - 3}} \;\\to\; \\tanh(\\cdot)' },
+    { label: 't istatistiği', tex: 't = r\\sqrt{\\frac{n - 2}{1 - r^2}} \\;\\sim\\; t_{n-2}' },
+    { label: 'Güven aralığı (Fisher z)', tex: 'z\' = \\tfrac{1}{2}\\ln\\frac{1 + r}{1 - r}, \\qquad z\' \\pm \\frac{z_{\\alpha/2}}{\\sqrt{n - 3}} \\;\\to\\; \\tanh(\\cdot)' },
   ],
   hypotheses: {
     'two.sided': { verbal: 'H₀: İki değişken arasında doğrusal ilişki yoktur. H₁: Doğrusal ilişki vardır.', symbolic: 'H_0: \\rho = 0 \\qquad H_1: \\rho \\neq 0' },

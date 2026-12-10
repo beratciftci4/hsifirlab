@@ -35,10 +35,10 @@ export function compute(input: McNemarInput): Solution {
     critical = regionText(dt.region, 'b');
     rejectionText = dt.region.length ? `Binom(${m}; 0,5) dağılımında p-değeri α'yı aşmayan b değerleri: ${critical}. Gerçek anlamlılık düzeyi ${fmt(dt.realSize, 4)}.` : 'Bu b + c ile ret bölgesi oluşmaz.';
     rejectionTex = dt.region.length ? `\\text{Ret bölgesi: } ${regionTex(dt.region, 'b')}` : undefined;
-    steps.push({ title: 'Kesin p-değeri', tex: `p = 2 \\cdot P(X \\le ${Math.min(b, c)}) ${texP(pValue)}, \\quad X \\sim \\text{Binom}(${m};\\, 0{,}5) \;\\Rightarrow\; ${decisionTex(reject)}` });
+    steps.push({ title: 'Kesin p-değeri', tex: `p = 2 \\cdot P(X \\le ${Math.min(b, c)}) ${texP(pValue)}, \\quad X \\sim \\text{Binom}(${m};\\, 0{,}5) \\;\\Rightarrow\\; ${decisionTex(reject)}` });
     chart = { kind: 'discrete', xs, ps, reject: dt.reject, observed: b, xLabel: 'b', digits: 0 };
     samplingText = `H₀ doğruysa değişen ${m} birimin her biri iki yöne eşit olasılıkla değişir; b binom dağılımına uyar.`;
-    samplingTex = `b \\sim \\text{Binom}(b + c = ${m},\; 0{,}5)`;
+    samplingTex = `b \\sim \\text{Binom}(b + c = ${m},\\; 0{,}5)`;
   } else {
     const corr = input.correct ? 1 : 0;
     const chi2 = (Math.max(0, Math.abs(b - c) - corr)) ** 2 / m;
@@ -49,10 +49,10 @@ export function compute(input: McNemarInput): Solution {
     rejectionText = 'Test sağ kuyrukludur.';
     rejectionTex = `\\text{Ret bölgesi: } \\chi^2 \\ge \\chi^2_{${tex(alpha)};\\,1} = ${tex(crit, 3)}`;
     steps.push({ title: 'Test istatistiği', tex: `\\chi^2 = \\frac{(|${b} - ${c}|${corr ? ' - 1' : ''})^2}{${b} + ${c}} = ${tex(chi2, 4)}` });
-    steps.push({ title: 'p-değeri ve karşılaştırma', tex: `p = P(\\chi^2_1 \\ge ${tex(chi2, 4)}) ${texP(pValue)} \\qquad ${tex(chi2, 3)} ${chi2 >= crit ? '\\ge' : '<'} ${tex(crit, 3)} \;\\Rightarrow\; ${decisionTex(reject)}` });
+    steps.push({ title: 'p-değeri ve karşılaştırma', tex: `p = P(\\chi^2_1 \\ge ${tex(chi2, 4)}) ${texP(pValue)} \\qquad ${tex(chi2, 3)} ${chi2 >= crit ? '\\ge' : '<'} ${tex(crit, 3)} \\;\\Rightarrow\\; ${decisionTex(reject)}` });
     chart = { kind: 'continuous', dist: 'chisq', df: 1, observed: chi2, critical: crit, alternative: 'upper', xLabel: 'χ²' };
     samplingText = 'H₀ doğruysa ve b + c yeterince büyükse istatistik yaklaşık χ²(1) dağılır.';
-    samplingTex = '\\chi^2 \;\\dot\\sim\; \\chi^2_1';
+    samplingTex = '\\chi^2 \\;\\dot\\sim\\; \\chi^2_1';
   }
 
   return {

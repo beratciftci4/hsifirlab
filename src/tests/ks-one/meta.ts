@@ -24,7 +24,7 @@ export const meta: TestMeta = {
     { label: 'Büyük örneklem', tex: 'P(\\sqrt{n}\\,D \\le x) \\to 1 - 2\\sum_{k=1}^{\\infty} (-1)^{k-1} e^{-2k^2x^2}' },
   ],
   hypotheses: {
-    'two.sided': { verbal: 'H₀: Veri F₀ dağılımından gelir. H₁: Veri F₀ dağılımından gelmez.', symbolic: 'H_0: F(x) = F_0(x) \;\; \\forall x \\qquad H_1: \\exists\\, x: F(x) \\neq F_0(x)' },
+    'two.sided': { verbal: 'H₀: Veri F₀ dağılımından gelir. H₁: Veri F₀ dağılımından gelmez.', symbolic: 'H_0: F(x) = F_0(x) \\;\\; \\forall x \\qquad H_1: \\exists\\, x: F(x) \\neq F_0(x)' },
     greater: { verbal: 'H₀: F = F₀. H₁: Örneklemin dağılım fonksiyonu F₀\'ın üstündedir (değerler daha küçük eğilimli).', symbolic: 'H_0: F = F_0 \\qquad H_1: F(x) > F_0(x)' },
     less: { verbal: 'H₀: F = F₀. H₁: Örneklemin dağılım fonksiyonu F₀\'ın altındadır (değerler daha büyük eğilimli).', symbolic: 'H_0: F = F_0 \\qquad H_1: F(x) < F_0(x)' },
   },

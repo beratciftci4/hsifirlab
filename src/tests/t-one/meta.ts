@@ -19,8 +19,8 @@ export const meta: TestMeta = {
   },
   formulas: [
     { label: 'Ortalama ve standart sapma', tex: '\\bar x = \\frac{\\sum x_i}{n}, \\qquad s = \\sqrt{\\frac{\\sum (x_i - \\bar x)^2}{n - 1}}' },
-    { label: 't istatistiği (σ bilinmiyor)', tex: 't = \\frac{\\bar x - \\mu_0}{s / \\sqrt{n}} \;\\sim\; t_{n-1}' },
-    { label: 'z istatistiği (σ biliniyor)', tex: 'z = \\frac{\\bar x - \\mu_0}{\\sigma / \\sqrt{n}} \;\\sim\; N(0, 1)' },
+    { label: 't istatistiği (σ bilinmiyor)', tex: 't = \\frac{\\bar x - \\mu_0}{s / \\sqrt{n}} \\;\\sim\\; t_{n-1}' },
+    { label: 'z istatistiği (σ biliniyor)', tex: 'z = \\frac{\\bar x - \\mu_0}{\\sigma / \\sqrt{n}} \\;\\sim\\; N(0, 1)' },
     { label: 'Eşleştirilmiş', tex: 'd_i = x_i - y_i, \\qquad t = \\frac{\\bar d}{s_d / \\sqrt{n}}' },
     { label: 'Güven aralığı', tex: '\\bar x \\pm t_{\\alpha/2;\\,n-1} \\cdot \\frac{s}{\\sqrt{n}}' },
     { label: 'Etki büyüklüğü', tex: 'd = \\frac{\\bar x - \\mu_0}{s}' },

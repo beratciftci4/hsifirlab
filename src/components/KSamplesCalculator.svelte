@@ -4,6 +4,7 @@
   import { parseNumbers } from '../core/utils/parse';
   import CalcShell from './CalcShell.svelte';
   import TestOptions from './TestOptions.svelte';
+  import CsvImport, { type CsvResult } from './CsvImport.svelte';
   import { runSolve, toText, countOf } from './calc-helpers';
 
   let { test }: { test: TestModule } = $props();
@@ -39,6 +40,13 @@
     } catch (e) { error = (e as Error).message; solution = null; return; }
     ({ solution, error } = runSolve(test, input));
   }
+  function fromCsv(r: CsvResult): string | void {
+    if (r.kind !== 'groups') return;
+    if (r.groups.length < 2) return 'En az iki grup gerekir.';
+    if (r.groups.length > 10) return `En fazla 10 grup desteklenir; dosyada ${r.groups.length} grup var.`;
+    groups = r.groups.map((g) => ({ name: g.name, text: toText(g.values) }));
+    if (r.variable && !variable) variable = r.variable;
+  }
 </script>
 
 <CalcShell {test} {story} {error} {solution} onexample={loadExample} onsolve={solve}>
@@ -56,6 +64,7 @@
   </div>
   <button type="button" class="chip addg" onclick={add}>+ Grup ekle</button>
   <label><span>Değişken adı <small class="muted">(yorum için, isteğe bağlı)</small></span><input bind:value={variable} placeholder="ör. fide boyu" /></label>
+  <CsvImport need={'groups'} onload={fromCsv} />
   <TestOptions meta={test.meta} {altLabels} bind:alternative bind:alpha bind:method bind:correct />
 </CalcShell>
 

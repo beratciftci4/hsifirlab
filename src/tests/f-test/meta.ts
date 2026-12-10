@@ -17,7 +17,7 @@ export const meta: TestMeta = {
     large: 'Büyük örneklemde de normallik varsayımı gerekir.',
   },
   formulas: [
-    { label: 'Test istatistiği', tex: 'F = \\frac{s_1^2}{s_2^2} \;\\sim\; F_{n_1 - 1,\; n_2 - 1}' },
+    { label: 'Test istatistiği', tex: 'F = \\frac{s_1^2}{s_2^2} \\;\\sim\\; F_{n_1 - 1,\\; n_2 - 1}' },
     { label: 'Çift yönlü ret bölgesi', tex: 'F \\le F_{1-\\alpha/2;\\, sd_1, sd_2} \\quad \\text{veya} \\quad F \\ge F_{\\alpha/2;\\, sd_1, sd_2}' },
     { label: 'Alt kritik değer', tex: 'F_{1-\\alpha/2;\\, sd_1, sd_2} = \\frac{1}{F_{\\alpha/2;\\, sd_2, sd_1}}' },
   ],

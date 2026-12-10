@@ -3,6 +3,7 @@
   import type { TestModule, Solution, Alternative } from '../core/types';
   import CalcShell from './CalcShell.svelte';
   import TestOptions from './TestOptions.svelte';
+  import CsvImport, { type CsvResult } from './CsvImport.svelte';
   import { runSolve } from './calc-helpers';
 
   let { test }: { test: TestModule } = $props();
@@ -82,6 +83,17 @@
   $effect(() => {
     if (fixed && (rows !== fixed[0] || cols !== fixed[1])) resize(fixed[0], fixed[1]);
   });
+  function fromCsv(r: CsvResult): string | void {
+    if (r.kind !== 'crosstab') return;
+    const R = r.table.length, C = r.table[0]?.length ?? 0;
+    if (R < 2 || C < 2) return 'Her iki değişkende de en az iki kategori olmalı.';
+    if (R > 8 || C > 8) return 'Tablo en fazla 8 × 8 olabilir.';
+    if (fixed && (R !== fixed[0] || C !== fixed[1])) return `Bu test ${fixed[0]} × ${fixed[1]} tablo gerektirir; dosyadan ${R} × ${C} tablo çıktı.`;
+    rows = R; cols = C;
+    cells = r.table.map((row) => row.map(String));
+    rowNames = [...r.rowNames]; colNames = [...r.colNames];
+    rowVar = r.rowVar; colVar = r.colVar;
+  }
 </script>
 
 <CalcShell {test} {story} {error} {solution} onexample={loadExample} onsolve={solve}>
@@ -148,6 +160,7 @@
     <div class="pasterow"><button type="button" class="chip" onclick={applyPaste}>Tabloya aktar</button> <span class="muted">{pasteMsg}</span></div>
   </details>
 
+  <CsvImport need={'crosstab'} onload={fromCsv} />
   <TestOptions meta={test.meta} {altLabels} bind:alternative bind:alpha bind:method bind:correct />
 </CalcShell>
 

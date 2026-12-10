@@ -4,6 +4,7 @@
   import { parseNumbers } from '../core/utils/parse';
   import CalcShell from './CalcShell.svelte';
   import TestOptions from './TestOptions.svelte';
+  import CsvImport, { type CsvResult } from './CsvImport.svelte';
   import { runSolve, toText, countOf } from './calc-helpers';
 
   let { test }: { test: TestModule } = $props();
@@ -42,6 +43,13 @@
     } catch (e) { error = (e as Error).message; solution = null; return; }
     ({ solution, error } = runSolve(test, input));
   }
+  function fromCsv(r: CsvResult): string | void {
+    if (r.kind !== 'groups') return;
+    if (r.groups.length !== 2) return `İki grup bekleniyor; dosyada ${r.groups.length} grup bulundu.`;
+    xText = toText(r.groups[0].values); yText = toText(r.groups[1].values);
+    xName = r.groups[0].name; yName = r.groups[1].name;
+    if (r.variable && !variable) variable = r.variable;
+  }
 </script>
 
 <CalcShell {test} {story} {error} {solution} onexample={loadExample} onsolve={solve}>
@@ -59,5 +67,6 @@
   </div>
   <label><span>Değişken adı <small class="muted">(yorum için, isteğe bağlı)</small></span><input bind:value={variable} placeholder="ör. final puanı" /></label>
   <p class="hint">Gruplar farklı birimlerden oluşmalı; sayıları eşit olmak zorunda değil.</p>
+  <CsvImport need={'groups'} onload={fromCsv} />
   <TestOptions meta={test.meta} {altLabels} bind:alternative bind:alpha bind:method bind:correct />
 </CalcShell>

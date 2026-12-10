@@ -34,9 +34,14 @@
 | İlişki | Spearman, Kendall τ, kontenjans C / Cramér V |
 | Parametrik | Tek örneklem / eşleştirilmiş t ve z, bağımsız t (Student, Welch), F (iki varyans), tek yönlü ANOVA + Bonferroni, Pearson |
 
+## Veri girişi
+
+Elle yazma, Excel/Sheets'ten yapıştırma ve **CSV dosyası yükleme** (ayraç ve ondalık virgül otomatik tanınır; uzun formattaki değer + grup sütunu gruplara, iki kategorik sütun çapraz tabloya çevrilir).
+
 ## Doğruluk
 
 - Kritik değerler sabit tablolardan değil, **kesin dağılımdan** hesaplanır. Kural, ders kitabı tablolarıyla (Siegel & Castellan, Conover) aynıdır: **P(T ≤ T_tablo) ≤ α** koşulunu sağlayan en büyük değer.
+- Küçük örneklemde kesin dağılımlar: işaret, Wilcoxon, Mann-Whitney, Fisher, Spearman, Kendall, KS, diziler, **Kruskal-Wallis** (k = 3, nⱼ ≤ 5) ve **Friedman** (k = 3, b ≤ 9; k = 4, b ≤ 4).
 - Her test, R (`wilcox.test` vb.) ve SciPy ile üretilmiş referans değerlere karşı otomatik test edilir (`fixtures/`). Testler geçmezse site yayınlanmaz.
 - R ile kendin doğrulamak için: `Rscript scripts/generate-fixtures.R`
 

@@ -4,6 +4,7 @@
   import { parseNumbers } from '../core/utils/parse';
   import CalcShell from './CalcShell.svelte';
   import TestOptions from './TestOptions.svelte';
+  import CsvImport, { type CsvResult } from './CsvImport.svelte';
   import { runSolve, toText, countOf } from './calc-helpers';
 
   let { test }: { test: TestModule } = $props();
@@ -37,6 +38,9 @@
     } catch (e) { error = (e as Error).message; solution = null; return; }
     ({ solution, error } = runSolve(test, input));
   }
+  function fromCsv(r: CsvResult): string | void {
+    if (r.kind === 'one') xText = toText(r.values);
+  }
 </script>
 
 <CalcShell {test} {story} {error} {solution} onexample={loadExample} onsolve={solve}>
@@ -56,5 +60,6 @@
     {#if labels[1]}<label><span>{labels[1]}</span><input inputmode="decimal" bind:value={p2} /></label>{/if}
   </div>
   <p class="hint">Parametreler önceden belli olmalı. Boş bırakılırsa veriden tahmin edilir; bu durumda KS sonucu geçerli olmaz (uyarı verilir).</p>
+  <CsvImport need={'one'} onload={fromCsv} />
   <TestOptions meta={test.meta} {altLabels} bind:alternative bind:alpha bind:method bind:correct />
 </CalcShell>

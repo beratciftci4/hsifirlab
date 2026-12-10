@@ -3,6 +3,7 @@
   import type { TestModule, Solution, Alternative } from '../core/types';
   import CalcShell from './CalcShell.svelte';
   import TestOptions from './TestOptions.svelte';
+  import CsvImport, { type CsvResult } from './CsvImport.svelte';
   import { runSolve } from './calc-helpers';
 
   let { test }: { test: TestModule } = $props();
@@ -34,6 +35,12 @@
       estimated, alpha, labels: { variable },
     }));
   }
+  function fromCsv(r: CsvResult): string | void {
+    if (r.kind !== 'categorical') return;
+    if (r.counts.length < 2) return 'En az iki kategori gerekir.';
+    rows = r.counts.map((c) => ({ name: c.name, o: String(c.count), p: '' }));
+    if (!variable) variable = r.name;
+  }
 </script>
 
 <CalcShell {test} {story} {error} {solution} onexample={loadExample} onsolve={solve}>
@@ -60,6 +67,7 @@
       </select>
     </label>
   </div>
+  <CsvImport need={'categorical'} onload={fromCsv} />
   <TestOptions meta={test.meta} {altLabels} bind:alternative bind:alpha bind:method bind:correct />
 </CalcShell>
 

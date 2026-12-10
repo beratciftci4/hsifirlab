@@ -4,6 +4,7 @@
   import { parseNumbers, parseNumber } from '../core/utils/parse';
   import CalcShell from './CalcShell.svelte';
   import TestOptions from './TestOptions.svelte';
+  import CsvImport, { type CsvResult } from './CsvImport.svelte';
   import { runSolve, toText } from './calc-helpers';
 
   let { test }: { test: TestModule } = $props();
@@ -49,6 +50,12 @@
     } catch (e) { error = (e as Error).message; solution = null; return; }
     ({ solution, error } = runSolve(test, input));
   }
+  function fromCsv(r: CsvResult): string | void {
+    if (r.kind !== 'sequence') return;
+    const nums = r.raw.map((v) => Number(v.replace(',', '.')));
+    if (nums.every((v) => Number.isFinite(v)) && new Set(nums).size > 2) { mode = 'numbers'; text = r.raw.join('  '); }
+    else { mode = 'symbols'; text = r.raw.join(' '); }
+  }
 </script>
 
 <CalcShell {test} {story} {error} {solution} onexample={loadExample} onsolve={solve}>
@@ -73,6 +80,7 @@
     </div>
     <p class="hint">Eşikten büyük değerler "+", küçük değerler "−" olarak kodlanır; eşiğe eşit değerler atılır.</p>
   {/if}
+  <CsvImport need={'sequence'} onload={fromCsv} />
   <TestOptions meta={test.meta} {altLabels} bind:alternative bind:alpha bind:method bind:correct />
 </CalcShell>
 

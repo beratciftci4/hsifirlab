@@ -4,6 +4,7 @@
   import { parseNumbers, parseNumber } from '../core/utils/parse';
   import CalcShell from './CalcShell.svelte';
   import TestOptions from './TestOptions.svelte';
+  import CsvImport, { type CsvResult } from './CsvImport.svelte';
   import { runSolve, toText, countOf } from './calc-helpers';
 
   let { test, initialMode = 'one' }: { test: TestModule; initialMode?: 'one' | 'paired' } = $props();
@@ -54,6 +55,10 @@
     } catch (e) { error = (e as Error).message; solution = null; return; }
     ({ solution, error } = runSolve(test, input));
   }
+  function fromCsv(r: CsvResult): string | void {
+    if (r.kind === 'one') { xText = toText(r.values); if (!variable) variable = r.name; }
+    else if (r.kind === 'pair') { xText = toText(r.x); yText = toText(r.y); xName = r.xName; yName = r.yName; }
+  }
 </script>
 
 <CalcShell {test} {story} {error} {solution} onexample={loadExample} onsolve={solve}>
@@ -91,6 +96,7 @@
   {#if showSigma}
     <label class="sig"><span>Bilinen anakütle standart sapması σ {mode === 'paired' ? '(farkların)' : ''}</span><input inputmode="decimal" bind:value={sigmaText} placeholder="ör. 10" /></label>
   {/if}
+  <CsvImport need={mode === 'one' ? 'one' : 'pair'} onload={fromCsv} />
   <TestOptions meta={test.meta} {altLabels} bind:alternative bind:alpha bind:method bind:correct />
 </CalcShell>
 

@@ -67,7 +67,7 @@ export function tTest(t: number, df: number, alternative: Alternative, alpha: nu
   const pTex = (alternative === 'two.sided'
     ? `p = 2\\,P(t_{${dfT}} \\ge |${tex(t, 3)}|)`
     : alternative === 'greater' ? `p = P(t_{${dfT}} \\ge ${tex(t, 3)})` : `p = P(t_{${dfT}} \\le ${tex(t, 3)})`) +
-    ` ${texP(p)} \;\\Rightarrow\; ${decisionTex(reject)}`;
+    ` ${texP(p)} \\;\\Rightarrow\\; ${decisionTex(reject)}`;
   return { p, tc, reject, critical, rejectionTex, pTex };
 }
 

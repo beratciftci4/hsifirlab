@@ -18,11 +18,11 @@ export const meta: TestMeta = {
     large: 'Q yaklaşık χ²(k − 1) dağılır.',
   },
   formulas: [
-    { label: 'Toplamlar', tex: 'C_j = \\sum_i x_{ij} \;(\\text{sütun}), \\qquad R_i = \\sum_j x_{ij} \;(\\text{satır}), \\qquad N = \\sum_j C_j' },
-    { label: 'Test istatistiği', tex: 'Q = \\frac{(k - 1)\\left[k \\sum_j C_j^2 - N^2\\right]}{k N - \\sum_i R_i^2} \;\\sim\; \\chi^2_{k-1}' },
+    { label: 'Toplamlar', tex: 'C_j = \\sum_i x_{ij} \\;(\\text{sütun}), \\qquad R_i = \\sum_j x_{ij} \\;(\\text{satır}), \\qquad N = \\sum_j C_j' },
+    { label: 'Test istatistiği', tex: 'Q = \\frac{(k - 1)\\left[k \\sum_j C_j^2 - N^2\\right]}{k N - \\sum_i R_i^2} \\;\\sim\\; \\chi^2_{k-1}' },
   ],
   hypotheses: {
-    'two.sided': { verbal: 'H₀: "1" (başarı) oranı tüm koşullarda eşittir. H₁: En az bir koşulun oranı farklıdır.', symbolic: 'H_0: p_1 = p_2 = \\dots = p_k \\qquad H_1: \\exists\\, i \\neq j:\; p_i \\neq p_j' },
+    'two.sided': { verbal: 'H₀: "1" (başarı) oranı tüm koşullarda eşittir. H₁: En az bir koşulun oranı farklıdır.', symbolic: 'H_0: p_1 = p_2 = \\dots = p_k \\qquad H_1: \\exists\\, i \\neq j:\\; p_i \\neq p_j' },
   },
   pitfalls: [
     'Veriyi 0/1 dışında kodlamak: hücrelerde yalnızca 0 ve 1 olmalı.',

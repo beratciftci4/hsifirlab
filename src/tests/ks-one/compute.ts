@@ -23,8 +23,8 @@ export function cdfOf(dist: DistName, p: number[]) {
 }
 
 export function distLabel(dist: DistName, p: number[]) {
-  if (dist === 'normal') return { text: `N(μ = ${fmt(p[0], 4)}, σ = ${fmt(p[1], 4)})`, tex: `N(${tex(p[0], 4)},\; ${tex(p[1], 4)}^2)`, r: `"pnorm", mean = ${p[0]}, sd = ${p[1]}` };
-  if (dist === 'uniform') return { text: `Düzgün(a = ${fmt(p[0], 4)}, b = ${fmt(p[1], 4)})`, tex: `U(${tex(p[0], 4)},\; ${tex(p[1], 4)})`, r: `"punif", min = ${p[0]}, max = ${p[1]}` };
+  if (dist === 'normal') return { text: `N(μ = ${fmt(p[0], 4)}, σ = ${fmt(p[1], 4)})`, tex: `N(${tex(p[0], 4)},\\; ${tex(p[1], 4)}^2)`, r: `"pnorm", mean = ${p[0]}, sd = ${p[1]}` };
+  if (dist === 'uniform') return { text: `Düzgün(a = ${fmt(p[0], 4)}, b = ${fmt(p[1], 4)})`, tex: `U(${tex(p[0], 4)},\\; ${tex(p[1], 4)})`, r: `"punif", min = ${p[0]}, max = ${p[1]}` };
   return { text: `Üstel(λ = ${fmt(p[0], 4)})`, tex: `\\text{Üstel}(\\lambda = ${tex(p[0], 4)})`, r: `"pexp", rate = ${p[0]}` };
 }
 
@@ -102,11 +102,11 @@ export function compute(input: KsOneInput): Solution {
       }] : []),
       {
         title: 'Test istatistiği',
-        tex: `D^+ = ${tex(Dp, 4)}, \\qquad D^- = ${tex(Dm, 4)} \\qquad\\Rightarrow\\qquad ${Dname} = ${tex(D, 4)} \;\; (x = ${tex(xs[iMax], 4)})`,
+        tex: `D^+ = ${tex(Dp, 4)}, \\qquad D^- = ${tex(Dm, 4)} \\qquad\\Rightarrow\\qquad ${Dname} = ${tex(D, 4)} \\;\\; (x = ${tex(xs[iMax], 4)})`,
       },
       {
         title: 'p-değeri ve karşılaştırma',
-        tex: `p = P(${Dname} \\ge ${tex(D, 4)}) ${texP(pValue)} \\qquad ${Dname} = ${tex(D, 4)} ${D >= Dc ? '\\ge' : '<'} D_{\\text{tablo}} = ${tex(Dc, 4)} \;\\Rightarrow\; ${decisionTex(reject)}`,
+        tex: `p = P(${Dname} \\ge ${tex(D, 4)}) ${texP(pValue)} \\qquad ${Dname} = ${tex(D, 4)} ${D >= Dc ? '\\ge' : '<'} D_{\\text{tablo}} = ${tex(Dc, 4)} \\;\\Rightarrow\\; ${decisionTex(reject)}`,
       },
     ],
     statistic: { name: 'D', value: D, tex: `${Dname} = ${tex(D, 4)}` },

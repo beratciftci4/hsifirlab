@@ -54,8 +54,8 @@ export function compute(input: GofInput): Solution {
       verbal: given.length
         ? `H₀: ${varName} kategorilerinin oranları varsayılan oranlara eşittir (${names.map((nm, i) => `${nm}: ${fmt(p[i], 3)}`).join(', ')}). H₁: En az bir kategorinin oranı farklıdır.`
         : `H₀: ${varName} kategorilere eşit olarak dağılır (her biri ${fmt(1 / k, 3)}). H₁: Dağılım eşit değildir.`,
-      h0: given.length ? 'H_0: p_i = p_{i0} \;\; \\forall i' : `H_0: p_1 = p_2 = \\dots = p_{${k}} = \\tfrac{1}{${k}}`,
-      h1: 'H_1: \\exists\\, i:\; p_i \\neq p_{i0}',
+      h0: given.length ? 'H_0: p_i = p_{i0} \\;\\; \\forall i' : `H_0: p_1 = p_2 = \\dots = p_{${k}} = \\tfrac{1}{${k}}`,
+      h1: 'H_1: \\exists\\, i:\\; p_i \\neq p_{i0}',
     },
     testChoice: {
       name: 'Ki-kare uyum iyiliği testi',
@@ -65,7 +65,7 @@ export function compute(input: GofInput): Solution {
     samplingDist: {
       exact: false,
       text: 'H₀ doğruysa ve beklenen frekanslar yeterliyse istatistik yaklaşık ki-kare dağılımına uyar.',
-      tex: `\\chi^2 \;\\dot\\sim\; \\chi^2_{sd}, \\qquad sd = k - 1${m ? ' - m' : ''} = ${k} - 1${m ? ` - ${m}` : ''} = ${df}`,
+      tex: `\\chi^2 \\;\\dot\\sim\\; \\chi^2_{sd}, \\qquad sd = k - 1${m ? ' - m' : ''} = ${k} - 1${m ? ` - ${m}` : ''} = ${df}`,
     },
     rejection: {
       text: 'Gözlenen ve beklenen frekanslar arasındaki fark büyüdükçe χ² büyür; test sağ kuyrukludur.',
@@ -91,7 +91,7 @@ export function compute(input: GofInput): Solution {
       },
       {
         title: 'p-değeri ve karşılaştırma',
-        tex: `p = P(\\chi^2_{${df}} \\ge ${tex(chi2, 4)}) ${texP(pValue)} \\qquad \\chi^2 = ${tex(chi2, 3)} ${chi2 >= crit ? '\\ge' : '<'} ${tex(crit, 3)} \;\\Rightarrow\; ${decisionTex(reject)}`,
+        tex: `p = P(\\chi^2_{${df}} \\ge ${tex(chi2, 4)}) ${texP(pValue)} \\qquad \\chi^2 = ${tex(chi2, 3)} ${chi2 >= crit ? '\\ge' : '<'} ${tex(crit, 3)} \\;\\Rightarrow\\; ${decisionTex(reject)}`,
       },
     ],
     statistic: { name: 'χ²', value: chi2, tex: `\\chi^2 = ${tex(chi2, 3)}` },

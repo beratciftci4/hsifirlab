@@ -19,10 +19,10 @@ export const meta: TestMeta = {
   formulas: [
     { label: 'Örneklem dağılım fonksiyonları', tex: 'S_m(x) = \\frac{\\#\\{X_i \\le x\\}}{m}, \\qquad S_n(x) = \\frac{\\#\\{Y_j \\le x\\}}{n}' },
     { label: 'Test istatistiği', tex: 'D = \\max_x |S_m(x) - S_n(x)|' },
-    { label: 'Büyük örneklem', tex: 'P(D \\ge d) \\approx 1 - K\\!\\left(\\sqrt{\\tfrac{m n}{m + n}}\; d\\right)' },
+    { label: 'Büyük örneklem', tex: 'P(D \\ge d) \\approx 1 - K\\!\\left(\\sqrt{\\tfrac{m n}{m + n}}\\; d\\right)' },
   ],
   hypotheses: {
-    'two.sided': { verbal: 'H₀: İki örneklem aynı dağılımdan gelir. H₁: Dağılımlar farklıdır.', symbolic: 'H_0: F_X(x) = F_Y(x) \;\; \\forall x \\qquad H_1: \\exists\\, x: F_X(x) \\neq F_Y(x)' },
+    'two.sided': { verbal: 'H₀: İki örneklem aynı dağılımdan gelir. H₁: Dağılımlar farklıdır.', symbolic: 'H_0: F_X(x) = F_Y(x) \\;\\; \\forall x \\qquad H_1: \\exists\\, x: F_X(x) \\neq F_Y(x)' },
     greater: { verbal: 'H₀: Dağılımlar aynıdır. H₁: X\'in dağılım fonksiyonu Y\'ninkinin üstündedir (X değerleri daha küçük eğilimli).', symbolic: 'H_0: F_X = F_Y \\qquad H_1: F_X(x) > F_Y(x)' },
     less: { verbal: 'H₀: Dağılımlar aynıdır. H₁: X\'in dağılım fonksiyonu Y\'ninkinin altındadır (X değerleri daha büyük eğilimli).', symbolic: 'H_0: F_X = F_Y \\qquad H_1: F_X(x) < F_Y(x)' },
   },

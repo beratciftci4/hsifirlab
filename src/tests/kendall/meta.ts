@@ -22,8 +22,8 @@ export const meta: TestMeta = {
     { label: 'Uyumlu / uyumsuz çiftler', tex: 'C = \\#\\{i<j: (X_j - X_i)(Y_j - Y_i) > 0\\}, \\qquad D = \\#\\{i<j: (X_j - X_i)(Y_j - Y_i) < 0\\}' },
     { label: 'S istatistiği', tex: 'S = C - D' },
     { label: 'Tau-a (eşit değer yoksa)', tex: '\\tau = \\frac{S}{n(n-1)/2}' },
-    { label: 'Tau-b (eşit değer varsa)', tex: '\\tau_b = \\frac{S}{\\sqrt{(n_0 - n_1)(n_0 - n_2)}}, \\quad n_0 = \\tfrac{n(n-1)}{2},\; n_1 = \\sum \\tfrac{t_i(t_i - 1)}{2},\; n_2 = \\sum \\tfrac{u_j(u_j - 1)}{2}' },
-    { label: 'Büyük örneklem', tex: 'z = \\frac{S}{\\sigma_S}, \\qquad \\sigma_S^2 = \\frac{n(n-1)(2n+5)}{18} \;\; (\\text{eşit değer yoksa})' },
+    { label: 'Tau-b (eşit değer varsa)', tex: '\\tau_b = \\frac{S}{\\sqrt{(n_0 - n_1)(n_0 - n_2)}}, \\quad n_0 = \\tfrac{n(n-1)}{2},\\; n_1 = \\sum \\tfrac{t_i(t_i - 1)}{2},\\; n_2 = \\sum \\tfrac{u_j(u_j - 1)}{2}' },
+    { label: 'Büyük örneklem', tex: 'z = \\frac{S}{\\sigma_S}, \\qquad \\sigma_S^2 = \\frac{n(n-1)(2n+5)}{18} \\;\\; (\\text{eşit değer yoksa})' },
   ],
   hypotheses: {
     'two.sided': { verbal: 'H₀: İki değişken arasında ilişki yoktur. H₁: İlişki vardır.', symbolic: 'H_0: \\tau = 0 \\qquad H_1: \\tau \\neq 0' },

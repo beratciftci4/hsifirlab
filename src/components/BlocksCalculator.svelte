@@ -3,6 +3,7 @@
   import type { TestModule, Solution, Alternative } from '../core/types';
   import CalcShell from './CalcShell.svelte';
   import TestOptions from './TestOptions.svelte';
+  import CsvImport, { type CsvResult } from './CsvImport.svelte';
   import { runSolve } from './calc-helpers';
 
   let { test }: { test: TestModule } = $props();
@@ -57,7 +58,13 @@
 
   function solve() {
     const data = cells.filter((r) => r.some((v) => v.trim() !== '')).map((r) => r.map((v) => (v.trim() === '' ? NaN : Number(v.replace(',', '.')))));
-    ({ solution, error } = runSolve(test, { data, treatments, alpha, labels: { variable } }));
+    ({ solution, error } = runSolve(test, { data, treatments, alpha, method, labels: { variable } }));
+  }
+  function fromCsv(r: CsvResult): string | void {
+    if (r.kind !== 'multi') return;
+    if (r.data.length < 2) return 'En az iki tam satır gerekir.';
+    k = r.names.length; treatments = [...r.names];
+    cells = r.data.map((row) => row.map((v) => String(v).replace('.', ',')));
   }
 </script>
 
@@ -96,6 +103,7 @@
   {#if !binary}
     <label><span>Değişken adı <small class="muted">(yorum için)</small></span><input bind:value={variable} placeholder="ör. anlama puanı" /></label>
   {/if}
+  <CsvImport need={'multi'} onload={fromCsv} />
   <TestOptions meta={test.meta} {altLabels} bind:alternative bind:alpha bind:method bind:correct />
 </CalcShell>
 

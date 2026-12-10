@@ -71,7 +71,7 @@ export function compute(input: KendallInput): Solution {
     }
     methodSteps.push({
       title: 'Kesin p-değeri',
-      tex: (alternative === 'greater' ? `p = P(C' \\ge ${C})` : alternative === 'less' ? `p = P(C' \\le ${C})` : `p = 2\\min\\{P(C' \\le ${C}),\\, P(C' \\ge ${C})\\}`) + ` ${texP(pValue)} \;\\Rightarrow\; ${decisionTex(reject)}`,
+      tex: (alternative === 'greater' ? `p = P(C' \\ge ${C})` : alternative === 'less' ? `p = P(C' \\le ${C})` : `p = 2\\min\\{P(C' \\le ${C}),\\, P(C' \\ge ${C})\\}`) + ` ${texP(pValue)} \\;\\Rightarrow\\; ${decisionTex(reject)}`,
       text: `H₀ altında uyumlu çift sayısının dağılımı n = ${n} için tüm sıralamalardan hesaplandı.`,
     });
     const T = Array.from(dist.keys());
@@ -102,7 +102,7 @@ export function compute(input: KendallInput): Solution {
     methodSteps.push({ title: 'p-değeri ve karşılaştırma', tex: nt.pTex });
     chart = { kind: 'continuous', dist: 'normal', observed: z, critical: nt.zc, alternative, xLabel: 'z' };
     samplingText = 'n büyük olduğundan S yaklaşık normal dağılır.';
-    samplingTex = `S \;\\dot\\sim\; N(0,\; \\sigma_S^2 = ${tex(varS, 3)})`;
+    samplingTex = `S \\;\\dot\\sim\\; N(0,\\; \\sigma_S^2 = ${tex(varS, 3)})`;
   }
 
   const steps: Step[] = [];

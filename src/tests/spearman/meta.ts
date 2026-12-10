@@ -24,8 +24,8 @@ export const meta: TestMeta = {
     { label: 'Sıra farkları', tex: 'd_i = R(X_i) - R(Y_i)' },
     { label: 'Spearman katsayısı (eşit değer yoksa)', tex: 'r_s = 1 - \\frac{6 \\sum d_i^2}{n(n^2 - 1)}' },
     { label: 'Genel tanım (eşit değer varsa)', tex: 'r_s = \\frac{\\sum (R_{X_i} - \\bar R_X)(R_{Y_i} - \\bar R_Y)}{\\sqrt{\\sum (R_{X_i} - \\bar R_X)^2 \\sum (R_{Y_i} - \\bar R_Y)^2}}', note: 'Sıralar üzerinden hesaplanan Pearson korelasyonudur; eşitlik yoksa üstteki formülle aynı sonucu verir.' },
-    { label: 't yaklaşımı', tex: 't = r_s \\sqrt{\\frac{n - 2}{1 - r_s^2}} \;\\sim\; t_{n-2}' },
-    { label: 'z yaklaşımı', tex: 'z = r_s \\sqrt{n - 1} \;\\sim\; N(0, 1)' },
+    { label: 't yaklaşımı', tex: 't = r_s \\sqrt{\\frac{n - 2}{1 - r_s^2}} \\;\\sim\\; t_{n-2}' },
+    { label: 'z yaklaşımı', tex: 'z = r_s \\sqrt{n - 1} \\;\\sim\\; N(0, 1)' },
   ],
   hypotheses: {
     'two.sided': { verbal: 'H₀: İki değişken arasında monoton ilişki yoktur. H₁: İlişki vardır.', symbolic: 'H_0: \\rho_s = 0 \\qquad H_1: \\rho_s \\neq 0' },

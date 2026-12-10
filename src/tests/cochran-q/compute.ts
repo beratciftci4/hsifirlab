@@ -35,7 +35,7 @@ export function compute(input: CochranInput): Solution {
     },
     testChoice: { name: 'Cochran Q testi', reason: `Aynı ${b} blok ${k} koşulda iki kategorili (0/1) bir yanıtla ölçülmüş; koşullar arasında oran farkı sınanıyor.` },
     alphaAndN: { alpha, n: b, text: `α = ${fmt(alpha)}; b = ${b} blok, k = ${k} koşul; bilgi taşıyan blok sayısı ${informative}.` },
-    samplingDist: { exact: false, text: 'H₀ doğruysa Q yaklaşık ki-kare dağılımına uyar.', tex: `Q \;\\dot\\sim\; \\chi^2_{k-1} = \\chi^2_{${df}}` },
+    samplingDist: { exact: false, text: 'H₀ doğruysa Q yaklaşık ki-kare dağılımına uyar.', tex: `Q \\;\\dot\\sim\\; \\chi^2_{k-1} = \\chi^2_{${df}}` },
     rejection: { text: 'Test sağ kuyrukludur.', tex: `\\text{Ret bölgesi: } Q \\ge \\chi^2_{${tex(alpha)};\\,${df}} = ${tex(crit, 3)}`, critical: `χ²_tablo = ${fmt(crit, 3)}` },
     steps: [
       {
@@ -53,7 +53,7 @@ export function compute(input: CochranInput): Solution {
       },
       {
         title: 'p-değeri ve karşılaştırma',
-        tex: `p = P(\\chi^2_{${df}} \\ge ${tex(Q, 4)}) ${texP(pValue)} \\qquad Q = ${tex(Q, 3)} ${Q >= crit ? '\\ge' : '<'} ${tex(crit, 3)} \;\\Rightarrow\; ${decisionTex(reject)}`,
+        tex: `p = P(\\chi^2_{${df}} \\ge ${tex(Q, 4)}) ${texP(pValue)} \\qquad Q = ${tex(Q, 3)} ${Q >= crit ? '\\ge' : '<'} ${tex(crit, 3)} \\;\\Rightarrow\\; ${decisionTex(reject)}`,
       },
     ],
     statistic: { name: 'Q', value: Q, tex: `Q = ${tex(Q, 3)}` },

@@ -6,6 +6,7 @@ export interface BlocksInput {
   treatments?: string[];
   blocks?: string[];
   alpha: number;
+  method?: 'auto' | 'exact' | 'chisq';
   labels?: { variable?: string };
 }
 

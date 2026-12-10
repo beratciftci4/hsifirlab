@@ -2,6 +2,8 @@ import type { Solution, Step } from '../../core/types';
 import { rankAverage, tieGroups } from '../../core/utils/rank';
 import { fmt, tex, texP } from '../../core/utils/format';
 import { pchisqUpper, qchisqUpper } from '../../core/distributions/continuous';
+import { friedmanExact, upperTail, upperCritical, binDist } from '../../core/distributions/rankExact';
+import type { ChartSpec } from '../../core/types';
 import { type BlocksInput, prepareBlocks, rMatrix } from '../_shared/blocks';
 import { decisionHead, decisionTex, effectLabel } from '../_shared/common';
 
@@ -19,14 +21,22 @@ export function compute(input: FriedmanInput): Solution {
   const Fr = (12 * ssR) / (b * k * (k + 1) - tieSum / (k - 1));
   const FrSimple = (12 / (b * k * (k + 1))) * R.reduce((s, r) => s + r * r, 0) - 3 * b * (k + 1);
   const df = k - 1;
-  const pValue = pchisqUpper(Fr, df);
-  const crit = qchisqUpper(alpha, df);
+  const small = (k === 3 && b <= 9) || (k === 4 && b <= 4);
+  const wantExact = input.method === 'exact' || ((input.method ?? 'auto') === 'auto' && small);
+  const denom = b * k * (k + 1) - tieSum / (k - 1);
+  const statOf = (Rs: number[]) => (12 * Rs.reduce((s, r) => s + (r - center) ** 2, 0)) / denom;
+  const dist = wantExact ? friedmanExact(ranks, statOf) : null;
+  const exact = dist !== null;
+  const exactCrit = dist ? upperCritical(dist, alpha) : null;
+  const pValue = dist ? upperTail(dist, Fr) : pchisqUpper(Fr, df);
+  const crit = dist ? (exactCrit ?? Infinity) : qchisqUpper(alpha, df);
   const reject = pValue <= alpha + 1e-12;
   const W = Fr / (b * (k - 1));
 
   const warnings: string[] = [];
-  if ((k === 3 && b <= 9) || (k === 4 && b <= 4))
-    warnings.push(`k = ${k}, b = ${b}: ders kitaplarında bu durum için kesin Friedman tablosu kullanılır. Burada ki-kare yaklaşımı verildi; sınırdaki kararlar için tabloyu kontrol edin.`);
+  if (wantExact && !exact) warnings.push('Durum sayısı çok büyük olduğu için kesin dağılım yerine ki-kare yaklaşımı kullanıldı.');
+  if (small && !exact)
+    warnings.push(`k = ${k}, b = ${b}: ders kitaplarında bu durum için kesin Friedman tablosu kullanılır. Yöntem olarak "kesin dağılım" seçebilirsin.`);
   if (tieSum > 0) warnings.push('Blok içinde eşit değerler var; istatistik eşit değer düzeltmesiyle hesaplandı.');
 
   const hi = R.indexOf(Math.max(...R)), lo = R.indexOf(Math.min(...R));
@@ -45,14 +55,16 @@ export function compute(input: FriedmanInput): Solution {
     },
     {
       title: 'Test istatistiği',
-      tex: `\\sum R_j = ${tex(R.reduce((a, c) => a + c, 0))} = \\frac{${b} \\cdot ${k}(${k}+1)}{2} \;\\checkmark \\\\ ` +
+      tex: `\\sum R_j = ${tex(R.reduce((a, c) => a + c, 0))} = \\frac{${b} \\cdot ${k}(${k}+1)}{2} \\;\\checkmark \\\\ ` +
         (tieSum
           ? `F_r = \\frac{12 \\cdot ${tex(ssR, 3)}}{${b} \\cdot ${k}(${k}+1) - \\frac{${tieSum}}{${k - 1}}} = ${tex(Fr, 4)}`
           : `F_r = \\frac{12}{${b} \\cdot ${k}(${k}+1)} \\left(${R.map((r) => tex(r) + '^2').join(' + ')}\\right) - 3 \\cdot ${b}(${k}+1) = ${tex(FrSimple, 4)}`),
     },
     {
       title: 'p-değeri ve karşılaştırma',
-      tex: `p = P(\\chi^2_{${df}} \\ge ${tex(Fr, 4)}) ${texP(pValue)} \\qquad F_r = ${tex(Fr, 3)} ${Fr >= crit ? '\\ge' : '<'} ${tex(crit, 3)} \;\\Rightarrow\; ${decisionTex(reject)}`,
+      tex: exact
+        ? `p = P(F_r \\ge ${tex(Fr, 4)}) ${texP(pValue)} \\qquad ${exactCrit === null ? '\\text{ret bölgesi yok}' : `F_r = ${tex(Fr, 3)} ${Fr >= crit - 1e-7 ? '\\ge' : '<'} F_{r,\\text{tablo}} = ${tex(crit, 3)}`} \\;\\Rightarrow\\; ${decisionTex(reject)}`
+        : `p = P(\\chi^2_{${df}} \\ge ${tex(Fr, 4)}) ${texP(pValue)} \\qquad F_r = ${tex(Fr, 3)} ${Fr >= crit ? '\\ge' : '<'} ${tex(crit, 3)} \\;\\Rightarrow\\; ${decisionTex(reject)}`,
     },
   ];
 
@@ -66,8 +78,12 @@ export function compute(input: FriedmanInput): Solution {
       reason: `Aynı ${b} blok (denek) ${k} koşulda ölçülmüş (bağımlı k örneklem) ve normallik varsayılamıyor. Tekrarlı ölçümler ANOVA yerine blok içi sıraları kullanan Friedman testi seçildi.`,
     },
     alphaAndN: { alpha, n: b * k, text: `α = ${fmt(alpha)}; b = ${b} blok, k = ${k} koşul.` },
-    samplingDist: { exact: false, text: 'H₀ doğruysa her blokta sıraların her dizilişi eşit olasılıklıdır; b büyüdükçe F_r yaklaşık ki-kare dağılır.', tex: `F_r \;\\dot\\sim\; \\chi^2_{k-1} = \\chi^2_{${df}}` },
-    rejection: { text: 'Koşulların sıra toplamları birbirinden uzaklaştıkça F_r büyür; test sağ kuyrukludur.', tex: `\\text{Ret bölgesi: } F_r \\ge \\chi^2_{${tex(alpha)};\\,${df}} = ${tex(crit, 3)}`, critical: `χ²_tablo = ${fmt(crit, 3)}` },
+    samplingDist: exact
+      ? { exact: true, text: `H₀ doğruysa her blokta ${k} sıranın ${k}! düzeni eşit olasılıklıdır; F_r'nin kesin dağılımı tüm ${k}!^${b} sıralamadan hesaplandı (kitaptaki kesin Friedman tablosu).`, tex: `F_r \\in [0, ${tex(dist!.values[dist!.values.length - 1], 3)}]` }
+      : { exact: false, text: 'H₀ doğruysa her blokta sıraların her dizilişi eşit olasılıklıdır; b büyüdükçe F_r yaklaşık ki-kare dağılır.', tex: `F_r \\;\\dot\\sim\\; \\chi^2_{k-1} = \\chi^2_{${df}}` },
+    rejection: exact
+      ? { text: exactCrit === null ? 'Bu b ve k ile α düzeyinde ret bölgesi oluşmaz.' : `Kesin dağılımda P(F_r ≥ F_tablo) ≤ α koşulunu sağlayan en küçük değer ${fmt(crit, 3)}.`, tex: exactCrit === null ? undefined : `\\text{Ret bölgesi: } F_r \\ge ${tex(crit, 3)}`, critical: exactCrit === null ? 'yok' : `F_tablo = ${fmt(crit, 3)}` }
+      : { text: 'Koşulların sıra toplamları birbirinden uzaklaştıkça F_r büyür; test sağ kuyrukludur.', tex: `\\text{Ret bölgesi: } F_r \\ge \\chi^2_{${tex(alpha)};\\,${df}} = ${tex(crit, 3)}`, critical: `χ²_tablo = ${fmt(crit, 3)}` },
     steps,
     statistic: { name: 'F_r', value: Fr, tex: `F_r = ${tex(Fr, 3)}` },
     pValue,
@@ -75,8 +91,13 @@ export function compute(input: FriedmanInput): Solution {
     interpretation: `${decisionHead(alpha, pValue, reject)} Koşullar arasında ${varName} bakımından fark olduğunu söylemek için yeterli kanıt ${reject ? 'vardır' : 'yoktur'}.` +
       (reject ? ` En yüksek sıra toplamı ${treatments[hi]} (${fmt(R[hi])}), en düşük ${treatments[lo]} (${fmt(R[lo])}).` : ''),
     effectSize: { name: 'W', value: W, text: `Kendall W = ${fmt(W, 3)} (${effectLabel(W, [0.1, 0.3, 0.5])} etki)` },
-    chart: { kind: 'continuous', dist: 'chisq', df, observed: Fr, critical: crit, alternative: 'upper', xLabel: 'F_r' },
+    chart: exact ? exactChart(dist!, Fr, crit) : { kind: 'continuous', dist: 'chisq', df, observed: Fr, critical: crit, alternative: 'upper', xLabel: 'F_r' },
     warnings,
     rCode: [rMatrix(data, blocks, treatments), 'friedman.test(veri)'].join('\n'),
   };
+}
+
+function exactChart(d: { values: number[]; probs: number[] }, obs: number, crit: number): ChartSpec {
+  const bd = binDist(d);
+  return { kind: 'discrete', xs: bd.values, ps: bd.probs, reject: bd.values.map((v) => v >= crit - 1e-7), observed: obs, xLabel: 'F_r', digits: 2 };
 }

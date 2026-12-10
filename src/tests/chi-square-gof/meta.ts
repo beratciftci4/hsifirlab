@@ -24,7 +24,7 @@ export const meta: TestMeta = {
     { label: 'Etki büyüklüğü', tex: 'w = \\sqrt{\\chi^2 / n}' },
   ],
   hypotheses: {
-    'two.sided': { verbal: 'H₀: Veri varsayılan dağılıma uyar (pᵢ = pᵢ₀). H₁: Veri varsayılan dağılıma uymaz (en az bir pᵢ ≠ pᵢ₀).', symbolic: 'H_0: p_i = p_{i0} \;\; \\forall i \\qquad H_1: \\exists\\, i:\; p_i \\neq p_{i0}' },
+    'two.sided': { verbal: 'H₀: Veri varsayılan dağılıma uyar (pᵢ = pᵢ₀). H₁: Veri varsayılan dağılıma uymaz (en az bir pᵢ ≠ pᵢ₀).', symbolic: 'H_0: p_i = p_{i0} \\;\\; \\forall i \\qquad H_1: \\exists\\, i:\\; p_i \\neq p_{i0}' },
   },
   pitfalls: [
     'Beklenen yerine gözlenen frekansların 5\'ten büyük olmasına bakmak.',

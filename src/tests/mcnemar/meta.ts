@@ -19,8 +19,8 @@ export const meta: TestMeta = {
   },
   formulas: [
     { label: 'Tablo', tex: '\\begin{array}{c|cc} & \\text{Sonra}: + & \\text{Sonra}: - \\\\ \\hline \\text{Önce}: + & a & b \\\\ \\text{Önce}: - & c & d \\end{array}', note: 'Yalnızca b ve c (fikrini değiştirenler) teste girer.' },
-    { label: 'Ki-kare (düzeltmeli)', tex: '\\chi^2 = \\frac{(|b - c| - 1)^2}{b + c} \;\\sim\; \\chi^2_1' },
-    { label: 'Kesin test', tex: 'b \\sim \\text{Binom}\\!\\left(b + c,\; \\tfrac{1}{2}\\right)' },
+    { label: 'Ki-kare (düzeltmeli)', tex: '\\chi^2 = \\frac{(|b - c| - 1)^2}{b + c} \\;\\sim\\; \\chi^2_1' },
+    { label: 'Kesin test', tex: 'b \\sim \\text{Binom}\\!\\left(b + c,\\; \\tfrac{1}{2}\\right)' },
   ],
   hypotheses: {
     'two.sided': { verbal: 'H₀: İki ölçümde "+" oranı aynıdır (değişim iki yönde eşit olasılıklıdır). H₁: Oranlar farklıdır.', symbolic: 'H_0: p_b = p_c \\qquad H_1: p_b \\neq p_c' },

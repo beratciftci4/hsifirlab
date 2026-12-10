@@ -15,7 +15,7 @@ export const meta: TestMeta = {
   ],
   sampleSize: {
     rule: 'b: blok (denek) sayısı, k: koşul sayısı.',
-    small: 'k = 3, b ≤ 9 ya da k = 4, b ≤ 4 ise kitaplarda kesin Friedman tablosu kullanılır (burada ki-kare yaklaşımı verilir ve uyarılır).',
+    small: 'k = 3, b ≤ 9 ya da k = 4, b ≤ 4: kesin Friedman dağılımı / tablosu (burada tüm sıralamalardan hesaplanır).',
     large: 'Diğer durumlarda F_r yaklaşık χ²(k − 1) dağılır.',
   },
   formulas: [
@@ -25,7 +25,7 @@ export const meta: TestMeta = {
     { label: 'Kendall uyum katsayısı', tex: 'W = \\frac{F_r}{b(k - 1)}', note: 'Etki büyüklüğü: 0 (uyum yok) – 1 (tam uyum).' },
   ],
   hypotheses: {
-    'two.sided': { verbal: 'H₀: k koşulun medyanları eşittir. H₁: En az bir koşulun medyanı farklıdır.', symbolic: 'H_0: M_1 = M_2 = \\dots = M_k \\qquad H_1: \\exists\\, i \\neq j:\; M_i \\neq M_j' },
+    'two.sided': { verbal: 'H₀: k koşulun medyanları eşittir. H₁: En az bir koşulun medyanı farklıdır.', symbolic: 'H_0: M_1 = M_2 = \\dots = M_k \\qquad H_1: \\exists\\, i \\neq j:\\; M_i \\neq M_j' },
   },
   pitfalls: [
     'Tüm veriyi birlikte sıralamak: sıralama HER SATIR (blok) İÇİNDE ayrı yapılır.',
@@ -38,5 +38,13 @@ export const meta: TestMeta = {
     'Çoklu karşılaştırma için PMCMRplus::frdAllPairsConoverTest() ya da Bonferroni düzeltmeli ikili Wilcoxon testleri kullanılabilir.',
   ],
   inputType: 'blocks',
-  controls: { alternative: false, methods: [], correct: false },
+  controls: {
+    alternative: false,
+    methods: [
+      { value: 'auto', label: 'Otomatik (k = 3, b ≤ 9 ya da k = 4, b ≤ 4 ⇒ kesin)' },
+      { value: 'exact', label: 'Kesin dağılım (tablo)' },
+      { value: 'chisq', label: 'Ki-kare yaklaşımı' },
+    ],
+    correct: false,
+  },
 };

@@ -17,21 +17,21 @@ export const meta: TestMeta = {
   ],
   sampleSize: {
     rule: 'n_j: j. grubun gözlem sayısı, N = Σ n_j.',
-    small: 'k = 3 ve tüm n_j ≤ 5 ise kitaplarda özel H tablosu kullanılır (burada ki-kare yaklaşımı verilir ve uyarılır).',
+    small: 'k = 3 ve tüm nⱼ ≤ 5: kesin H dağılımı / H tablosu (burada tüm atamalardan hesaplanır).',
     large: 'Diğer durumlarda H yaklaşık χ²(k − 1) dağılır.',
   },
   formulas: [
     { label: 'Birleşik sıralama', tex: 'R_j = \\sum_{i=1}^{n_j} \\operatorname{sıra}(X_{ij}), \\qquad \\sum_{j=1}^{k} R_j = \\frac{N(N+1)}{2}' },
     { label: 'Test istatistiği', tex: 'H = \\frac{12}{N(N+1)} \\sum_{j=1}^{k} \\frac{R_j^2}{n_j} - 3(N+1)' },
     { label: 'Eşit değer düzeltmesi', tex: 'H\' = \\frac{H}{1 - \\dfrac{\\sum (t^3 - t)}{N^3 - N}}' },
-    { label: 'Örnekleme dağılımı', tex: 'H \;\\dot\\sim\; \\chi^2_{k-1}' },
+    { label: 'Örnekleme dağılımı', tex: 'H \\;\\dot\\sim\\; \\chi^2_{k-1}' },
     { label: 'Dunn çoklu karşılaştırma', tex: 'z_{ij} = \\frac{\\bar R_i - \\bar R_j}{\\sqrt{\\left(\\frac{N(N+1)}{12} - \\frac{\\sum(t^3 - t)}{12(N-1)}\\right)\\left(\\frac{1}{n_i} + \\frac{1}{n_j}\\right)}}', note: 'p-değerleri Bonferroni ile düzeltilir: p_düz = min(1, m·p), m = k(k − 1)/2.' },
     { label: 'Etki büyüklüğü', tex: '\\varepsilon^2 = \\frac{H}{N - 1}' },
   ],
   hypotheses: {
     'two.sided': {
       verbal: 'H₀: k grubun medyanları eşittir (örneklemler aynı dağılımdan gelir). H₁: En az bir grubun medyanı diğerlerinden farklıdır.',
-      symbolic: 'H_0: M_1 = M_2 = \\dots = M_k \\qquad H_1: \\exists\\, i \\neq j:\; M_i \\neq M_j',
+      symbolic: 'H_0: M_1 = M_2 = \\dots = M_k \\qquad H_1: \\exists\\, i \\neq j:\\; M_i \\neq M_j',
     },
   },
   pitfalls: [
@@ -47,5 +47,13 @@ export const meta: TestMeta = {
     'Dunn testi için FSA::dunnTest(deger ~ grup, data = df, method = "bonferroni") kullanılabilir.',
   ],
   inputType: 'kSamples',
-  controls: { alternative: false, methods: [], correct: false },
+  controls: {
+    alternative: false,
+    methods: [
+      { value: 'auto', label: 'Otomatik (k = 3, nⱼ ≤ 5 ⇒ kesin)' },
+      { value: 'exact', label: 'Kesin dağılım (tablo)' },
+      { value: 'chisq', label: 'Ki-kare yaklaşımı' },
+    ],
+    correct: false,
+  },
 };
