@@ -1,0 +1,12 @@
+{
+  "name": "H₀ Lab · İstatistiksel Testler",
+  "short_name": "H₀ Lab",
+  "description": "Hangi testi kullanacağını bul, testi öğren, kendi verinle adım adım çöz.",
+  "lang": "tr",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f8fafc",
+  "theme_color": "#1e1b4b",
+  "icons": [{ "src": "favicon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }]
+}

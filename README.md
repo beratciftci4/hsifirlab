@@ -45,6 +45,12 @@ Elle yazma, Excel/Sheets'ten yapıştırma ve **dosyadan yükleme: .xlsx, .ods, 
 - Her test, R (`wilcox.test` vb.) ve SciPy ile üretilmiş referans değerlere karşı otomatik test edilir (`fixtures/`). Testler geçmezse site yayınlanmaz.
 - R ile kendin doğrulamak için: `Rscript scripts/generate-fixtures.R`
 
+## Diğer
+
+- Testler sayfasında arama (Türkçe karakterlere duyarsız)
+- Çevrimdışı çalışma: site bir kez açıldıktan sonra internet olmadan da kullanılabilir; telefona uygulama olarak eklenebilir
+- Yazdır / PDF: yalnızca soru ve 6 aşamalı çözüm
+
 ## Teknoloji
 
 Svelte 5 · Vite · TypeScript · jStat · KaTeX · Vitest · GitHub Pages. Sunucu yok, ücretli servis yok.

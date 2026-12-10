@@ -3,14 +3,20 @@
   import type { Design } from '../core/types';
 
   const designs = Object.keys(designLabels) as Design[];
-  const groups = designs
-    .map((d) => ({ design: d, tests: registry.filter((t) => t.meta.designs.includes(d)) }))
-    .filter((g) => g.tests.length);
+  let q = $state('');
+  // Türkçe büyük/küçük harf ve aksanlara duyarsız arama
+  const norm = (s: string) => s.toLocaleLowerCase('tr').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/ı/g, 'i');
+  const hay = (t: (typeof registry)[number]) => norm([t.meta.name, t.meta.shortName, t.meta.purpose, t.meta.parametricAlternative ?? '', t.meta.nonparametricAlternative ?? ''].join(' '));
+  const groups = $derived(designs
+    .map((d) => ({ design: d, tests: registry.filter((t) => t.meta.designs.includes(d) && (!q.trim() || norm(q).split(/\s+/).every((w) => hay(t).includes(w)))) }))
+    .filter((g) => g.tests.length));
   const soon = planned.map((p) => p.name);
 </script>
 
 <h1>Testler</h1>
 <p class="muted lead">Hangi testi seçeceğinden emin değilsen <a href="#/sihirbaz">Hangi test?</a> sihirbazını kullan.</p>
+<input class="search" type="search" bind:value={q} placeholder="Test ara: ör. medyan, korelasyon, eşleştirilmiş, ANOVA…" aria-label="Test ara" />
+{#if !groups.length}<p class="muted">"{q}" için test bulunamadı.</p>{/if}
 
 {#each groups as g}
   <section>
@@ -35,6 +41,7 @@
 <style>
   h1 { margin-bottom: 4px; }
   .lead { margin-top: 0; }
+  .search { max-width: 520px; margin: 6px 0 4px; }
   h2 { font-size: 1rem; margin: 22px 0 8px; color: #312e81; }
   .list { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr)); gap: 10px; }
   .item { border: 1px solid var(--line); border-left: 4px solid #4f46e5; border-radius: 12px; padding: 10px 14px; background: var(--card); display: grid; gap: 2px; text-decoration: none; color: inherit; min-height: 48px; }
