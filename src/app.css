@@ -48,3 +48,17 @@ button.ghost { background: transparent; padding: 4px 10px; font-size: 0.85rem; }
 .katex-display { overflow-x: auto; overflow-y: hidden; }
 main, .solution, form { min-width: 0; }
 html, body { overflow-x: hidden; }
+
+/* Yazdırma: yalnızca soru ve çözüm */
+@media print {
+  @page { margin: 14mm 12mm; }
+  :root { background: #fff; }
+  .topbar, .foot, .tabs, .examples, form, .no-print, .back, .th .tags { display: none !important; }
+  main { padding: 0 !important; }
+  .wrap { max-width: none; padding: 0; }
+  * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  .stage, .summary, .callout, .decision, figure, tr { break-inside: avoid; }
+  .card, .stage { box-shadow: none !important; }
+  .katex-display, .table-wrap { overflow: visible !important; }
+  h1 { font-size: 1.4rem; margin: 0 0 6px; }
+}

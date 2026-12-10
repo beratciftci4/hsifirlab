@@ -232,14 +232,14 @@ export const tree: Record<string, Node> = {
     alternatives: ['İşaret testi (simetri şüpheliyse)'],
   },
   'r-t-one': {
-    kind: 'r', test: 'Tek örneklem t testi (parametrik)',
+    kind: 'r', test: 'Tek örneklem t testi (parametrik)', testId: 't-one', mode: 'one',
     reason: 'Aralıklı/oranlı veri ve normallik varsayılabiliyor; ortalama belirli bir değere karşı sınanır. Varsayımlar sağlandığında en güçlü test budur.',
     parametric: '—',
     alternatives: ['Wilcoxon işaret sıralaması testi (parametrik olmayan karşılığı)'],
-    note: 'σ biliniyorsa z testi kullanılır.',
+    note: 'σ biliniyorsa hesaplayıcıda yöntem olarak z testini seçin.',
   },
   'r-t-one-clt': {
-    kind: 'r', test: 'Tek örneklem t testi (parametrik)',
+    kind: 'r', test: 'Tek örneklem t testi (parametrik)', testId: 't-one', mode: 'one',
     reason: 'Veri normal değil ama n ≥ 30 olduğundan merkezi limit teoremi gereği örneklem ortalaması yaklaşık normal dağılır; t testi genellikle güvenlidir.',
     alternatives: ['Wilcoxon işaret sıralaması testi (aykırı değer çoksa ya da medyanla ilgileniyorsan)', 'İşaret testi'],
   },
@@ -271,12 +271,12 @@ export const tree: Record<string, Node> = {
     alternatives: ['İşaret testi (simetri şüpheliyse)'],
   },
   'r-t-paired': {
-    kind: 'r', test: 'Eşleştirilmiş (bağımlı) t testi (parametrik)',
+    kind: 'r', test: 'Eşleştirilmiş (bağımlı) t testi (parametrik)', testId: 't-one', mode: 'paired',
     reason: 'Farklar normal dağılıyor; farkların ortalamasının sıfır olduğu sınanır.',
     alternatives: ['Wilcoxon işaret sıralaması testi (parametrik olmayan karşılığı)'],
   },
   'r-t-paired-clt': {
-    kind: 'r', test: 'Eşleştirilmiş (bağımlı) t testi (parametrik)',
+    kind: 'r', test: 'Eşleştirilmiş (bağımlı) t testi (parametrik)', testId: 't-one', mode: 'paired',
     reason: 'Farklar normal değil ama n ≥ 30 olduğundan merkezi limit teoremi gereği t testi genellikle güvenlidir.',
     alternatives: ['Wilcoxon işaret sıralaması testi (aykırı değer çoksa)', 'İşaret testi'],
   },
@@ -308,12 +308,12 @@ export const tree: Record<string, Node> = {
     alternatives: ['Mann-Whitney U testi (yalnızca konum farkıyla ilgileniyorsan)'],
   },
   'r-t-ind': {
-    kind: 'r', test: 'Bağımsız iki örneklem t testi (parametrik)',
+    kind: 'r', test: 'Bağımsız iki örneklem t testi (parametrik)', testId: 't-independent',
     reason: 'İki grupta da normallik varsayılabiliyor; ortalamalar karşılaştırılır. Varyanslar eşit değilse Welch t testi kullanılır (önce F testi ya da Levene).',
     alternatives: ['Mann-Whitney U testi (parametrik olmayan karşılığı)'],
   },
   'r-t-ind-clt': {
-    kind: 'r', test: 'Bağımsız iki örneklem t testi (parametrik)',
+    kind: 'r', test: 'Bağımsız iki örneklem t testi (parametrik)', testId: 't-independent',
     reason: 'Normallik yok ama iki grupta da n ≥ 30; merkezi limit teoremi gereği t testi (tercihen Welch) genellikle güvenlidir.',
     alternatives: ['Mann-Whitney U testi (aykırı değer çoksa)'],
   },
@@ -330,7 +330,7 @@ export const tree: Record<string, Node> = {
     note: 'H₀ reddedilirse hangi grupların farklı olduğu için Dunn çoklu karşılaştırması yapılır.',
   },
   'r-anova': {
-    kind: 'r', test: 'Tek yönlü ANOVA (parametrik)',
+    kind: 'r', test: 'Tek yönlü ANOVA (parametrik)', testId: 'anova',
     reason: 'k bağımsız grupta normallik ve varyans homojenliği varsayılabiliyor; ortalamalar F testiyle karşılaştırılır.',
     alternatives: ['Kruskal-Wallis H testi (parametrik olmayan karşılığı)'],
   },
@@ -368,7 +368,7 @@ export const tree: Record<string, Node> = {
     alternatives: ['Spearman sıra korelasyonu'],
   },
   'r-pearson': {
-    kind: 'r', test: 'Pearson korelasyonu (parametrik)',
+    kind: 'r', test: 'Pearson korelasyonu (parametrik)', testId: 'pearson',
     reason: 'İki sayısal değişken, iki değişkenli normallik ve doğrusal ilişki var.',
     alternatives: ['Spearman sıra korelasyonu (parametrik olmayan karşılığı)'],
   },

@@ -6,6 +6,17 @@
 
   let { s }: { s: Solution } = $props();
   let copied = $state(false);
+  let printMsg = $state('');
+
+  function printSolution() {
+    let embedded = false;
+    try { embedded = window.self !== window.top; } catch { embedded = true; }
+    if (embedded) {
+      printMsg = 'Bu önizlemede yazdırma kapalı. Yayındaki sitede bu düğme çözümü yazdırır ya da PDF olarak kaydeder.';
+      return;
+    }
+    try { window.print(); } catch { printMsg = 'Tarayıcı yazdırmaya izin vermedi.'; }
+  }
 
   async function copyR() {
     try {
@@ -15,6 +26,11 @@
     } catch { /* pano erişimi yoksa sessiz geç */ }
   }
 </script>
+
+<div class="toolbar no-print">
+  <button class="ghost dark" onclick={printSolution}>Yazdır / PDF olarak kaydet</button>
+  {#if printMsg}<span class="muted small">{printMsg}</span>{/if}
+</div>
 
 <section class="summary" class:reject={s.decision === 'reject'}>
   <div class="kpi"><span>İstatistik</span><strong><Tex src={s.statistic.tex} /></strong></div>
@@ -85,13 +101,15 @@
   </li>
 </ol>
 
-<details class="rcode">
+<details class="rcode no-print">
   <summary>R ile doğrula</summary>
   <div class="rhead"><button class="ghost" onclick={copyR}>{copied ? 'Kopyalandı ✓' : 'Kodu kopyala'}</button></div>
   <pre><code>{s.rCode}</code></pre>
 </details>
 
 <style>
+  .toolbar { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; margin-bottom: 10px; }
+  .ghost.dark { color: #312e81; border-color: #c7d2fe; background: #fff; padding: 7px 14px; }
   .summary {
     display: grid; grid-template-columns: repeat(3, 1fr) auto; gap: 10px; align-items: center;
     background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 12px 14px; margin-bottom: 12px;

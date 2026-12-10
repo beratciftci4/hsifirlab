@@ -12,7 +12,7 @@
 |---|---|
 | 🧭 **Hangi test?** sihirbazı: soru-cevapla test önerisi, gerekçesi ve parametrik alternatifi | ✅ |
 | 📚 **Test kütüphanesi**: varsayımlar, formüller, H₀/H₁ kalıpları, sık yapılan hatalar | ✅ |
-| 🧮 **Hesaplayıcı**: 6 aşamalı çözüm, p-değeri, kritik değer, ret bölgesi grafiği, R kodu | ✅ |
+| 🧮 **Hesaplayıcı**: 6 aşamalı çözüm, p-değeri, kritik değer, ret bölgesi grafiği, R kodu, yazdır / PDF | ✅ |
 
 ### 6 aşamalı çözüm formatı
 1. Hipotezler (sözel + sembolik)
@@ -32,7 +32,7 @@
 | k bağımsız örneklem | Kruskal-Wallis + Dunn, medyan, ki-kare r × c |
 | k bağımlı örneklem | Friedman, Cochran Q |
 | İlişki | Spearman, Kendall τ, kontenjans C / Cramér V |
-| Parametrik (sırada) | z, t, F, ANOVA, Pearson |
+| Parametrik | Tek örneklem / eşleştirilmiş t ve z, bağımsız t (Student, Welch), F (iki varyans), tek yönlü ANOVA + Bonferroni, Pearson |
 
 ## Doğruluk
 

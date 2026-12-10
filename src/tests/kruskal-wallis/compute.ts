@@ -1,6 +1,6 @@
 import { InputError, type Solution, type Step } from '../../core/types';
 import { rankAverage, tieGroups } from '../../core/utils/rank';
-import { fmt, tex, texP } from '../../core/utils/format';
+import { fmt, fmtP, tex, texP } from '../../core/utils/format';
 import { pchisqUpper, qchisqUpper } from '../../core/distributions/continuous';
 import { pnorm } from '../../core/distributions/normal';
 import { decisionHead, decisionTex, effectLabel, rStr, rVec } from '../_shared/common';
@@ -95,7 +95,7 @@ export function compute(input: KSampleInput): Solution {
       const padj = Math.min(1, p * m);
       const s = padj <= alpha;
       if (s) sig.push(`${names[i]} – ${names[j]}`);
-      rowsD.push([`${names[i]} – ${names[j]}`, fmt(Rbar[i] - Rbar[j], 3), fmt(z, 3), fmt(p, 4), fmt(padj, 4), s ? 'Farklı' : '—']);
+      rowsD.push([`${names[i]} – ${names[j]}`, fmt(Rbar[i] - Rbar[j], 3), fmt(z, 3), fmtP(p), fmtP(padj), s ? 'Farklı' : '—']);
       rowClass.push(s ? 'hl' : undefined);
     }
     steps.push({

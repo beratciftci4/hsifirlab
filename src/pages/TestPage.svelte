@@ -26,7 +26,9 @@
     <h1>{test.meta.name}</h1>
     <div class="tags">
       {#each test.meta.designs as d}<span class="tag">{designLabels[d]}</span>{/each}
-      {#if test.meta.parametricAlternative}<span class="tag alt">Alternatifi: {test.meta.parametricAlternative}</span>{/if}
+      {#if test.meta.parametric}<span class="tag par">Parametrik</span>{/if}
+      {#if test.meta.parametricAlternative}<span class="tag alt">Parametrik karşılığı: {test.meta.parametricAlternative}</span>{/if}
+      {#if test.meta.nonparametricAlternative}<span class="tag alt">Parametrik olmayan karşılığı: {test.meta.nonparametricAlternative}</span>{/if}
     </div>
   </header>
 
@@ -68,6 +70,7 @@
   h1 { margin: 4px 0 8px; font-size: 1.6rem; }
   .tags { display: flex; flex-wrap: wrap; gap: 6px; }
   .tag { font-size: 0.78rem; background: #eef2ff; color: #3730a3; padding: 3px 10px; border-radius: 999px; }
+  .tag.par { background: #fef3c7; color: #92400e; }
   .tag.alt { background: #f0fdfa; color: #0f766e; }
   .tabs { display: flex; gap: 6px; border-bottom: 1px solid var(--line); margin: 14px 0; }
   .tabs button { border: 0; background: none; font: inherit; padding: 8px 12px; cursor: pointer; color: var(--muted); border-bottom: 3px solid transparent; margin-bottom: -1px; }

@@ -14,11 +14,14 @@
   let alternative = $state<Alternative>('two.sided');
   let alpha = $state(0.05), method = $state('auto'), correct = $state(true);
   let variable = $state(''), unit = $state(''), xName = $state(''), yName = $state('');
+  let sigmaText = $state('');
+  const isMean = $derived(test.meta.controls?.param === 'mean');
+  const showSigma = $derived(!!test.meta.controls?.sigma && method === 'z');
   let story = $state('');
   let solution = $state<Solution | null>(null);
   let error = $state('');
 
-  const ref = $derived(mode === 'paired' ? '0' : m0Text || 'M₀');
+  const ref = $derived(mode === 'paired' ? '0' : m0Text || (isMean ? 'μ₀' : 'M₀'));
   const altLabels = $derived({
     'two.sided': `Çift yönlü (≠ ${ref})`, less: `Sol kuyruk (< ${ref})`, greater: `Sağ kuyruk (> ${ref})`,
   });
@@ -29,7 +32,8 @@
     mode = inp.mode;
     xText = toText(inp.x); yText = toText(inp.y);
     m0Text = String(inp.m0 ?? 0).replace('.', ',');
-    alternative = inp.alternative; alpha = inp.alpha; method = inp.method; correct = inp.correct;
+    sigmaText = inp.sigma ? String(inp.sigma).replace('.', ',') : '';
+    alternative = inp.alternative; alpha = inp.alpha; method = inp.method; correct = inp.correct ?? true;
     variable = inp.labels?.variable ?? ''; unit = inp.labels?.unit ?? '';
     xName = inp.labels?.x ?? ''; yName = inp.labels?.y ?? '';
     story = ex.story;
@@ -43,7 +47,8 @@
         mode, alternative, alpha, method, correct,
         x: parseNumbers(xText, mode === 'paired' ? (xName || 'X') : 'Veri'),
         y: mode === 'paired' ? parseNumbers(yText, yName || 'Y') : undefined,
-        m0: mode === 'one' ? parseNumber(m0Text, 'M₀') : 0,
+        m0: mode === 'one' ? parseNumber(m0Text, isMean ? 'μ₀' : 'M₀') : 0,
+        sigma: showSigma ? parseNumber(sigmaText, 'σ') : undefined,
         labels: { variable, unit, x: xName, y: yName },
       };
     } catch (e) { error = (e as Error).message; solution = null; return; }
@@ -63,7 +68,7 @@
       <textarea rows="3" bind:value={xText} placeholder="12,5  9,8  14,2  11  15,6 …"></textarea>
     </label>
     <div class="grid3">
-      <label><span>Test edilen medyan (M₀)</span><input inputmode="decimal" bind:value={m0Text} /></label>
+      <label><span>{isMean ? 'Test edilen ortalama (μ₀)' : 'Test edilen medyan (M₀)'}</span><input inputmode="decimal" bind:value={m0Text} /></label>
       <label><span>Değişken adı <small class="muted">(yorum için)</small></span><input bind:value={variable} placeholder="ör. bekleme süresi" /></label>
       <label><span>Birim</span><input bind:value={unit} placeholder="ör. dk" /></label>
     </div>
@@ -83,10 +88,14 @@
     <p class="hint">Fark d = X − Y olarak hesaplanır. Değerler aynı sırayla (aynı birime ait) girilmelidir.</p>
   {/if}
 
+  {#if showSigma}
+    <label class="sig"><span>Bilinen anakütle standart sapması σ {mode === 'paired' ? '(farkların)' : ''}</span><input inputmode="decimal" bind:value={sigmaText} placeholder="ör. 10" /></label>
+  {/if}
   <TestOptions meta={test.meta} {altLabels} bind:alternative bind:alpha bind:method bind:correct />
 </CalcShell>
 
 <style>
+  .sig { max-width: 320px; }
   .seg { display: inline-flex; background: #f1f5f9; border-radius: 10px; padding: 3px; justify-self: start; }
   .seg button { border: 0; background: transparent; padding: 7px 14px; border-radius: 8px; font: inherit; cursor: pointer; color: var(--muted); }
   .seg button.on { background: #fff; color: var(--ink); font-weight: 600; box-shadow: 0 1px 3px rgba(0,0,0,.08); }

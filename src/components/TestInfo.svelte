@@ -11,6 +11,9 @@
   {#if meta.parametricAlternative}
     <p class="alt"><b>Parametrik karşılığı:</b> {meta.parametricAlternative}</p>
   {/if}
+  {#if meta.nonparametricAlternative}
+    <p class="alt"><b>Varsayımlar sağlanmazsa:</b> {meta.nonparametricAlternative}</p>
+  {/if}
 
   <section class="card">
     <h3>Varsayımlar</h3>

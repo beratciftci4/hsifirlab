@@ -1,7 +1,7 @@
 <script lang="ts">
   import type { ChartSpec } from '../core/types';
   import { dnorm } from '../core/distributions/normal';
-  import { dchisq, dt } from '../core/distributions/continuous';
+  import { dchisq, dt, df_ } from '../core/distributions/continuous';
   import { fmt } from '../core/utils/format';
 
   let { spec }: { spec: ChartSpec } = $props();
@@ -55,22 +55,25 @@
       return { kind: 'discrete' as const, bars, ticks, obsX: PL + (obsIdx + 0.5) * bw };
     }
 
-    const { dist, df = 1 } = spec;
-    const pdf = (x: number) => (dist === 'normal' ? dnorm(x) : dist === 't' ? dt(x, df) : dchisq(x, df));
+    const { dist, df = 1, df2 = 1 } = spec;
+    const pdf = (x: number) => (dist === 'normal' ? dnorm(x) : dist === 't' ? dt(x, df) : dist === 'f' ? df_(x, df, df2) : dchisq(x, df));
     let lo: number, hi: number;
     if (dist === 'chisq') {
       lo = 0;
       hi = Math.max(spec.critical * 1.5, spec.observed * 1.1, df + 4 * Math.sqrt(2 * df));
+    } else if (dist === 'f') {
+      lo = 0;
+      hi = Math.max(spec.critical * 1.4, spec.observed * 1.1, 4);
     } else {
       lo = -4; hi = 4;
     }
     const N = 240;
     const eps = (hi - lo) / 200; // ki-kare sd=1'de sıfırda sonsuza gider: tepeyi sınırla
-    const safe = (x: number) => (dist === 'chisq' ? Math.max(x, eps) : x);
+    const safe = (x: number) => (dist === 'chisq' || dist === 'f' ? Math.max(x, eps) : x);
     const xsGrid = Array.from({ length: N + 1 }, (_, i) => lo + ((hi - lo) * i) / N);
     const ys = xsGrid.map((x) => pdf(safe(x)));
     // ki-kare sd ≤ 2'de sıfır yakınındaki tepe, kuyruğu görünmez kılar: ölçeği biraz sağdan al
-    const yMax = dist === 'chisq' && df <= 2 ? pdf((hi - lo) * 0.08) : Math.max(...ys);
+    const yMax = (dist === 'chisq' || dist === 'f') && df <= 2 ? pdf((hi - lo) * 0.08) : Math.max(...ys);
     const sx = (x: number) => PL + ((x - lo) / (hi - lo)) * iw;
     const sy = (d: number) => PT + ih - (Math.min(d, yMax * 1.6) / yMax) * ih; // üstü clipPath ile kesilir
     const curve = xsGrid.map((x, i) => `${sx(x).toFixed(1)},${sy(ys[i]).toFixed(1)}`).join(' ');
@@ -89,11 +92,15 @@
     const regions: string[] = [];
     const crits: number[] = [];
     if (spec.alternative === 'upper') { regions.push(area(c, hi)); crits.push(c); }
+    else if (spec.criticalLow !== undefined) {
+      if (spec.alternative !== 'greater') { regions.push(area(lo, spec.criticalLow)); crits.push(spec.criticalLow); }
+      if (spec.alternative !== 'less') { regions.push(area(c, hi)); crits.push(c); }
+    }
     else {
       if (spec.alternative !== 'greater') { regions.push(area(lo, Math.max(lo, -c))); crits.push(-c); }
       if (spec.alternative !== 'less') { regions.push(area(Math.min(hi, c), hi)); crits.push(c); }
     }
-    const tickVals = dist === 'chisq' ? niceTicks(lo, hi) : [-3, -2, -1, 0, 1, 2, 3];
+    const tickVals = dist === 'chisq' || dist === 'f' ? niceTicks(lo, hi) : [-3, -2, -1, 0, 1, 2, 3];
     return {
       kind: 'continuous' as const,
       curve,
@@ -120,6 +127,7 @@
       ? `H₀ altında ${spec.xLabel} için kesin dağılım`
       : spec.dist === 'normal' ? 'Standart normal dağılım'
       : spec.dist === 't' ? `t dağılımı (sd = ${spec.df})`
+      : spec.dist === 'f' ? `F dağılımı (sd = ${spec.df}, ${spec.df2})`
       : `Ki-kare dağılımı (sd = ${spec.df})`,
   );
   const obsLeft = $derived(view.obsX > W * 0.6);

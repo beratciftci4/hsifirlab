@@ -29,6 +29,10 @@
       { value: 'normal', label: 'Normal yaklaşım (z)' },
     ],
   );
+  // seçili yöntem bu testin seçenekleri arasında yoksa ilkini seç
+  $effect(() => {
+    if (methods.length && !methods.some((m) => m.value === method)) method = methods[0].value;
+  });
   const correctLabel = $derived(c.correct === undefined ? 'Normal yaklaşımda süreklilik düzeltmesi (R varsayılanı)' : c.correct);
 </script>
 

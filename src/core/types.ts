@@ -29,6 +29,8 @@ export interface TestMeta {
   designs: Design[];
   scales: Scale[];
   parametricAlternative?: string;
+  nonparametricAlternative?: string;  // parametrik testlerde
+  parametric?: boolean;
   assumptions: string[];
   sampleSize: { rule: string; small: string; large: string };
   formulas: { label: string; tex: string; note?: string }[];
@@ -44,6 +46,8 @@ export interface TestMeta {
     fixedTable?: [number, number]; // kontenjans tablosu boyutu sabitse (ör. Fisher 2×2)
     design?: boolean;           // bağımsızlık / homojenlik seçimi
     altLabels?: Record<Alternative, string>; // H₁ seçeneklerinin teste özel adları
+    param?: 'mean' | 'median';  // tek örneklem formunda μ₀ mı M₀ mı
+    sigma?: boolean;            // z yönteminde bilinen σ alanı
   };
 }
 
@@ -75,8 +79,10 @@ export type ChartSpec =
     }
   | {
       kind: 'continuous';
-      dist: 'normal' | 't' | 'chisq';
+      dist: 'normal' | 't' | 'chisq' | 'f';
       df?: number;
+      df2?: number;
+      criticalLow?: number;   // F gibi simetrik olmayan dağılımlarda çift yönlü alt kritik değer
       observed: number;
       critical: number;       // pozitif kritik değer (normal/t) ya da üst kritik (ki-kare)
       alternative: Alternative | 'upper';

@@ -24,3 +24,14 @@ export function qt(p: number, df: number): number {
 export function dt(t: number, df: number): number {
   return jStat.studentt.pdf(t, df);
 }
+
+/** F dağılımı */
+export function pf(x: number, d1: number, d2: number): number {
+  return x <= 0 ? 0 : jStat.centralF.cdf(x, d1, d2);
+}
+export function qf(p: number, d1: number, d2: number): number {
+  return jStat.centralF.inv(p, d1, d2);
+}
+export function df_(x: number, d1: number, d2: number): number {
+  return x <= 0 ? 0 : jStat.centralF.pdf(x, d1, d2);
+}

@@ -17,9 +17,10 @@
     <h2>{designLabels[g.design]}</h2>
     <div class="list">
       {#each g.tests as t}
-        <a class="item" href="#/test/{t.meta.id}">
-          <b>{t.meta.name}</b>
+        <a class="item" class:par={t.meta.parametric} href="#/test/{t.meta.id}">
+          <b>{t.meta.name}{#if t.meta.parametric} <span class="ptag">parametrik</span>{/if}</b>
           {#if t.meta.parametricAlternative}<span class="alt">Parametrik karşılığı: {t.meta.parametricAlternative}</span>{/if}
+          {#if t.meta.nonparametricAlternative}<span class="alt">Parametrik olmayan karşılığı: {t.meta.nonparametricAlternative}</span>{/if}
         </a>
       {/each}
     </div>
@@ -30,6 +31,7 @@
   <p class="soon">Yakında: {soon.join(', ')}.</p>
 {/if}
 
+
 <style>
   h1 { margin-bottom: 4px; }
   .lead { margin-top: 0; }
@@ -37,6 +39,8 @@
   .list { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr)); gap: 10px; }
   .item { border: 1px solid var(--line); border-left: 4px solid #4f46e5; border-radius: 12px; padding: 10px 14px; background: var(--card); display: grid; gap: 2px; text-decoration: none; color: inherit; min-height: 48px; }
   .item:hover { box-shadow: 0 4px 14px rgba(30, 27, 75, .08); }
+  .ptag { font-size: 0.7rem; font-weight: 600; background: #fef3c7; color: #92400e; padding: 1px 7px; border-radius: 999px; vertical-align: middle; }
+  .item.par { border-left-color: #d97706; }
   .alt { font-size: 0.82rem; color: var(--muted); }
   .soon { margin-top: 24px; font-size: 0.85rem; color: var(--muted); }
 </style>

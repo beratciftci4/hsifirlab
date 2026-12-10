@@ -110,3 +110,23 @@ for (f in oku("ks-two.json")) { i <- f$input
 
 cat("\n(Medyan, Cochran Q ve diziler testinin R tabanında karşılığı yok; formülle doğrulandı.)\n")
 cat(if (ok2) "2. aşama: tüm p-değerleri R ile uyumlu.\n" else "2. aşama: UYUMSUZLUK VAR.\n")
+
+# ---------------- Parametrik testler ----------------
+ok3 <- TRUE
+satir3 <- function(ad, p_r, p_fx) { e <- abs(p_r - p_fx) < 1e-6; if (!e) ok3 <<- FALSE
+  cat(sprintf("  %-55s p(R) = %.8f  p(fixture) = %.8f  %s\n", ad, p_r, p_fx, if (e) "✓" else "✗ FARKLI")) }
+cat("--- t / z ---\n")
+for (f in oku("t-one.json")) { i <- f$input
+  p <- if (identical(i$method, "z")) { z <- (mean(v(i$x)) - i$m0) / (i$sigma / sqrt(length(v(i$x)))); switch(i$alternative, two.sided = 2 * pnorm(-abs(z)), greater = pnorm(z, lower.tail = FALSE), less = pnorm(z)) }
+       else if (identical(i$mode, "paired")) t.test(v(i$x), v(i$y), paired = TRUE, alternative = i$alternative)$p.value
+       else t.test(v(i$x), mu = i$m0, alternative = i$alternative)$p.value
+  satir3(f$name, p, f$expected$p) }
+for (f in oku("t-independent.json")) { i <- f$input
+  satir3(f$name, t.test(v(i$x), v(i$y), var.equal = identical(i$method, "student"), alternative = i$alternative)$p.value, f$expected$p) }
+cat("--- F, ANOVA, Pearson ---\n")
+for (f in oku("f-test.json")) satir3(f$name, var.test(v(f$input$x), v(f$input$y), alternative = f$input$alternative)$p.value, f$expected$p)
+for (f in oku("anova.json")) { g <- lapply(f$input$groups, function(x) v(x$values))
+  df <- data.frame(y = unlist(g), grup = factor(rep(seq_along(g), sapply(g, length))))
+  satir3(f$name, summary(aov(y ~ grup, data = df))[[1]][["Pr(>F)"]][1], f$expected$p) }
+for (f in oku("pearson.json")) satir3(f$name, cor.test(v(f$input$x), v(f$input$y), alternative = f$input$alternative)$p.value, f$expected$p)
+cat(if (ok3) "Parametrik testler: tüm p-değerleri R ile uyumlu.\n" else "Parametrik testler: UYUMSUZLUK VAR.\n")

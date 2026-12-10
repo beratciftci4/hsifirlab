@@ -16,23 +16,24 @@ import { cochranQ } from './cochran-q';
 import { runs } from './runs';
 import { ksOne } from './ks-one';
 import { ksTwo } from './ks-two';
+import { tOne } from './t-one';
+import { tIndependent } from './t-independent';
+import { fTestModule } from './f-test';
+import { anova } from './anova';
+import { pearson } from './pearson';
 
 /**
  * Yeni test eklemek: src/tests/<id>/ klasörünü oluştur (meta.ts, compute.ts, index.ts, compute.test.ts)
  * ve aşağıdaki listeye bir satır ekle.
  */
-export const registry: TestModule[] = [binomial, chiSquareGof, ksOne, runs, signTest, wilcoxonSignedRank, mcnemar, mannWhitney, medianTest, ksTwo, chiSquareIndependence, fisher, kruskalWallis, friedman, cochranQ, spearman, kendall];
+export const registry: TestModule[] = [binomial, chiSquareGof, ksOne, runs, signTest, wilcoxonSignedRank, mcnemar, mannWhitney, medianTest, ksTwo, chiSquareIndependence, fisher, kruskalWallis, friedman, cochranQ, spearman, kendall, tOne, tIndependent, fTestModule, anova, pearson];
 
 export function getTest(id: string): TestModule | undefined {
   return registry.find((t) => t.meta.id === id);
 }
 
 /** Kütüphanede "yakında" olarak gösterilecek planlı testler */
-export const planned: { name: string; design: Design; parametric?: boolean }[] = [
-  { name: 'z ve t testleri', design: 'one', parametric: true },
-  { name: 'F testi, tek yönlü ANOVA', design: 'k-independent', parametric: true },
-  { name: 'Pearson korelasyonu', design: 'association', parametric: true },
-];
+export const planned: { name: string; design: Design; parametric?: boolean }[] = [];
 
 export const designLabels: Record<Design, string> = {
   one: 'Tek örneklem',
