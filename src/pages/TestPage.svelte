@@ -3,9 +3,10 @@
   import TestInfo from '../components/TestInfo.svelte';
   import OneOrPairedCalculator from '../components/OneOrPairedCalculator.svelte';
 
-  let { id }: { id: string } = $props();
+  let { id, mode, tab: initialTab }: { id: string; mode?: string; tab?: string } = $props();
   const test = $derived(getTest(id));
-  let tab = $state<'calc' | 'info'>('calc');
+  // svelte-ignore state_referenced_locally
+  let tab = $state<'calc' | 'info'>(initialTab === 'info' ? 'info' : 'calc');
 </script>
 
 {#if !test}
@@ -28,7 +29,7 @@
   {#if tab === 'info'}
     <TestInfo meta={test.meta} />
   {:else if test.meta.inputType === 'oneOrPaired'}
-    <OneOrPairedCalculator {test} />
+    <OneOrPairedCalculator {test} initialMode={mode === 'paired' ? 'paired' : 'one'} />
   {:else}
     <p class="muted">Bu test için hesaplayıcı henüz hazır değil.</p>
   {/if}

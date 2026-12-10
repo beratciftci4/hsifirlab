@@ -6,6 +6,7 @@
   import Wizard from './pages/Wizard.svelte';
 
   const testId = $derived(route.path.match(/^\/test\/([\w-]+)/)?.[1]);
+  const query = $derived(new URLSearchParams(route.path.split('?')[1] ?? ''));
   const nav = [
     { href: '#/sihirbaz', label: 'Hangi test?', match: '/sihirbaz' },
     { href: '#/kutuphane', label: 'Kütüphane', match: '/kutuphane' },
@@ -25,7 +26,7 @@
 
 <main class="wrap">
   {#if testId}
-    {#key testId}<TestPage id={testId} />{/key}
+    {#key route.path}<TestPage id={testId} mode={query.get('mode') ?? undefined} tab={query.get('tab') ?? undefined} />{/key}
   {:else if route.path.startsWith('/kutuphane')}
     <Library />
   {:else if route.path.startsWith('/sihirbaz')}

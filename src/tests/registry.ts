@@ -1,11 +1,12 @@
 import type { TestModule, Design } from '../core/types';
 import { wilcoxonSignedRank } from './wilcoxon-signed-rank';
+import { signTest } from './sign';
 
 /**
  * Yeni test eklemek: src/tests/<id>/ klasörünü oluştur (meta.ts, compute.ts, index.ts, compute.test.ts)
  * ve aşağıdaki listeye bir satır ekle.
  */
-export const registry: TestModule[] = [wilcoxonSignedRank];
+export const registry: TestModule[] = [signTest, wilcoxonSignedRank];
 
 export function getTest(id: string): TestModule | undefined {
   return registry.find((t) => t.meta.id === id);
@@ -16,7 +17,6 @@ export const planned: { name: string; design: Design; parametric?: boolean }[] =
   { name: 'Binom testi', design: 'one' },
   { name: 'Ki-kare uyum iyiliği', design: 'one' },
   { name: 'Kolmogorov-Smirnov (tek örneklem)', design: 'one' },
-  { name: 'İşaret testi', design: 'one' },
   { name: 'Diziler (runs) testi', design: 'one' },
   { name: 'Ki-kare bağımsızlık / homojenlik', design: 'independent2' },
   { name: 'Fisher kesin testi', design: 'independent2' },

@@ -22,7 +22,7 @@
     <h2>Test kütüphanesi</h2>
     <p>Varsayımlar, formüller, H₀/H₁ kalıpları, küçük/büyük örneklem sınırları ve sık yapılan hatalar.</p>
   </a>
-  <a class="card mod" href="#/test/{registry[0].meta.id}">
+  <a class="card mod" href="#/kutuphane">
     <span class="ico">🧮</span>
     <h2>Hesaplayıcı</h2>
     <p>Verini gir; hipotezlerden yoruma kadar 6 aşamalı çözüm, p-değeri, kritik değer, grafik ve R kodu.</p>

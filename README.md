@@ -10,7 +10,7 @@
 
 | Modül | Durum |
 |---|---|
-| 🧭 **Hangi test?** sihirbazı: soru-cevapla test önerisi, gerekçesi ve parametrik alternatifi | Geliyor |
+| 🧭 **Hangi test?** sihirbazı: soru-cevapla test önerisi, gerekçesi ve parametrik alternatifi | ✅ |
 | 📚 **Test kütüphanesi**: varsayımlar, formüller, H₀/H₁ kalıpları, sık yapılan hatalar | ✅ |
 | 🧮 **Hesaplayıcı**: 6 aşamalı çözüm, p-değeri, kritik değer, ret bölgesi grafiği, R kodu | ✅ |
 
@@ -25,7 +25,8 @@
 ## Testler
 
 - [x] Wilcoxon işaret sıralaması (tek örneklem / bağımlı; kesin + normal yaklaşım)
-- [ ] İşaret testi · Mann-Whitney U · Ki-kare bağımsızlık (Yates) · Kruskal-Wallis · Spearman
+- [x] İşaret testi (tek örneklem / bağımlı; binom + normal yaklaşım)
+- [ ] Mann-Whitney U · Ki-kare bağımsızlık (Yates) · Kruskal-Wallis · Spearman
 - [ ] Binom · Ki-kare uyum · KS · Runs · Fisher · Medyan · McNemar · Friedman · Cochran Q · Kendall τ · Kontenjans C
 - [ ] Parametrik: z, t, F, ANOVA, Pearson
 
@@ -52,7 +53,9 @@ npm run build
 src/
 ├─ core/            # framework'ten bağımsız hesap motoru (dağılımlar, sıralama, biçimlendirme)
 ├─ tests/<test-id>/ # her test ayrı modül: meta.ts, compute.ts, index.ts, compute.test.ts
+├─ tests/_shared/    # aynı formu kullanan testlerin ortak parçaları
 ├─ tests/registry.ts
+├─ wizard/tree.ts   # "Hangi test?" karar ağacı
 ├─ components/      # SolutionView, DistChart, Tex, hesaplayıcı formları
 └─ pages/
 fixtures/           # R/SciPy referans sonuçları

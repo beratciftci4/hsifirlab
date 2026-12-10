@@ -1,52 +1,21 @@
-import { InputError, type Alternative, type Solution, type Step, type ChartSpec } from '../../core/types';
-import { rankAverage, tieGroups, nearlyEqual } from '../../core/utils/rank';
-import { fmt, fmtP, tex, texP } from '../../core/utils/format';
+import type { Solution, Step, ChartSpec } from '../../core/types';
+import { rankAverage, tieGroups } from '../../core/utils/rank';
+import {
+  type LocationInput, prepareDiffs, hypotheses, interpretation as interpret, baseColumns, rDiffLines,
+} from '../_shared/location';
+import { fmt, tex, texP } from '../../core/utils/format';
 import { pnorm, qnorm } from '../../core/distributions/normal';
 import {
   dsignrankAll, psignrank, signrankCritical, SIGNRANK_EXACT_MAX_N,
 } from '../../core/distributions/wilcoxonExact';
 
-export interface WilcoxonInput {
-  mode: 'one' | 'paired';
-  x: number[];
-  y?: number[];
-  m0?: number;
-  alternative: Alternative;
-  alpha: number;
-  /** auto: n ≤ 25 ⇒ kesin, aksi halde normal */
-  method: 'auto' | 'exact' | 'normal';
-  /** Normal yaklaşımda süreklilik düzeltmesi (R varsayılanı TRUE) */
-  correct: boolean;
-  labels?: { variable?: string; unit?: string; x?: string; y?: string };
-}
+export type WilcoxonInput = LocationInput;
 
 export const SMALL_SAMPLE_MAX = 25;
 
 export function compute(input: WilcoxonInput): Solution {
-  const { mode, x, alternative, alpha } = input;
-  const y = input.y ?? [];
-  const m0 = input.m0 ?? 0;
-  const L = input.labels ?? {};
-  const varName = L.variable?.trim() || 'değişken';
-  const unit = L.unit?.trim() ? ' ' + L.unit.trim() : '';
-  const xName = L.x?.trim() || 'X';
-  const yName = L.y?.trim() || 'Y';
-
-  // ---------- Doğrulama ----------
-  if (!(alpha > 0 && alpha < 1)) throw new InputError('α, 0 ile 1 arasında olmalı.');
-  if (x.length === 0) throw new InputError('Veri girilmedi.');
-  if (mode === 'paired') {
-    if (y.length !== x.length)
-      throw new InputError(`Eşleştirilmiş veride iki sütunun uzunluğu aynı olmalı (${xName}: ${x.length}, ${yName}: ${y.length}).`);
-  }
-
-  // ---------- Farklar ve sıralar ----------
-  const dAll = mode === 'paired' ? x.map((v, i) => v - y[i]) : x.map((v) => v - m0);
-  const dClean = dAll.map((d) => (nearlyEqual(d, 0) ? 0 : d));
-  const nonZeroIdx = dClean.map((d, i) => (d !== 0 ? i : -1)).filter((i) => i >= 0);
-  const nZero = dAll.length - nonZeroIdx.length;
-  const n = nonZeroIdx.length;
-  if (n === 0) throw new InputError('Tüm farklar sıfır; test uygulanamaz.');
+  const { mode, alternative, alpha } = input;
+  const { dAll, d: dClean, nonZero: nonZeroIdx, nZero, n } = prepareDiffs(input);
 
   const absD = nonZeroIdx.map((i) => Math.abs(dClean[i]));
   const ranks = rankAverage(absD);
@@ -92,24 +61,7 @@ export function compute(input: WilcoxonInput): Solution {
     T = Tplus; Tname = 'T^+';
   }
 
-  // ---------- Hipotezler ----------
-  const M = mode === 'paired' ? 'M_D' : 'M';
-  const ref = mode === 'paired' ? '0' : tex(m0);
-  const relTex = { 'two.sided': '\\neq', less: '<', greater: '>' }[alternative];
-  const h0 = `H_0: ${M} = ${ref}`;
-  const h1 = `H_1: ${M} ${relTex} ${ref}`;
-  let verbal: string;
-  if (mode === 'one') {
-    const rel = { 'two.sided': 'farklıdır', less: 'küçüktür', greater: 'büyüktür' }[alternative];
-    verbal = `H₀: ${cap(varName)} medyanı ${fmt(m0)}${unit} değerine eşittir. H₁: ${cap(varName)} medyanı ${fmt(m0)}${unit} değerinden ${rel}.`;
-  } else {
-    const rel = {
-      'two.sided': `${xName} ile ${yName} arasında fark vardır (farkların medyanı sıfırdan farklıdır)`,
-      less: `${xName} değerleri ${yName} değerlerinden küçüktür (farkların medyanı sıfırdan küçüktür)`,
-      greater: `${xName} değerleri ${yName} değerlerinden büyüktür (farkların medyanı sıfırdan büyüktür)`,
-    }[alternative];
-    verbal = `H₀: ${xName} ile ${yName} arasında fark yoktur (farkların medyanı sıfırdır). H₁: ${rel}.`;
-  }
+  const { verbal, h0, h1 } = hypotheses(input);
 
   // ---------- Hesaplar ----------
   const mu = N / 2;
@@ -231,13 +183,13 @@ export function compute(input: WilcoxonInput): Solution {
   // ---------- 6. aşama: işlem tablosu ----------
   const rows: (string | number)[][] = [];
   const rowClass: (string | undefined)[] = [];
+  const cols = baseColumns(input);
   dAll.forEach((_, i) => {
     const d = dClean[i];
     const zero = d === 0;
     const r = rankOf.get(i);
-    const base = mode === 'paired' ? [i + 1, fmt(x[i]), fmt(y[i])] : [i + 1, fmt(x[i])];
     rows.push([
-      ...base,
+      ...cols.row(i),
       fmt(d),
       zero ? '—' : fmt(Math.abs(d)),
       zero ? 'atıldı' : fmt(r!),
@@ -245,10 +197,7 @@ export function compute(input: WilcoxonInput): Solution {
     ]);
     rowClass.push(zero ? 'muted' : d > 0 ? 'pos' : 'neg');
   });
-  const headers =
-    mode === 'paired'
-      ? ['i', xName, yName, `d = ${xName} − ${yName}`, '|d|', 'Sıra', 'İşaretli sıra']
-      : ['i', 'X', `d = X − ${fmt(m0)}`, '|d|', 'Sıra', 'İşaretli sıra'];
+  const headers = [...cols.headers, '|d|', 'Sıra', 'İşaretli sıra'];
 
   const sumTex = (terms: number[], total: number) =>
     terms.length === 0 ? '0' : terms.length <= 12 ? `${terms.map((t) => tex(t)).join(' + ')} = ${tex(total)}` : tex(total);
@@ -277,26 +226,7 @@ export function compute(input: WilcoxonInput): Solution {
   ];
 
   // ---------- Yorum ----------
-  const posDominant = Tplus > Tminus;
-  const pTxt = `p ${pValue < 0.0001 ? '< 0,0001' : '= ' + fmtP(pValue)}`;
-  let interpretation: string;
-  if (mode === 'one') {
-    const relTxt = { 'two.sided': 'farklı olduğunu', less: 'küçük olduğunu', greater: 'büyük olduğunu' }[alternative];
-    interpretation = decisionReject
-      ? `α = ${fmt(alpha)} düzeyinde H₀ reddedilir (${pTxt}). ${cap(varName)} medyanının ${fmt(m0)}${unit} değerinden ${relTxt} söylemek için yeterli kanıt vardır.` +
-        (alternative === 'two.sided' ? ` Örnekte ${posDominant ? 'pozitif' : 'negatif'} farklar ağır bastığından medyan ${fmt(m0)}${unit} değerinin ${posDominant ? 'üzerinde' : 'altında'} görünmektedir.` : '')
-      : `α = ${fmt(alpha)} düzeyinde H₀ reddedilemez (${pTxt}). ${cap(varName)} medyanının ${fmt(m0)}${unit} değerinden ${relTxt} söylemek için yeterli kanıt yoktur. Bu sonuç medyanın tam olarak ${fmt(m0)}${unit} olduğunu kanıtlamaz.`;
-  } else {
-    const relTxt = {
-      'two.sided': `${xName} ile ${yName} arasında anlamlı bir fark olduğunu`,
-      less: `${xName} değerlerinin ${yName} değerlerinden küçük olduğunu`,
-      greater: `${xName} değerlerinin ${yName} değerlerinden büyük olduğunu`,
-    }[alternative];
-    interpretation = decisionReject
-      ? `α = ${fmt(alpha)} düzeyinde H₀ reddedilir (${pTxt}). ${relTxt.charAt(0).toUpperCase() + relTxt.slice(1)} söylemek için yeterli kanıt vardır.` +
-        (alternative === 'two.sided' ? ` Farkların çoğu ${posDominant ? 'pozitif' : 'negatif'} olduğundan ${posDominant ? xName : yName} ölçümleri daha yüksek eğilimdedir.` : '')
-      : `α = ${fmt(alpha)} düzeyinde H₀ reddedilemez (${pTxt}). ${relTxt.charAt(0).toUpperCase() + relTxt.slice(1)} söylemek için yeterli kanıt yoktur.`;
-  }
+  const interpretation = interpret(input, pValue, decisionReject, Tplus > Tminus);
 
   // ---------- Etki büyüklüğü ----------
   const zRaw = (Tplus - mu) / sigma;
@@ -353,29 +283,11 @@ export function compute(input: WilcoxonInput): Solution {
   };
 }
 
-function cap(s: string) {
-  return s.charAt(0).toUpperCase() + s.slice(1);
-}
-
-function rVec(v: number[]) {
-  return `c(${v.map((n) => String(n)).join(', ')})`;
-}
-
 export function buildRCode(input: WilcoxonInput, hasZeros: boolean, exact: boolean, hasTies: boolean): string {
-  const alt = `alternative = "${input.alternative}"`;
-  const opts = `${alt}, exact = ${exact ? 'TRUE' : 'FALSE'}, correct = ${input.correct ? 'TRUE' : 'FALSE'}`;
-  const lines: string[] = [];
-  lines.push(`x <- ${rVec(input.x)}`);
-  if (input.mode === 'paired') lines.push(`y <- ${rVec(input.y ?? [])}`);
-  if (hasZeros) {
-    lines.push(input.mode === 'paired' ? 'd <- x - y' : `d <- x - ${input.m0 ?? 0}`);
-    lines.push('d <- d[d != 0]   # kitaptaki gibi sıfır farkları at');
-    lines.push(`wilcox.test(d, mu = 0, ${opts})`);
-  } else if (input.mode === 'paired') {
-    lines.push(`wilcox.test(x, y, paired = TRUE, ${opts})`);
-  } else {
-    lines.push(`wilcox.test(x, mu = ${input.m0 ?? 0}, ${opts})`);
-  }
+  const opts = `alternative = "${input.alternative}", exact = ${exact ? 'TRUE' : 'FALSE'}, correct = ${input.correct ? 'TRUE' : 'FALSE'}`;
+  const lines = rDiffLines(input);
+  if (hasZeros) lines.push('d <- d[d != 0]   # kitaptaki gibi sıfır farkları at');
+  lines.push(`wilcox.test(d, mu = 0, ${opts})`);
   lines.push('# Not: R istatistik olarak V = T+ raporlar.');
   if (exact && hasTies) lines.push('# Eşit değer olduğu için R kesin p yerine normal yaklaşım kullanır (uyarı verir).');
   return lines.join('\n');

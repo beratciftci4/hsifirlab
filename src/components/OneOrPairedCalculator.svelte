@@ -6,9 +6,10 @@
   import { parseNumbers, parseNumber } from '../core/utils/parse';
   import SolutionView from './SolutionView.svelte';
 
-  let { test }: { test: TestModule } = $props();
+  let { test, initialMode = 'one' }: { test: TestModule; initialMode?: 'one' | 'paired' } = $props();
 
-  let mode = $state<'one' | 'paired'>('one');
+  // svelte-ignore state_referenced_locally
+  let mode = $state<'one' | 'paired'>(initialMode);
   let xText = $state('');
   let yText = $state('');
   let m0Text = $state('0');
