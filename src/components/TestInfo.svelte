@@ -41,12 +41,12 @@
     <h3>Hipotez kalıpları</h3>
     {#each Object.entries(meta.hypotheses) as [k, h]}
       <div class="hyp">
-        <span class="tag">{altLabels[k as keyof typeof altLabels]}</span>
-        <Tex src={h.symbolic} />
-        <p>{h.verbal}</p>
+        {#if Object.keys(meta.hypotheses).length > 1}<span class="tag">{altLabels[k as keyof typeof altLabels]}</span>{/if}
+        <Tex src={h!.symbolic} />
+        <p>{h!.verbal}</p>
       </div>
     {/each}
-    <p class="muted small">Bağımlı örneklemde M yerine M<sub>D</sub> (farkların medyanı) ve M₀ = 0 yazılır.</p>
+    {#if meta.designs.includes('paired')}<p class="muted small">Bağımlı örneklemde M yerine M<sub>D</sub> (farkların medyanı) ve M₀ = 0 yazılır.</p>{/if}
   </section>
 
   <section>

@@ -21,3 +21,8 @@ export function tex(x: number, digits = 4): string {
 export function texP(p: number): string {
   return p < 0.0001 ? '< 0{,}0001' : '= ' + tex(p, 4);
 }
+
+/** Sabit ondalıkla (tablo değerleri için: 0,700) */
+export function fmtFixed(x: number, digits = 3): string {
+  return x.toFixed(digits).replace('.', ',').replace('-', '−');
+}

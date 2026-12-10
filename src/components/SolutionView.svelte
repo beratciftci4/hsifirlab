@@ -129,6 +129,14 @@
   tr.pos td:last-child { color: #047857; font-weight: 600; }
   tr.neg td:last-child { color: #be123c; font-weight: 600; }
   tr.muted td { color: #94a3b8; text-decoration: line-through; }
+  tr.g1 td { background: #eef2ff; }
+  tr.g2 td { background: #ecfdf5; }
+  tr.g3 td { background: #fff7ed; }
+  tr.g4 td { background: #fdf2f8; }
+  tr.g5 td { background: #f0f9ff; }
+  tr.g6 td { background: #fefce8; }
+  tr.hl td { background: #fff1f2; font-weight: 600; }
+  tr.total td { font-weight: 700; border-top: 2px solid #cbd5e1; }
 
   .decision { margin-top: 10px; padding: 10px 12px; border-radius: 10px; background: #f1f5f9; }
   .decision.reject { background: #fff1f2; }

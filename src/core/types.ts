@@ -32,10 +32,18 @@ export interface TestMeta {
   assumptions: string[];
   sampleSize: { rule: string; small: string; large: string };
   formulas: { label: string; tex: string; note?: string }[];
-  hypotheses: Record<Alternative, Hypothesis>;
+  hypotheses: Partial<Record<Alternative, Hypothesis>>;
   pitfalls: string[];
   rNotes: string[];   // "R'da bu değer şöyle görünür" notları
   inputType: InputType;
+  /** Hesaplayıcıda gösterilecek seçenekler (varsayılan: hepsi) */
+  controls?: {
+    alternative?: boolean;
+    methods?: { value: string; label: string }[];
+    correct?: string | false;   // süreklilik düzeltmesi kutusunun etiketi; false ise gizli
+    fixedTable?: [number, number]; // kontenjans tablosu boyutu sabitse (ör. Fisher 2×2)
+    design?: boolean;           // bağımsızlık / homojenlik seçimi
+  };
 }
 
 export interface TableData {
@@ -56,17 +64,21 @@ export interface Step {
 export type ChartSpec =
   | {
       kind: 'discrete';
-      xs: number[];
+      xs: number[];           // dağılımın aldığı değerler (artan)
       ps: number[];
       reject: boolean[];
       observed: number;
       xLabel: string;
+      rejectLabel?: string;   // varsayılan "Ret bölgesi"
+      digits?: number;        // eksen etiketlerinde ondalık
     }
   | {
-      kind: 'normal';
+      kind: 'continuous';
+      dist: 'normal' | 't' | 'chisq';
+      df?: number;
       observed: number;
-      critical: number;          // pozitif z değeri
-      alternative: Alternative;
+      critical: number;       // pozitif kritik değer (normal/t) ya da üst kritik (ki-kare)
+      alternative: Alternative | 'upper';
       xLabel: string;
     };
 

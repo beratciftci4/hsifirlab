@@ -1,11 +1,13 @@
 <script lang="ts">
   import type { ChartSpec } from '../core/types';
   import { dnorm } from '../core/distributions/normal';
+  import { dchisq, dt } from '../core/distributions/continuous';
   import { fmt } from '../core/utils/format';
 
   let { spec }: { spec: ChartSpec } = $props();
+  const clipId = `clip-${Math.random().toString(36).slice(2, 9)}`;
 
-  const W = 640, H = 230, PL = 36, PR = 14, PT = 16, PB = 40;
+  const W = 640, H = 230, PL = 36, PR = 14, PT = 22, PB = 40;
   const iw = W - PL - PR, ih = H - PT - PB;
 
   const view = $derived.by(() => {
@@ -13,46 +15,91 @@
       const n = spec.xs.length;
       const maxP = Math.max(...spec.ps);
       const bw = iw / n;
-      const bars = spec.xs.map((x, i) => ({
+      // gözlenen değer: ≤ olan en büyük destek noktası (kesirli istatistikler için)
+      let obsIdx = 0;
+      spec.xs.forEach((x, i) => { if (x <= spec.observed + 1e-9) obsIdx = i; });
+      const bars = spec.xs.map((_, i) => ({
         x: PL + i * bw,
         w: Math.max(bw - (n > 120 ? 0 : 1), 0.6),
         h: (spec.ps[i] / maxP) * ih,
         reject: spec.reject[i],
-        obs: x === Math.floor(spec.observed + 1e-9),
+        obs: i === obsIdx,
       }));
       const step = Math.max(1, Math.ceil(n / 8));
-      const ticks = spec.xs.filter((_, i) => i % step === 0 || i === n - 1).map((x) => ({ x: PL + (x + 0.5) * bw, label: String(x) }));
-      const obsX = PL + (spec.observed + 0.5) * bw;
-      return { kind: 'discrete' as const, bars, ticks, obsX };
-    } else {
-      const lo = -4, hi = 4;
-      const sx = (z: number) => PL + ((z - lo) / (hi - lo)) * iw;
-      const sy = (d: number) => PT + ih - (d / dnorm(0)) * ih;
-      const pts: string[] = [];
-      for (let z = lo; z <= hi + 1e-9; z += 0.05) pts.push(`${sx(z).toFixed(1)},${sy(dnorm(z)).toFixed(1)}`);
-      const area = (a: number, b: number) => {
-        const p: string[] = [`${sx(a).toFixed(1)},${sy(0).toFixed(1)}`];
-        for (let z = a; z <= b + 1e-9; z += 0.02) p.push(`${sx(z).toFixed(1)},${sy(dnorm(z)).toFixed(1)}`);
-        p.push(`${sx(b).toFixed(1)},${sy(0).toFixed(1)}`);
-        return p.join(' ');
-      };
-      const c = spec.critical;
-      const regions: string[] = [];
-      if (spec.alternative !== 'greater') regions.push(area(lo, Math.max(lo, -c)));
-      if (spec.alternative !== 'less') regions.push(area(Math.min(hi, c), hi));
-      const crits = spec.alternative === 'two.sided' ? [-c, c] : spec.alternative === 'greater' ? [c] : [-c];
-      const zObs = Math.max(lo, Math.min(hi, spec.observed));
-      return {
-        kind: 'normal' as const,
-        curve: pts.join(' '),
-        regions,
-        crits: crits.map((v) => ({ x: sx(v), label: fmt(v, 3) })),
-        obsX: sx(zObs),
-        ticks: [-3, -2, -1, 0, 1, 2, 3].map((v) => ({ x: sx(v), label: String(v) })),
-        baseY: sy(0),
-      };
+      const ticks = spec.xs
+        .map((x, i) => ({ i, x }))
+        .filter(({ i }) => i % step === 0 || i === n - 1)
+        .map(({ i, x }) => ({ x: PL + (i + 0.5) * bw, label: fmt(x, spec.digits ?? 2) }));
+      return { kind: 'discrete' as const, bars, ticks, obsX: PL + (obsIdx + 0.5) * bw };
     }
+
+    const { dist, df = 1 } = spec;
+    const pdf = (x: number) => (dist === 'normal' ? dnorm(x) : dist === 't' ? dt(x, df) : dchisq(x, df));
+    let lo: number, hi: number;
+    if (dist === 'chisq') {
+      lo = 0;
+      hi = Math.max(spec.critical * 1.5, spec.observed * 1.1, df + 4 * Math.sqrt(2 * df));
+    } else {
+      lo = -4; hi = 4;
+    }
+    const N = 240;
+    const eps = (hi - lo) / 200; // ki-kare sd=1'de sıfırda sonsuza gider: tepeyi sınırla
+    const safe = (x: number) => (dist === 'chisq' ? Math.max(x, eps) : x);
+    const xsGrid = Array.from({ length: N + 1 }, (_, i) => lo + ((hi - lo) * i) / N);
+    const ys = xsGrid.map((x) => pdf(safe(x)));
+    // ki-kare sd ≤ 2'de sıfır yakınındaki tepe, kuyruğu görünmez kılar: ölçeği biraz sağdan al
+    const yMax = dist === 'chisq' && df <= 2 ? pdf((hi - lo) * 0.08) : Math.max(...ys);
+    const sx = (x: number) => PL + ((x - lo) / (hi - lo)) * iw;
+    const sy = (d: number) => PT + ih - (Math.min(d, yMax * 1.6) / yMax) * ih; // üstü clipPath ile kesilir
+    const curve = xsGrid.map((x, i) => `${sx(x).toFixed(1)},${sy(ys[i]).toFixed(1)}`).join(' ');
+    const area = (a: number, b: number) => {
+      if (b <= a) return '';
+      const p: string[] = [`${sx(a).toFixed(1)},${sy(0).toFixed(1)}`];
+      const steps = 80;
+      for (let i = 0; i <= steps; i++) {
+        const x = a + ((b - a) * i) / steps;
+        p.push(`${sx(x).toFixed(1)},${sy(pdf(safe(x))).toFixed(1)}`);
+      }
+      p.push(`${sx(b).toFixed(1)},${sy(0).toFixed(1)}`);
+      return p.join(' ');
+    };
+    const c = spec.critical;
+    const regions: string[] = [];
+    const crits: number[] = [];
+    if (spec.alternative === 'upper') { regions.push(area(c, hi)); crits.push(c); }
+    else {
+      if (spec.alternative !== 'greater') { regions.push(area(lo, Math.max(lo, -c))); crits.push(-c); }
+      if (spec.alternative !== 'less') { regions.push(area(Math.min(hi, c), hi)); crits.push(c); }
+    }
+    const tickVals = dist === 'chisq' ? niceTicks(lo, hi) : [-3, -2, -1, 0, 1, 2, 3];
+    return {
+      kind: 'continuous' as const,
+      curve,
+      regions: regions.filter(Boolean),
+      crits: crits.map((v) => ({ x: sx(v), label: fmt(v, 3) })),
+      obsX: sx(Math.max(lo, Math.min(hi, spec.observed))),
+      ticks: tickVals.map((v) => ({ x: sx(v), label: fmt(v, 1) })),
+      baseY: sy(0),
+    };
   });
+
+  function niceTicks(lo: number, hi: number) {
+    const raw = (hi - lo) / 6;
+    const mag = Math.pow(10, Math.floor(Math.log10(raw)));
+    const step = [1, 2, 5, 10].map((m) => m * mag).find((s) => s >= raw)!;
+    const out: number[] = [];
+    for (let v = Math.ceil(lo / step) * step; v <= hi; v += step) out.push(+v.toFixed(6));
+    return out;
+  }
+
+  const distName = $derived(
+    spec.kind === 'discrete'
+      ? `H₀ altında ${spec.xLabel} için kesin dağılım`
+      : spec.dist === 'normal' ? 'Standart normal dağılım'
+      : spec.dist === 't' ? `t dağılımı (sd = ${spec.df})`
+      : `Ki-kare dağılımı (sd = ${spec.df})`,
+  );
+  const obsLeft = $derived(view.obsX > W * 0.6);
 </script>
 
 <figure class="chart">
@@ -65,13 +112,16 @@
       {#each view.ticks as t}
         <text x={t.x} y={PT + ih + 15} class="tick">{t.label}</text>
       {/each}
-      <line x1={view.obsX} x2={view.obsX} y1={PT - 4} y2={PT + ih} class="obsline" />
-      <text x={view.obsX} y={PT + 6} class="obslabel" dx={view.obsX > W * 0.6 ? -4 : 4} text-anchor={view.obsX > W * 0.6 ? 'end' : 'start'}>gözlenen {spec.xLabel} = {fmt(spec.observed)}</text>
+      <line x1={view.obsX} x2={view.obsX} y1={PT - 6} y2={PT + ih} class="obsline" />
+      <text x={view.obsX} y={PT - 8} class="obslabel" dx={obsLeft ? -4 : 4} text-anchor={obsLeft ? 'end' : 'start'}>gözlenen {spec.xLabel} = {fmt(spec.observed, 4)}</text>
     {:else}
-      {#each view.regions as r}
-        <polygon points={r} class="region" />
-      {/each}
-      <polyline points={view.curve} class="curve" />
+      <defs><clipPath id={clipId}><rect x={PL} y={PT - 2} width={iw} height={ih + 4} /></clipPath></defs>
+      <g clip-path="url(#{clipId})">
+        {#each view.regions as r}
+          <polygon points={r} class="region" />
+        {/each}
+        <polyline points={view.curve} class="curve" />
+      </g>
       <line x1={PL} x2={W - PR} y1={view.baseY} y2={view.baseY} class="axis" />
       {#each view.ticks as t}
         <text x={t.x} y={view.baseY + 15} class="tick">{t.label}</text>
@@ -80,14 +130,14 @@
         <line x1={c.x} x2={c.x} y1={PT + 20} y2={view.baseY} class="critline" />
         <text x={c.x} y={view.baseY + 30} class="critlabel">{c.label}</text>
       {/each}
-      <line x1={view.obsX} x2={view.obsX} y1={PT - 4} y2={view.baseY} class="obsline" />
-      <text x={view.obsX} y={PT + 6} class="obslabel" dx={view.obsX > W * 0.6 ? -4 : 4} text-anchor={view.obsX > W * 0.6 ? 'end' : 'start'}>z = {fmt(spec.observed, 3)}</text>
+      <line x1={view.obsX} x2={view.obsX} y1={PT - 6} y2={view.baseY} class="obsline" />
+      <text x={view.obsX} y={PT - 8} class="obslabel" dx={obsLeft ? -4 : 4} text-anchor={obsLeft ? 'end' : 'start'}>{spec.xLabel} = {fmt(spec.observed, 3)}</text>
     {/if}
   </svg>
   <figcaption>
-    <span class="key rej"></span> Ret bölgesi
+    <span class="key rej"></span> {spec.kind === 'discrete' && spec.rejectLabel ? spec.rejectLabel : 'Ret bölgesi'}
     <span class="key obs"></span> Gözlenen değer
-    {#if spec.kind === 'discrete'}<span class="muted">· H₀ altında {spec.xLabel}'nın kesin dağılımı</span>{:else}<span class="muted">· Standart normal dağılım</span>{/if}
+    <span class="muted">· {distName}</span>
   </figcaption>
 </figure>
 

@@ -281,18 +281,18 @@ export const tree: Record<string, Node> = {
     alternatives: ['Wilcoxon işaret sıralaması testi (aykırı değer çoksa)', 'İşaret testi'],
   },
   'r-chisq-ind': {
-    kind: 'r', test: 'Ki-kare bağımsızlık / homojenlik testi',
+    kind: 'r', test: 'Ki-kare bağımsızlık / homojenlik testi', testId: 'chi-square-independence',
     reason: 'İki bağımsız grubun kategorik dağılımları kontenjans tablosunda karşılaştırılıyor ve beklenen frekanslar yeterli.',
     note: '2×2 tablolarda Yates süreklilik düzeltmesi uygulanır. Sabit grup büyüklüklerinde test homojenlik, tek örneklemde iki değişken için bağımsızlık testi adını alır.',
     alternatives: ['Fisher kesin testi (beklenen frekanslar küçükse)'],
   },
   'r-fisher': {
-    kind: 'r', test: 'Fisher kesin testi',
+    kind: 'r', test: 'Fisher kesin testi', testId: 'fisher',
     reason: '2×2 tabloda beklenen frekanslar küçük olduğundan ki-kare yaklaşımı güvenilir değil. Fisher testi hipergeometrik dağılımla kesin p-değeri verir.',
     alternatives: ['Ki-kare testi (Yates düzeltmeli), n büyükse'],
   },
   'r-mann-whitney': {
-    kind: 'r', test: 'Mann-Whitney U testi',
+    kind: 'r', test: 'Mann-Whitney U testi', testId: 'mann-whitney',
     reason: 'İki bağımsız grup, sıralayıcı ya da normal olmayan sayısal veri. Tüm gözlemler birlikte sıralanır ve grupların sıra toplamları karşılaştırılır.',
     parametric: 'Bağımsız iki örneklem t testi',
     alternatives: ['Medyan testi', 'İki örneklem Kolmogorov-Smirnov testi'],
@@ -318,12 +318,12 @@ export const tree: Record<string, Node> = {
     alternatives: ['Mann-Whitney U testi (aykırı değer çoksa)'],
   },
   'r-chisq-rc': {
-    kind: 'r', test: 'Ki-kare bağımsızlık / homojenlik testi (r × c)',
+    kind: 'r', test: 'Ki-kare bağımsızlık / homojenlik testi (r × c)', testId: 'chi-square-independence',
     reason: 'k bağımsız grubun kategorik dağılımları r × c kontenjans tablosunda karşılaştırılıyor.',
     note: 'Beklenen frekansların en fazla %20\'si 5\'ten küçük olmalı; değilse kategoriler birleştirilir.',
   },
   'r-kruskal': {
-    kind: 'r', test: 'Kruskal-Wallis H testi',
+    kind: 'r', test: 'Kruskal-Wallis H testi', testId: 'kruskal-wallis',
     reason: 'k bağımsız grup, sıralayıcı ya da normal olmayan sayısal veri. Tüm gözlemler birlikte sıralanır ve grupların sıra ortalamaları karşılaştırılır.',
     parametric: 'Tek yönlü varyans analizi (ANOVA)',
     alternatives: ['k örneklem medyan testi'],
@@ -351,12 +351,12 @@ export const tree: Record<string, Node> = {
     note: 'Bu test H₀ Lab kapsamı dışında; Friedman testi önerilir.',
   },
   'r-contingency': {
-    kind: 'r', test: 'Ki-kare bağımsızlık testi + kontenjans katsayısı C',
+    kind: 'r', test: 'Ki-kare bağımsızlık testi + kontenjans katsayısı C', testId: 'chi-square-independence',
     reason: 'İki nominal değişken arasındaki ilişki, kontenjans tablosunda ki-kare ile sınanır; ilişkinin gücü C = √(χ² / (χ² + n)) ile ölçülür.',
     note: 'C\'nin üst sınırı tablo boyutuna bağlıdır; Cramér V ile de raporlanabilir.',
   },
   'r-spearman': {
-    kind: 'r', test: 'Spearman sıra korelasyonu (rₛ)',
+    kind: 'r', test: 'Spearman sıra korelasyonu (rₛ)', testId: 'spearman',
     reason: 'Değişkenlerden en az biri sıralayıcı ya da ilişki monoton ama normal/doğrusal değil. İki değişken ayrı ayrı sıralanır ve sıralar arasındaki uyum ölçülür.',
     parametric: 'Pearson korelasyonu',
     alternatives: ['Kendall tau (n küçük ya da çok eşit değer varsa)'],

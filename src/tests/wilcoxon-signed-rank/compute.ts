@@ -177,7 +177,7 @@ export function compute(input: WilcoxonInput): Solution {
             : `p = P(Z \\le ${tex(z)}) ${texP(pValue)}`) +
         ` \\;\\Rightarrow\\; ${decisionReject ? 'H_0 \\text{ reddedilir}' : 'H_0 \\text{ reddedilemez}'}`,
     });
-    chart = { kind: 'normal', observed: z, critical: zc, alternative, xLabel: 'z' };
+    chart = { kind: 'continuous', dist: 'normal', observed: z, critical: zc, alternative, xLabel: 'z' };
   }
 
   // ---------- 6. aşama: işlem tablosu ----------

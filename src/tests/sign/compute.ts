@@ -120,7 +120,7 @@ export function compute(input: SignInput): Solution {
       tex: (alternative === 'two.sided' ? `p = 2\\,P(Z \\ge |${tex(z)}|) ${texP(pValue)}` : alternative === 'greater' ? `p = P(Z \\ge ${tex(z)}) ${texP(pValue)}` : `p = P(Z \\le ${tex(z)}) ${texP(pValue)}`) +
         ` \\;\\Rightarrow\\; ${reject ? 'H_0 \\text{ reddedilir}' : 'H_0 \\text{ reddedilemez}'}`,
     });
-    chart = { kind: 'normal', observed: z, critical: zc, alternative, xLabel: 'z' };
+    chart = { kind: 'continuous', dist: 'normal', observed: z, critical: zc, alternative, xLabel: 'z' };
   }
 
   // İşaret tablosu

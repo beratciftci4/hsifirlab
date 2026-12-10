@@ -24,11 +24,14 @@
 
 ## Testler
 
-- [x] Wilcoxon işaret sıralaması (tek örneklem / bağımlı; kesin + normal yaklaşım)
-- [x] İşaret testi (tek örneklem / bağımlı; binom + normal yaklaşım)
-- [ ] Mann-Whitney U · Ki-kare bağımsızlık (Yates) · Kruskal-Wallis · Spearman
-- [ ] Binom · Ki-kare uyum · KS · Runs · Fisher · Medyan · McNemar · Friedman · Cochran Q · Kendall τ · Kontenjans C
-- [ ] Parametrik: z, t, F, ANOVA, Pearson
+| Tasarım | Hazır | Sırada |
+|---|---|---|
+| Tek örneklem | İşaret, Wilcoxon işaret sıralaması | Binom, ki-kare uyum, Kolmogorov-Smirnov, diziler (runs) |
+| Bağımlı iki örneklem | İşaret, Wilcoxon işaret sıralaması | McNemar |
+| Bağımsız iki örneklem | Mann-Whitney U, ki-kare (2 × 2, Yates), Fisher kesin | Medyan testi, iki örneklem KS |
+| k örneklem | Kruskal-Wallis + Dunn, ki-kare r × c | Friedman, Cochran Q |
+| İlişki | Spearman, kontenjans C / Cramér V | Kendall tau |
+| Parametrik | — | z, t, F, ANOVA, Pearson |
 
 ## Doğruluk
 

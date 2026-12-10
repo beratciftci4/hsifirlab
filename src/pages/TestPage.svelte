@@ -2,6 +2,10 @@
   import { getTest, designLabels } from '../tests/registry';
   import TestInfo from '../components/TestInfo.svelte';
   import OneOrPairedCalculator from '../components/OneOrPairedCalculator.svelte';
+  import TwoSamplesCalculator from '../components/TwoSamplesCalculator.svelte';
+  import KSamplesCalculator from '../components/KSamplesCalculator.svelte';
+  import ContingencyCalculator from '../components/ContingencyCalculator.svelte';
+  import BivariateCalculator from '../components/BivariateCalculator.svelte';
 
   let { id, mode, tab: initialTab }: { id: string; mode?: string; tab?: string } = $props();
   const test = $derived(getTest(id));
@@ -30,6 +34,14 @@
     <TestInfo meta={test.meta} />
   {:else if test.meta.inputType === 'oneOrPaired'}
     <OneOrPairedCalculator {test} initialMode={mode === 'paired' ? 'paired' : 'one'} />
+  {:else if test.meta.inputType === 'twoSamples'}
+    <TwoSamplesCalculator {test} />
+  {:else if test.meta.inputType === 'kSamples'}
+    <KSamplesCalculator {test} />
+  {:else if test.meta.inputType === 'contingency'}
+    <ContingencyCalculator {test} />
+  {:else if test.meta.inputType === 'bivariate'}
+    <BivariateCalculator {test} />
   {:else}
     <p class="muted">Bu test için hesaplayıcı henüz hazır değil.</p>
   {/if}

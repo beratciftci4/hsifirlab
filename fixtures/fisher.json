@@ -1,0 +1,154 @@
+[
+ {
+  "name": "Klasik çay örneği two.sided",
+  "input": {
+   "table": [
+    [
+     3,
+     1
+    ],
+    [
+     1,
+     3
+    ]
+   ],
+   "alternative": "two.sided"
+  },
+  "expected": {
+   "p": 0.48571428571428565
+  }
+ },
+ {
+  "name": "Küçük klinik two.sided",
+  "input": {
+   "table": [
+    [
+     7,
+     2
+    ],
+    [
+     3,
+     8
+    ]
+   ],
+   "alternative": "two.sided"
+  },
+  "expected": {
+   "p": 0.06977851869492735
+  }
+ },
+ {
+  "name": "Klasik çay örneği greater",
+  "input": {
+   "table": [
+    [
+     3,
+     1
+    ],
+    [
+     1,
+     3
+    ]
+   ],
+   "alternative": "greater"
+  },
+  "expected": {
+   "p": 0.24285714285714283
+  }
+ },
+ {
+  "name": "Küçük klinik greater",
+  "input": {
+   "table": [
+    [
+     7,
+     2
+    ],
+    [
+     3,
+     8
+    ]
+   ],
+   "alternative": "greater"
+  },
+  "expected": {
+   "p": 0.034889259347463675
+  }
+ },
+ {
+  "name": "Klasik çay örneği less",
+  "input": {
+   "table": [
+    [
+     3,
+     1
+    ],
+    [
+     1,
+     3
+    ]
+   ],
+   "alternative": "less"
+  },
+  "expected": {
+   "p": 0.9857142857142858
+  }
+ },
+ {
+  "name": "Küçük klinik less",
+  "input": {
+   "table": [
+    [
+     7,
+     2
+    ],
+    [
+     3,
+     8
+    ]
+   ],
+   "alternative": "less"
+  },
+  "expected": {
+   "p": 0.9972612526792093
+  }
+ },
+ {
+  "name": "Asimetrik marjinal çift yönlü",
+  "input": {
+   "table": [
+    [
+     1,
+     9
+    ],
+    [
+     11,
+     3
+    ]
+   ],
+   "alternative": "two.sided"
+  },
+  "expected": {
+   "p": 0.0027594561852200836
+  }
+ },
+ {
+  "name": "Sıfırlı hücre",
+  "input": {
+   "table": [
+    [
+     0,
+     6
+    ],
+    [
+     5,
+     2
+    ]
+   ],
+   "alternative": "two.sided"
+  },
+  "expected": {
+   "p": 0.020979020979020983
+  }
+ }
+]
