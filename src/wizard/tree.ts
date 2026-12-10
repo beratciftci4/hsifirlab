@@ -209,13 +209,13 @@ export const tree: Record<string, Node> = {
 
   // ================= SONUÇLAR =================
   'r-binom': {
-    kind: 'r', test: 'Binom testi',
+    kind: 'r', test: 'Binom testi', testId: 'binomial',
     reason: 'Tek örneklem, iki kategorili (başarı/başarısızlık) nominal değişken ve bir oran değeri (p₀) sınanıyor. Başarı sayısı H₀ altında Binom(n, p₀) dağılır.',
     parametric: 'Büyük n\'de tek örneklem oran z testi (normal yaklaşım)',
     note: 'n küçükse binom tablosu, n·p₀ ve n·(1 − p₀) en az 5 ise z yaklaşımı kullanılır.',
   },
   'r-runs': {
-    kind: 'r', test: 'Diziler (runs) testi',
+    kind: 'r', test: 'Diziler (runs) testi', testId: 'runs',
     reason: 'Gözlemlerin sırasının rastgele olup olmadığı sınanıyor. Ardışık aynı işaretli grupların (dizilerin) sayısı çok az ya da çok fazlaysa rastgelelik reddedilir.',
     note: 'Sayısal veride önce medyana göre +/− dönüşümü yapılır.',
   },
@@ -244,17 +244,17 @@ export const tree: Record<string, Node> = {
     alternatives: ['Wilcoxon işaret sıralaması testi (aykırı değer çoksa ya da medyanla ilgileniyorsan)', 'İşaret testi'],
   },
   'r-chisq-gof': {
-    kind: 'r', test: 'Ki-kare uyum iyiliği testi',
+    kind: 'r', test: 'Ki-kare uyum iyiliği testi', testId: 'chi-square-gof',
     reason: 'Kategorik (ya da sınıflandırılmış) verinin gözlenen frekansları, varsayılan dağılımdan beklenen frekanslarla karşılaştırılıyor.',
     note: 'Beklenen frekanslar 5\'ten küçükse sınıflar birleştirilir. Tahmin edilen her parametre serbestlik derecesini 1 azaltır.',
   },
   'r-ks-one': {
-    kind: 'r', test: 'Kolmogorov-Smirnov tek örneklem testi',
+    kind: 'r', test: 'Kolmogorov-Smirnov tek örneklem testi', testId: 'ks-one',
     reason: 'Sürekli verinin birikimli dağılımı, parametreleri tamamen belirlenmiş teorik bir dağılımla karşılaştırılıyor. Sınıflama gerektirmediği için küçük örneklemde ki-kareden üstündür.',
     note: 'Parametreler veriden tahmin ediliyorsa Lilliefors düzeltmesi gerekir.',
   },
   'r-mcnemar': {
-    kind: 'r', test: 'McNemar testi',
+    kind: 'r', test: 'McNemar testi', testId: 'mcnemar',
     reason: 'Aynı birimlerde iki kategorili bir değişken iki kez ölçülüyor (önce/sonra). Test yalnızca değişen hücrelere (b ve c) bakar.',
     note: 'b + c küçükse binom (kesin) hali kullanılır.',
   },
@@ -298,12 +298,12 @@ export const tree: Record<string, Node> = {
     alternatives: ['Medyan testi', 'İki örneklem Kolmogorov-Smirnov testi'],
   },
   'r-median': {
-    kind: 'r', test: 'Medyan testi',
+    kind: 'r', test: 'Medyan testi', testId: 'median',
     reason: 'Yalnızca iki grubun medyanlarının eşitliği sınanıyor. Birleşik medyanın üstünde/altında kalan gözlem sayıları 2×2 tabloda karşılaştırılır; aykırı değerlerden etkilenmez.',
     alternatives: ['Mann-Whitney U testi (genellikle daha güçlü)'],
   },
   'r-ks-two': {
-    kind: 'r', test: 'İki örneklem Kolmogorov-Smirnov testi',
+    kind: 'r', test: 'İki örneklem Kolmogorov-Smirnov testi', testId: 'ks-two',
     reason: 'İki bağımsız grubun dağılımlarının tamamı (konum, yayılım, şekil) karşılaştırılıyor. İki birikimli dağılım arasındaki en büyük fark kullanılır.',
     alternatives: ['Mann-Whitney U testi (yalnızca konum farkıyla ilgileniyorsan)'],
   },
@@ -335,11 +335,11 @@ export const tree: Record<string, Node> = {
     alternatives: ['Kruskal-Wallis H testi (parametrik olmayan karşılığı)'],
   },
   'r-cochran': {
-    kind: 'r', test: 'Cochran Q testi',
+    kind: 'r', test: 'Cochran Q testi', testId: 'cochran-q',
     reason: 'Aynı birimler k koşulda iki kategorili (0/1) bir değişkenle ölçülüyor. McNemar testinin k örnekleme genellemesidir.',
   },
   'r-friedman': {
-    kind: 'r', test: 'Friedman testi',
+    kind: 'r', test: 'Friedman testi', testId: 'friedman',
     reason: 'Aynı birimler (bloklar) k koşulda ölçülüyor ve veri sıralayıcı ya da normal değil. Her blok kendi içinde sıralanır, koşulların sıra toplamları karşılaştırılır.',
     parametric: 'Tekrarlı ölçümler ANOVA',
     note: 'H₀ reddedilirse Nemenyi ya da Conover çoklu karşılaştırması yapılır.',
@@ -362,7 +362,7 @@ export const tree: Record<string, Node> = {
     alternatives: ['Kendall tau (n küçük ya da çok eşit değer varsa)'],
   },
   'r-kendall': {
-    kind: 'r', test: 'Kendall tau (τ)',
+    kind: 'r', test: 'Kendall tau (τ)', testId: 'kendall',
     reason: 'Sıralayıcı veri, küçük örneklem ya da çok sayıda eşit değer var. Kendall tau uyumlu ve uyumsuz çiftleri sayar; küçük örneklemde dağılımı daha iyi bilinir.',
     parametric: 'Pearson korelasyonu',
     alternatives: ['Spearman sıra korelasyonu'],

@@ -69,3 +69,44 @@ for (f in oku("spearman.json")) {
 }
 
 cat(if (ok_all) "\nTüm p-değerleri R ile uyumlu.\n" else "\nUYUMSUZLUK VAR: yukarıdaki ✗ satırlarına bakın.\n")
+
+# ---------------- 2. aşama testleri ----------------
+ok2 <- TRUE
+satir2 <- function(ad, p_r, p_fx) { e <- abs(p_r - p_fx) < 1e-6; if (!e) ok2 <<- FALSE
+  cat(sprintf("  %-55s p(R) = %.8f  p(fixture) = %.8f  %s\n", ad, p_r, p_fx, if (e) "✓" else "✗ FARKLI")) }
+
+cat("--- Binom ---\n")
+for (f in oku("binomial.json")) { i <- f$input
+  p <- if (identical(i$method, "exact")) binom.test(i$x, i$n, i$p0, alternative = i$alternative)$p.value
+       else prop.test(i$x, i$n, i$p0, alternative = i$alternative, correct = ya(i$correct, TRUE))$p.value
+  satir2(f$name, p, f$expected$p) }
+
+cat("--- Ki-kare uyum ---\n")
+for (f in oku("chi-square-gof.json")) { o <- sapply(f$input$categories, function(c) c$observed)
+  pr <- if (!is.null(f$input$categories[[1]]$p)) sapply(f$input$categories, function(c) c$p) else rep(1, length(o))
+  st <- suppressWarnings(chisq.test(o, p = pr, rescale.p = TRUE))$statistic
+  satir2(f$name, pchisq(st, length(o) - 1 - ya(f$input$estimated, 0), lower.tail = FALSE), f$expected$p) }
+
+cat("--- McNemar ---\n")
+for (f in oku("mcnemar.json")) { t <- do.call(rbind, lapply(f$input$table, v))
+  p <- if (identical(f$input$method, "exact")) binom.test(t[1, 2], t[1, 2] + t[2, 1])$p.value else mcnemar.test(t, correct = ya(f$input$correct, TRUE))$p.value
+  satir2(f$name, p, f$expected$p) }
+
+cat("--- Kendall ---\n")
+for (f in oku("kendall.json")) { i <- f$input
+  satir2(f$name, suppressWarnings(cor.test(v(i$x), v(i$y), method = "kendall", alternative = i$alternative, exact = identical(i$method, "exact")))$p.value, f$expected$p) }
+
+cat("--- Friedman ---\n")
+for (f in oku("friedman.json")) satir2(f$name, friedman.test(do.call(rbind, lapply(f$input$data, v)))$p.value, f$expected$p)
+
+cat("--- Kolmogorov-Smirnov ---\n")
+for (f in oku("ks-one.json")) { i <- f$input; pr <- v(i$params)
+  r <- switch(i$dist, normal = ks.test(v(i$x), "pnorm", pr[1], pr[2], alternative = i$alternative, exact = identical(i$method, "exact")),
+              uniform = ks.test(v(i$x), "punif", pr[1], pr[2], alternative = i$alternative, exact = identical(i$method, "exact")),
+              exponential = ks.test(v(i$x), "pexp", pr[1], alternative = i$alternative, exact = identical(i$method, "exact")))
+  satir2(paste("tek:", f$name), r$p.value, f$expected$p) }
+for (f in oku("ks-two.json")) { i <- f$input
+  satir2(paste("iki:", f$name), suppressWarnings(ks.test(v(i$x), v(i$y), alternative = i$alternative, exact = identical(i$method, "exact")))$p.value, f$expected$p) }
+
+cat("\n(Medyan, Cochran Q ve diziler testinin R tabanında karşılığı yok; formülle doğrulandı.)\n")
+cat(if (ok2) "2. aşama: tüm p-değerleri R ile uyumlu.\n" else "2. aşama: UYUMSUZLUK VAR.\n")

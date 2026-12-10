@@ -1,0 +1,88 @@
+[
+ {
+  "name": "Zar (eşit)",
+  "input": {
+   "categories": [
+    {
+     "observed": 8
+    },
+    {
+     "observed": 12
+    },
+    {
+     "observed": 9
+    },
+    {
+     "observed": 15
+    },
+    {
+     "observed": 6
+    },
+    {
+     "observed": 10
+    }
+   ],
+   "estimated": 0
+  },
+  "expected": {
+   "chi2": 5.0,
+   "p": 0.4158801869955079
+  }
+ },
+ {
+  "name": "Mendel 9:3:3:1",
+  "input": {
+   "categories": [
+    {
+     "observed": 315,
+     "p": 9
+    },
+    {
+     "observed": 108,
+     "p": 3
+    },
+    {
+     "observed": 101,
+     "p": 3
+    },
+    {
+     "observed": 32,
+     "p": 1
+    }
+   ],
+   "estimated": 0
+  },
+  "expected": {
+   "chi2": 0.4700239808153477,
+   "p": 0.925425895103616
+  }
+ },
+ {
+  "name": "Poisson, m=1",
+  "input": {
+   "categories": [
+    {
+     "observed": 25,
+     "p": 0.3
+    },
+    {
+     "observed": 40,
+     "p": 0.36
+    },
+    {
+     "observed": 22,
+     "p": 0.22
+    },
+    {
+     "observed": 13,
+     "p": 0.12
+    }
+   ],
+   "estimated": 1
+  },
+  "expected": {
+   "chi2": 1.361111111111111,
+   "p": 0.5063356166481006
+  }
+ }
+]

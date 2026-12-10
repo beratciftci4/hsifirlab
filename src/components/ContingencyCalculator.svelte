@@ -75,7 +75,7 @@
     const table = cells.map((row) => row.map((v) => (v.trim() === '' ? NaN : Number(v.replace(',', '.')))));
     if (table.flat().some((v) => Number.isNaN(v))) { error = 'Tablodaki tüm hücreleri doldurun (boş hücreye 0 yazın).'; solution = null; return; }
     ({ solution, error } = runSolve(test, {
-      table, rowNames, colNames, alpha, correct, alternative, design, labels: { rowVar, colVar },
+      table, rowNames, colNames, alpha, correct, alternative, design, method, labels: { rowVar, colVar },
     }));
   }
 
@@ -165,6 +165,7 @@
   .cell { width: 78px; text-align: center; font-variant-numeric: tabular-nums; }
   .tot { color: var(--muted); font-variant-numeric: tabular-nums; min-width: 56px; font-size: 0.9rem; }
   .totrow th { font-size: 0.85rem; color: var(--muted); text-align: left; padding-left: 6px; }
+  @media (max-width: 600px) { .cell { width: 60px; } .name { min-width: 72px; } }
   .paste summary { cursor: pointer; font-size: 0.9rem; color: #4338ca; }
   .paste textarea { margin-top: 6px; }
   .pasterow { display: flex; gap: 10px; align-items: center; margin-top: 6px; font-size: 0.85rem; }

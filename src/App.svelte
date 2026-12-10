@@ -9,7 +9,7 @@
   const query = $derived(new URLSearchParams(route.path.split('?')[1] ?? ''));
   const nav = [
     { href: '#/sihirbaz', label: 'Hangi test?', match: '/sihirbaz' },
-    { href: '#/kutuphane', label: 'Kütüphane', match: '/kutuphane' },
+    { href: '#/kutuphane', label: 'Testler', match: '/kutuphane' },
   ];
 </script>
 
@@ -37,7 +37,7 @@
 </main>
 
 <footer class="wrap foot">
-  H₀ Lab · ESTÜ İstatistik öğrencileri için açık kaynak bir öğrenme aracı · Sonuçlarını R ile doğrulayabilirsin.
+  H₀ Lab · İstatistiksel testleri seç, öğren, adım adım çöz.
 </footer>
 
 <style>

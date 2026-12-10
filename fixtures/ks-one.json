@@ -1,0 +1,257 @@
+[
+ {
+  "name": "normal kesin two.sided",
+  "input": {
+   "x": [
+    72,
+    85,
+    64,
+    91,
+    77,
+    58,
+    83,
+    79,
+    88,
+    69,
+    94,
+    81,
+    75,
+    86,
+    90
+   ],
+   "dist": "normal",
+   "params": [
+    70,
+    10
+   ],
+   "alternative": "two.sided",
+   "method": "exact"
+  },
+  "expected": {
+   "D": 0.42479579460734646,
+   "p": 0.005687308057649498
+  }
+ },
+ {
+  "name": "normal asimptotik two.sided",
+  "input": {
+   "x": [
+    72,
+    85,
+    64,
+    91,
+    77,
+    58,
+    83,
+    79,
+    88,
+    69,
+    94,
+    81,
+    75,
+    86,
+    90
+   ],
+   "dist": "normal",
+   "params": [
+    70,
+    10
+   ],
+   "alternative": "two.sided",
+   "method": "normal"
+  },
+  "expected": {
+   "D": 0.42479579460734646,
+   "p": 0.008911640625562768
+  }
+ },
+ {
+  "name": "normal kesin greater",
+  "input": {
+   "x": [
+    72,
+    85,
+    64,
+    91,
+    77,
+    58,
+    83,
+    79,
+    88,
+    69,
+    94,
+    81,
+    75,
+    86,
+    90
+   ],
+   "dist": "normal",
+   "params": [
+    70,
+    10
+   ],
+   "alternative": "greater",
+   "method": "exact"
+  },
+  "expected": {
+   "D": 0.008197535924596155,
+   "p": 0.990809859056015
+  }
+ },
+ {
+  "name": "normal asimptotik greater",
+  "input": {
+   "x": [
+    72,
+    85,
+    64,
+    91,
+    77,
+    58,
+    83,
+    79,
+    88,
+    69,
+    94,
+    81,
+    75,
+    86,
+    90
+   ],
+   "dist": "normal",
+   "params": [
+    70,
+    10
+   ],
+   "alternative": "greater",
+   "method": "normal"
+  },
+  "expected": {
+   "D": 0.008197535924596155,
+   "p": 0.9979860428815912
+  }
+ },
+ {
+  "name": "normal kesin less",
+  "input": {
+   "x": [
+    72,
+    85,
+    64,
+    91,
+    77,
+    58,
+    83,
+    79,
+    88,
+    69,
+    94,
+    81,
+    75,
+    86,
+    90
+   ],
+   "dist": "normal",
+   "params": [
+    70,
+    10
+   ],
+   "alternative": "less",
+   "method": "exact"
+  },
+  "expected": {
+   "D": 0.42479579460734646,
+   "p": 0.002843654029087016
+  }
+ },
+ {
+  "name": "normal asimptotik less",
+  "input": {
+   "x": [
+    72,
+    85,
+    64,
+    91,
+    77,
+    58,
+    83,
+    79,
+    88,
+    69,
+    94,
+    81,
+    75,
+    86,
+    90
+   ],
+   "dist": "normal",
+   "params": [
+    70,
+    10
+   ],
+   "alternative": "less",
+   "method": "normal"
+  },
+  "expected": {
+   "D": 0.42479579460734646,
+   "p": 0.004455820706976129
+  }
+ },
+ {
+  "name": "düzgün kesin",
+  "input": {
+   "x": [
+    0.12,
+    0.47,
+    0.83,
+    0.05,
+    0.66,
+    0.91,
+    0.38,
+    0.22,
+    0.74,
+    0.59,
+    0.97,
+    0.31
+   ],
+   "dist": "uniform",
+   "params": [
+    0,
+    1
+   ],
+   "alternative": "two.sided",
+   "method": "exact"
+  },
+  "expected": {
+   "D": 0.08999999999999997,
+   "p": 0.9997517437562254
+  }
+ },
+ {
+  "name": "üstel kesin",
+  "input": {
+   "x": [
+    0.3,
+    1.2,
+    0.5,
+    2.8,
+    0.1,
+    0.9,
+    1.7,
+    0.4,
+    3.5,
+    0.7
+   ],
+   "dist": "exponential",
+   "params": [
+    0.8
+   ],
+   "alternative": "two.sided",
+   "method": "exact"
+  },
+  "expected": {
+   "D": 0.11337213893344658,
+   "p": 0.9974882758405857
+  }
+ }
+]

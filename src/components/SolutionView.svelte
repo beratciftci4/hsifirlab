@@ -85,13 +85,11 @@
   </li>
 </ol>
 
-<section class="rcode">
-  <div class="rhead">
-    <h3>R ile doğrula</h3>
-    <button class="ghost" onclick={copyR}>{copied ? 'Kopyalandı ✓' : 'Kopyala'}</button>
-  </div>
+<details class="rcode">
+  <summary>R ile doğrula</summary>
+  <div class="rhead"><button class="ghost" onclick={copyR}>{copied ? 'Kopyalandı ✓' : 'Kodu kopyala'}</button></div>
   <pre><code>{s.rCode}</code></pre>
-</section>
+</details>
 
 <style>
   .summary {
@@ -143,8 +141,8 @@
   .small { font-size: 0.85rem; }
 
   .rcode { margin-top: 14px; background: #0f172a; color: #e2e8f0; border-radius: 14px; padding: 10px 14px; }
-  .rhead { display: flex; justify-content: space-between; align-items: center; }
-  .rcode h3 { margin: 0; font-size: 0.95rem; color: #a5b4fc; }
+  .rhead { display: flex; justify-content: flex-end; }
+  .rcode summary { cursor: pointer; font-weight: 600; font-size: 0.95rem; color: #a5b4fc; }
   .rcode pre { margin: 8px 0 4px; overflow-x: auto; font-size: 0.82rem; line-height: 1.5; }
   .rcode .ghost { color: #e2e8f0; border-color: #334155; }
 </style>

@@ -1,0 +1,111 @@
+[
+ {
+  "name": "yazı-tura kesin çift yönlü",
+  "input": {
+   "symbols": [
+    "Y",
+    "Y",
+    "T",
+    "Y",
+    "T",
+    "T",
+    "T",
+    "Y",
+    "Y",
+    "Y",
+    "T",
+    "Y",
+    "T",
+    "T",
+    "Y",
+    "Y",
+    "T",
+    "T",
+    "T",
+    "Y"
+   ],
+   "alternative": "two.sided",
+   "method": "exact"
+  },
+  "expected": {
+   "r": 11,
+   "p": 1
+  }
+ },
+ {
+  "name": "sayısal medyan kesin az dizi",
+  "input": {
+   "values": [
+    10.2,
+    10.4,
+    10.1,
+    10.3,
+    10.5,
+    10.6,
+    10.4,
+    10.7,
+    10.8,
+    10.6,
+    10.9,
+    11.0,
+    10.3,
+    10.2,
+    10.5,
+    10.1,
+    10.0,
+    10.2,
+    9.9,
+    10.1,
+    9.8,
+    10.0,
+    9.9,
+    9.7
+   ],
+   "cutoff": "median",
+   "alternative": "less",
+   "method": "exact"
+  },
+  "expected": {
+   "r": 7,
+   "p": 0.009495014340888617
+  }
+ },
+ {
+  "name": "sayısal medyan normal çift yönlü",
+  "input": {
+   "values": [
+    10.2,
+    10.4,
+    10.1,
+    10.3,
+    10.5,
+    10.6,
+    10.4,
+    10.7,
+    10.8,
+    10.6,
+    10.9,
+    11.0,
+    10.3,
+    10.2,
+    10.5,
+    10.1,
+    10.0,
+    10.2,
+    9.9,
+    10.1,
+    9.8,
+    10.0,
+    9.9,
+    9.7
+   ],
+   "cutoff": "median",
+   "alternative": "two.sided",
+   "method": "normal"
+  },
+  "expected": {
+   "r": 7,
+   "p": 0.012261027941543788
+  }
+ }
+]

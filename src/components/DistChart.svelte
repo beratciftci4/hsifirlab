@@ -11,6 +11,28 @@
   const iw = W - PL - PR, ih = H - PT - PB;
 
   const view = $derived.by(() => {
+    if (spec.kind === 'ecdf') {
+      const allX = [...spec.samples.flatMap((s) => s.xs), ...(spec.curve?.xs ?? [])];
+      let lo = Math.min(...allX), hi = Math.max(...allX);
+      const pad = (hi - lo || 1) * 0.06; lo -= pad; hi += pad;
+      const sx = (x: number) => PL + ((x - lo) / (hi - lo)) * iw;
+      const sy = (y: number) => PT + ih - y * ih;
+      const paths = spec.samples.map((smp) => {
+        const n = smp.xs.length;
+        let d = `M${sx(lo).toFixed(1)},${sy(0).toFixed(1)}`;
+        smp.xs.forEach((x, i) => { d += ` H${sx(x).toFixed(1)} V${sy((i + 1) / n).toFixed(1)}`; });
+        d += ` H${sx(hi).toFixed(1)}`;
+        return { d, label: smp.label };
+      });
+      const curve = spec.curve ? spec.curve.xs.map((x, i) => `${sx(x).toFixed(1)},${sy(spec.curve!.ys[i]).toFixed(1)}`).join(' ') : '';
+      const ticks = niceTicks(lo, hi).map((v) => ({ x: sx(v), label: fmt(v, 2) }));
+      return {
+        kind: 'ecdf' as const, paths, curve, ticks,
+        dX: sx(spec.dAt.x), dY1: sy(spec.dAt.y1), dY2: sy(spec.dAt.y2),
+        yTicks: [0, 0.5, 1].map((v) => ({ y: sy(v), label: fmt(v, 1) })),
+        obsX: sx(spec.dAt.x),
+      };
+    }
     if (spec.kind === 'discrete') {
       const n = spec.xs.length;
       const maxP = Math.max(...spec.ps);
@@ -93,6 +115,7 @@
   }
 
   const distName = $derived(
+    spec.kind === 'ecdf' ? 'Birikimli dağılım fonksiyonları' :
     spec.kind === 'discrete'
       ? `H₀ altında ${spec.xLabel} için kesin dağılım`
       : spec.dist === 'normal' ? 'Standart normal dağılım'
@@ -104,7 +127,18 @@
 
 <figure class="chart">
   <svg viewBox="0 0 {W} {H}" role="img" aria-label="Örnekleme dağılımı ve ret bölgesi">
-    {#if view.kind === 'discrete'}
+    {#if view.kind === 'ecdf' && spec.kind === 'ecdf'}
+      {#each view.yTicks as t}
+        <line x1={PL} x2={W - PR} y1={t.y} y2={t.y} class="grid" />
+        <text x={PL - 6} y={t.y + 4} class="tick" text-anchor="end">{t.label}</text>
+      {/each}
+      {#if view.curve}<polyline points={view.curve} class="curve" />{/if}
+      {#each view.paths as p, i}<path d={p.d} class="step s{i}" />{/each}
+      <line x1={view.dX} x2={view.dX} y1={view.dY1} y2={view.dY2} class="dline" />
+      <text x={view.dX} y={(view.dY1 + view.dY2) / 2} dx={obsLeft ? -6 : 6} text-anchor={obsLeft ? 'end' : 'start'} class="obslabel">D</text>
+      <line x1={PL} x2={W - PR} y1={PT + ih} y2={PT + ih} class="axis" />
+      {#each view.ticks as t}<text x={t.x} y={PT + ih + 15} class="tick">{t.label}</text>{/each}
+    {:else if view.kind === 'discrete' && spec.kind === 'discrete'}
       {#each view.bars as b}
         <rect x={b.x} y={PT + ih - b.h} width={b.w} height={b.h} class:rej={b.reject} class:obs={b.obs} class="bar" />
       {/each}
@@ -114,7 +148,7 @@
       {/each}
       <line x1={view.obsX} x2={view.obsX} y1={PT - 6} y2={PT + ih} class="obsline" />
       <text x={view.obsX} y={PT - 8} class="obslabel" dx={obsLeft ? -4 : 4} text-anchor={obsLeft ? 'end' : 'start'}>gözlenen {spec.xLabel} = {fmt(spec.observed, 4)}</text>
-    {:else}
+    {:else if view.kind === 'continuous' && spec.kind === 'continuous'}
       <defs><clipPath id={clipId}><rect x={PL} y={PT - 2} width={iw} height={ih + 4} /></clipPath></defs>
       <g clip-path="url(#{clipId})">
         {#each view.regions as r}
@@ -135,9 +169,15 @@
     {/if}
   </svg>
   <figcaption>
+    {#if spec.kind === 'ecdf'}
+      {#each spec.samples as smp, i}<span class="key k{i}"></span> {smp.label}{/each}
+      {#if spec.curve}<span class="key kc"></span> {spec.curve.label}{/if}
+      <span class="key kd"></span> En büyük fark D
+    {:else}
     <span class="key rej"></span> {spec.kind === 'discrete' && spec.rejectLabel ? spec.rejectLabel : 'Ret bölgesi'}
     <span class="key obs"></span> Gözlenen değer
     <span class="muted">· {distName}</span>
+    {/if}
   </figcaption>
 </figure>
 
@@ -159,4 +199,9 @@
   .key { display: inline-block; width: 12px; height: 12px; border-radius: 3px; margin-left: 6px; }
   .key.rej { background: #f43f5e; }
   .key.obs { background: #0f172a; }
+  .grid { stroke: #e2e8f0; }
+  .step { fill: none; stroke-width: 2.2; }
+  .step.s0 { stroke: #0f172a; } .step.s1 { stroke: #0d9488; }
+  .dline { stroke: #e11d48; stroke-width: 3; }
+  .key.k0 { background: #0f172a; } .key.k1 { background: #0d9488; } .key.kc { background: #4f46e5; } .key.kd { background: #e11d48; }
 </style>

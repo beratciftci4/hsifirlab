@@ -1,0 +1,114 @@
+[
+ {
+  "name": "kesin p0=0,3 two.sided",
+  "input": {
+   "x": 9,
+   "n": 20,
+   "p0": 0.3,
+   "alternative": "two.sided",
+   "method": "exact",
+   "correct": true
+  },
+  "expected": {
+   "p": 0.1488145951754469
+  }
+ },
+ {
+  "name": "normal p0=0,6 two.sided",
+  "input": {
+   "x": 112,
+   "n": 160,
+   "p0": 0.6,
+   "alternative": "two.sided",
+   "method": "normal",
+   "correct": true
+  },
+  "expected": {
+   "p": 0.01237377010495869
+  }
+ },
+ {
+  "name": "kesin p0=0,3 greater",
+  "input": {
+   "x": 9,
+   "n": 20,
+   "p0": 0.3,
+   "alternative": "greater",
+   "method": "exact",
+   "correct": true
+  },
+  "expected": {
+   "p": 0.11333146287697826
+  }
+ },
+ {
+  "name": "normal p0=0,6 greater",
+  "input": {
+   "x": 112,
+   "n": 160,
+   "p0": 0.6,
+   "alternative": "greater",
+   "method": "normal",
+   "correct": true
+  },
+  "expected": {
+   "p": 0.006186885052479345
+  }
+ },
+ {
+  "name": "kesin p0=0,3 less",
+  "input": {
+   "x": 9,
+   "n": 20,
+   "p0": 0.3,
+   "alternative": "less",
+   "method": "exact",
+   "correct": true
+  },
+  "expected": {
+   "p": 0.9520381026686566
+  }
+ },
+ {
+  "name": "normal p0=0,6 less",
+  "input": {
+   "x": 112,
+   "n": 160,
+   "p0": 0.6,
+   "alternative": "less",
+   "method": "normal",
+   "correct": true
+  },
+  "expected": {
+   "p": 0.9938131149475207
+  }
+ },
+ {
+  "name": "kesin p0=0,5 çift yönlü",
+  "input": {
+   "x": 3,
+   "n": 15,
+   "p0": 0.5,
+   "alternative": "two.sided",
+   "method": "exact",
+   "correct": true
+  },
+  "expected": {
+   "p": 0.03515625
+  }
+ },
+ {
+  "name": "normal düzeltmesiz",
+  "input": {
+   "x": 112,
+   "n": 160,
+   "p0": 0.6,
+   "alternative": "two.sided",
+   "method": "normal",
+   "correct": false
+  },
+  "expected": {
+   "p": 0.009823274507519249
+  }
+ }
+]

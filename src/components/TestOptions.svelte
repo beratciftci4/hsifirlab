@@ -20,6 +20,7 @@
   } = $props();
 
   const c = $derived(meta.controls ?? {});
+  const labels = $derived(c.altLabels ?? altLabels);
   const showAlt = $derived(c.alternative !== false);
   const methods = $derived(
     c.methods ?? [
@@ -35,9 +36,9 @@
   {#if showAlt}
     <label><span>Alternatif hipotez (H₁)</span>
       <select bind:value={alternative}>
-        <option value="two.sided">{altLabels['two.sided']}</option>
-        <option value="less">{altLabels.less}</option>
-        <option value="greater">{altLabels.greater}</option>
+        <option value="two.sided">{labels['two.sided']}</option>
+        <option value="less">{labels.less}</option>
+        <option value="greater">{labels.greater}</option>
       </select>
     </label>
   {/if}

@@ -6,12 +6,22 @@ import { chiSquareIndependence } from './chi-square-independence';
 import { fisher } from './fisher';
 import { kruskalWallis } from './kruskal-wallis';
 import { spearman } from './spearman';
+import { binomial } from './binomial';
+import { chiSquareGof } from './chi-square-gof';
+import { mcnemar } from './mcnemar';
+import { kendall } from './kendall';
+import { medianTest } from './median';
+import { friedman } from './friedman';
+import { cochranQ } from './cochran-q';
+import { runs } from './runs';
+import { ksOne } from './ks-one';
+import { ksTwo } from './ks-two';
 
 /**
  * Yeni test eklemek: src/tests/<id>/ klasörünü oluştur (meta.ts, compute.ts, index.ts, compute.test.ts)
  * ve aşağıdaki listeye bir satır ekle.
  */
-export const registry: TestModule[] = [signTest, wilcoxonSignedRank, mannWhitney, chiSquareIndependence, fisher, kruskalWallis, spearman];
+export const registry: TestModule[] = [binomial, chiSquareGof, ksOne, runs, signTest, wilcoxonSignedRank, mcnemar, mannWhitney, medianTest, ksTwo, chiSquareIndependence, fisher, kruskalWallis, friedman, cochranQ, spearman, kendall];
 
 export function getTest(id: string): TestModule | undefined {
   return registry.find((t) => t.meta.id === id);
@@ -19,16 +29,6 @@ export function getTest(id: string): TestModule | undefined {
 
 /** Kütüphanede "yakında" olarak gösterilecek planlı testler */
 export const planned: { name: string; design: Design; parametric?: boolean }[] = [
-  { name: 'Binom testi', design: 'one' },
-  { name: 'Ki-kare uyum iyiliği', design: 'one' },
-  { name: 'Kolmogorov-Smirnov (tek örneklem)', design: 'one' },
-  { name: 'Diziler (runs) testi', design: 'one' },
-  { name: 'Medyan testi', design: 'independent2' },
-  { name: 'İki örneklem Kolmogorov-Smirnov', design: 'independent2' },
-  { name: 'McNemar', design: 'paired' },
-  { name: 'Friedman', design: 'k-related' },
-  { name: 'Cochran Q', design: 'k-related' },
-  { name: 'Kendall tau', design: 'association' },
   { name: 'z ve t testleri', design: 'one', parametric: true },
   { name: 'F testi, tek yönlü ANOVA', design: 'k-independent', parametric: true },
   { name: 'Pearson korelasyonu', design: 'association', parametric: true },

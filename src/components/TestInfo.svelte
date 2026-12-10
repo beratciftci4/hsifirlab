@@ -54,10 +54,10 @@
     {#each meta.pitfalls as p}<div class="callout trap">{p}</div>{/each}
   </section>
 
-  <section class="card">
-    <h3>R'da bu test</h3>
+  <details class="card rnotes">
+    <summary>R'da bu test</summary>
     <ul>{#each meta.rNotes as r}<li>{r}</li>{/each}</ul>
-  </section>
+  </details>
 </div>
 
 <style>
@@ -78,4 +78,6 @@
   .tag { display: inline-block; background: #eef2ff; color: #4338ca; font-size: 0.75rem; font-weight: 600; padding: 2px 8px; border-radius: 999px; margin-right: 8px; }
   .trap-title { color: #b45309; }
   .small { font-size: 0.82rem; }
+  .rnotes summary { cursor: pointer; font-weight: 600; }
+  .rnotes ul { margin-top: 8px; }
 </style>

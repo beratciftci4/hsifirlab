@@ -1,0 +1,82 @@
+import type { Solution, Step } from '../../core/types';
+import { rankAverage, tieGroups } from '../../core/utils/rank';
+import { fmt, tex, texP } from '../../core/utils/format';
+import { pchisqUpper, qchisqUpper } from '../../core/distributions/continuous';
+import { type BlocksInput, prepareBlocks, rMatrix } from '../_shared/blocks';
+import { decisionHead, decisionTex, effectLabel } from '../_shared/common';
+
+export type FriedmanInput = BlocksInput;
+
+export function compute(input: FriedmanInput): Solution {
+  const { data, b, k, treatments, blocks } = prepareBlocks(input);
+  const { alpha } = input;
+  const varName = input.labels?.variable?.trim() || 'ölçümler';
+  const ranks = data.map((row) => rankAverage(row));
+  const R = Array.from({ length: k }, (_, j) => ranks.reduce((s, r) => s + r[j], 0));
+  const tieSum = data.reduce((s, row) => s + tieGroups(row).reduce((a, t) => a + (t ** 3 - t), 0), 0);
+  const center = (b * (k + 1)) / 2;
+  const ssR = R.reduce((s, r) => s + (r - center) ** 2, 0);
+  const Fr = (12 * ssR) / (b * k * (k + 1) - tieSum / (k - 1));
+  const FrSimple = (12 / (b * k * (k + 1))) * R.reduce((s, r) => s + r * r, 0) - 3 * b * (k + 1);
+  const df = k - 1;
+  const pValue = pchisqUpper(Fr, df);
+  const crit = qchisqUpper(alpha, df);
+  const reject = pValue <= alpha + 1e-12;
+  const W = Fr / (b * (k - 1));
+
+  const warnings: string[] = [];
+  if ((k === 3 && b <= 9) || (k === 4 && b <= 4))
+    warnings.push(`k = ${k}, b = ${b}: ders kitaplarında bu durum için kesin Friedman tablosu kullanılır. Burada ki-kare yaklaşımı verildi; sınırdaki kararlar için tabloyu kontrol edin.`);
+  if (tieSum > 0) warnings.push('Blok içinde eşit değerler var; istatistik eşit değer düzeltmesiyle hesaplandı.');
+
+  const hi = R.indexOf(Math.max(...R)), lo = R.indexOf(Math.min(...R));
+  const steps: Step[] = [
+    {
+      title: 'Blok içi sıralar',
+      text: `Her blok (satır) kendi içinde küçükten büyüğe sıralanır${tieSum ? ', eşitlere ortalama sıra verilir' : ''}. Hücrelerde: değer (sıra).`,
+      table: {
+        headers: ['Blok', ...treatments],
+        rows: [
+          ...data.map((row, i) => [blocks[i], ...row.map((v, j) => `${fmt(v)} (${fmt(ranks[i][j])})`)]),
+          ['Rⱼ', ...R.map((r) => fmt(r))],
+        ],
+        rowClass: [...data.map(() => undefined), 'total'],
+      },
+    },
+    {
+      title: 'Test istatistiği',
+      tex: `\\sum R_j = ${tex(R.reduce((a, c) => a + c, 0))} = \\frac{${b} \\cdot ${k}(${k}+1)}{2} \;\\checkmark \\\\ ` +
+        (tieSum
+          ? `F_r = \\frac{12 \\cdot ${tex(ssR, 3)}}{${b} \\cdot ${k}(${k}+1) - \\frac{${tieSum}}{${k - 1}}} = ${tex(Fr, 4)}`
+          : `F_r = \\frac{12}{${b} \\cdot ${k}(${k}+1)} \\left(${R.map((r) => tex(r) + '^2').join(' + ')}\\right) - 3 \\cdot ${b}(${k}+1) = ${tex(FrSimple, 4)}`),
+    },
+    {
+      title: 'p-değeri ve karşılaştırma',
+      tex: `p = P(\\chi^2_{${df}} \\ge ${tex(Fr, 4)}) ${texP(pValue)} \\qquad F_r = ${tex(Fr, 3)} ${Fr >= crit ? '\\ge' : '<'} ${tex(crit, 3)} \;\\Rightarrow\; ${decisionTex(reject)}`,
+    },
+  ];
+
+  return {
+    hypotheses: {
+      verbal: `H₀: ${treatments.join(', ')} koşullarında ${varName} medyanları eşittir. H₁: En az bir koşulun medyanı farklıdır.`,
+      h0: `H_0: M_1 = ${k > 2 ? '\\dots = ' : ''}M_${k}`, h1: 'H_1: \\text{En az bir } M_j \\text{ farklıdır}',
+    },
+    testChoice: {
+      name: 'Friedman testi',
+      reason: `Aynı ${b} blok (denek) ${k} koşulda ölçülmüş (bağımlı k örneklem) ve normallik varsayılamıyor. Tekrarlı ölçümler ANOVA yerine blok içi sıraları kullanan Friedman testi seçildi.`,
+    },
+    alphaAndN: { alpha, n: b * k, text: `α = ${fmt(alpha)}; b = ${b} blok, k = ${k} koşul.` },
+    samplingDist: { exact: false, text: 'H₀ doğruysa her blokta sıraların her dizilişi eşit olasılıklıdır; b büyüdükçe F_r yaklaşık ki-kare dağılır.', tex: `F_r \;\\dot\\sim\; \\chi^2_{k-1} = \\chi^2_{${df}}` },
+    rejection: { text: 'Koşulların sıra toplamları birbirinden uzaklaştıkça F_r büyür; test sağ kuyrukludur.', tex: `\\text{Ret bölgesi: } F_r \\ge \\chi^2_{${tex(alpha)};\\,${df}} = ${tex(crit, 3)}`, critical: `χ²_tablo = ${fmt(crit, 3)}` },
+    steps,
+    statistic: { name: 'F_r', value: Fr, tex: `F_r = ${tex(Fr, 3)}` },
+    pValue,
+    decision: reject ? 'reject' : 'fail',
+    interpretation: `${decisionHead(alpha, pValue, reject)} Koşullar arasında ${varName} bakımından fark olduğunu söylemek için yeterli kanıt ${reject ? 'vardır' : 'yoktur'}.` +
+      (reject ? ` En yüksek sıra toplamı ${treatments[hi]} (${fmt(R[hi])}), en düşük ${treatments[lo]} (${fmt(R[lo])}).` : ''),
+    effectSize: { name: 'W', value: W, text: `Kendall W = ${fmt(W, 3)} (${effectLabel(W, [0.1, 0.3, 0.5])} etki)` },
+    chart: { kind: 'continuous', dist: 'chisq', df, observed: Fr, critical: crit, alternative: 'upper', xLabel: 'F_r' },
+    warnings,
+    rCode: [rMatrix(data, blocks, treatments), 'friedman.test(veri)'].join('\n'),
+  };
+}

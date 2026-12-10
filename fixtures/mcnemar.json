@@ -1,0 +1,62 @@
+[
+ {
+  "name": "ki-kare düzeltmeli",
+  "input": {
+   "table": [
+    [
+     60,
+     15
+    ],
+    [
+     40,
+     85
+    ]
+   ],
+   "method": "normal",
+   "correct": true
+  },
+  "expected": {
+   "p": 0.0012114973654306278
+  }
+ },
+ {
+  "name": "ki-kare düzeltmesiz",
+  "input": {
+   "table": [
+    [
+     60,
+     15
+    ],
+    [
+     40,
+     85
+    ]
+   ],
+   "method": "normal",
+   "correct": false
+  },
+  "expected": {
+   "p": 0.0007489604476389001
+  }
+ },
+ {
+  "name": "kesin",
+  "input": {
+   "table": [
+    [
+     10,
+     2
+    ],
+    [
+     11,
+     7
+    ]
+   ],
+   "method": "exact",
+   "correct": true
+  },
+  "expected": {
+   "p": 0.0224609375
+  }
+ }
+]

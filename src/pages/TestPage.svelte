@@ -6,6 +6,11 @@
   import KSamplesCalculator from '../components/KSamplesCalculator.svelte';
   import ContingencyCalculator from '../components/ContingencyCalculator.svelte';
   import BivariateCalculator from '../components/BivariateCalculator.svelte';
+  import ProportionCalculator from '../components/ProportionCalculator.svelte';
+  import GofCalculator from '../components/GofCalculator.svelte';
+  import BlocksCalculator from '../components/BlocksCalculator.svelte';
+  import SequenceCalculator from '../components/SequenceCalculator.svelte';
+  import DistributionCalculator from '../components/DistributionCalculator.svelte';
 
   let { id, mode, tab: initialTab }: { id: string; mode?: string; tab?: string } = $props();
   const test = $derived(getTest(id));
@@ -17,7 +22,7 @@
   <p>Bu test bulunamadı. <a href="#/kutuphane">Kütüphaneye dön</a></p>
 {:else}
   <header class="th">
-    <a class="back" href="#/kutuphane">← Kütüphane</a>
+    <a class="back" href="#/kutuphane">← Testler</a>
     <h1>{test.meta.name}</h1>
     <div class="tags">
       {#each test.meta.designs as d}<span class="tag">{designLabels[d]}</span>{/each}
@@ -42,6 +47,16 @@
     <ContingencyCalculator {test} />
   {:else if test.meta.inputType === 'bivariate'}
     <BivariateCalculator {test} />
+  {:else if test.meta.inputType === 'proportion'}
+    <ProportionCalculator {test} />
+  {:else if test.meta.inputType === 'gof'}
+    <GofCalculator {test} />
+  {:else if test.meta.inputType === 'blocks'}
+    <BlocksCalculator {test} />
+  {:else if test.meta.inputType === 'sequence'}
+    <SequenceCalculator {test} />
+  {:else if test.meta.inputType === 'distribution'}
+    <DistributionCalculator {test} />
   {:else}
     <p class="muted">Bu test için hesaplayıcı henüz hazır değil.</p>
   {/if}

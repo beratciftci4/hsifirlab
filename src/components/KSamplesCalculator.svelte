@@ -24,7 +24,7 @@
     const ex = test.example![i];
     groups = ex.input.groups.map((g: { name?: string; values: number[] }) => ({ name: g.name ?? '', text: toText(g.values) }));
     variable = ex.input.labels?.variable ?? '';
-    alpha = ex.input.alpha;
+    alpha = ex.input.alpha; method = ex.input.method ?? 'auto'; correct = ex.input.correct ?? true;
     story = ex.story;
     solve();
   }
@@ -34,7 +34,7 @@
     try {
       input = {
         groups: groups.map((g, j) => ({ name: g.name, values: parseNumbers(g.text, g.name || `Grup ${j + 1}`) })),
-        alpha, labels: { variable },
+        alpha, method, correct, labels: { variable },
       };
     } catch (e) { error = (e as Error).message; solution = null; return; }
     ({ solution, error } = runSolve(test, input));

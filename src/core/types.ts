@@ -14,7 +14,7 @@ export type Design =
 export type Scale = 'nominal' | 'ordinal' | 'interval' | 'ratio';
 
 /** Giriş bileşenini seçer: aynı tipteki testler aynı formu paylaşır. */
-export type InputType = 'oneOrPaired' | 'twoSamples' | 'kSamples' | 'contingency' | 'bivariate';
+export type InputType = 'oneOrPaired' | 'twoSamples' | 'kSamples' | 'contingency' | 'bivariate' | 'proportion' | 'gof' | 'blocks' | 'sequence' | 'distribution';
 
 export interface Hypothesis {
   verbal: string;   // sözel kalıp
@@ -43,6 +43,7 @@ export interface TestMeta {
     correct?: string | false;   // süreklilik düzeltmesi kutusunun etiketi; false ise gizli
     fixedTable?: [number, number]; // kontenjans tablosu boyutu sabitse (ör. Fisher 2×2)
     design?: boolean;           // bağımsızlık / homojenlik seçimi
+    altLabels?: Record<Alternative, string>; // H₁ seçeneklerinin teste özel adları
   };
 }
 
@@ -79,6 +80,13 @@ export type ChartSpec =
       observed: number;
       critical: number;       // pozitif kritik değer (normal/t) ya da üst kritik (ki-kare)
       alternative: Alternative | 'upper';
+      xLabel: string;
+    }
+  | {
+      kind: 'ecdf';
+      samples: { label: string; xs: number[] }[];   // sıralı örneklemler (basamak fonksiyonu)
+      curve?: { label: string; xs: number[]; ys: number[] };  // teorik F₀
+      dAt: { x: number; y1: number; y2: number };     // en büyük farkın yeri
       xLabel: string;
     };
 
