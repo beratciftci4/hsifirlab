@@ -12,11 +12,15 @@
 
 <script lang="ts">
   // Hesaplayıcılar için CSV yükleme: dosyayı okur, sütun seçtirir, veriyi forma aktarır.
-  import { parseCsv, columns, numericColumn, completeRows, groupBy, crosstab, frequencies, rawColumn, type CsvData } from '../core/utils/csv';
+  import { columns, numericColumn, completeRows, groupBy, crosstab, frequencies, rawColumn, type CsvData } from '../core/utils/csv';
+  import { readFile, ACCEPT, type Workbook } from '../core/utils/spreadsheet';
 
   let { need, onload }: { need: CsvNeed; onload: (r: CsvResult) => string | void } = $props();
 
-  let data = $state<CsvData | null>(null);
+  let book = $state<Workbook | null>(null);
+  let sheet = $state(0);
+  let loading = $state(false);
+  const data = $derived<CsvData | null>(book ? book.sheets[sheet]?.data ?? null : null);
   let fileName = $state('');
   let msg = $state(''), err = $state('');
   let a = $state(0), b = $state(1);
@@ -31,23 +35,30 @@
     const f = (e.currentTarget as HTMLInputElement).files?.[0];
     err = ''; msg = '';
     if (!f) return;
+    loading = true;
     try {
-      const text = await f.text();
-      data = parseCsv(text);
+      book = await readFile(f);
+      sheet = 0;
       fileName = f.name;
-      const nc = columns(data).filter((c) => c.numeric), tc = columns(data).filter((c) => !c.numeric);
-      // akıllı varsayılanlar
-      if (need === 'crosstab') { a = tc[0]?.index ?? 0; b = tc[1]?.index ?? 1; }
-      else if (need === 'categorical' || need === 'sequence') a = (tc[0] ?? nc[0])?.index ?? 0;
-      else if (need === 'groups') {
-        format = tc.length && nc.length ? 'long' : 'wide';
-        a = nc[0]?.index ?? 0; b = tc[0]?.index ?? 0;
-        picked = nc.map((c) => c.index);
-      } else if (need === 'multi') picked = nc.map((c) => c.index);
-      else { a = nc[0]?.index ?? 0; b = nc[1]?.index ?? nc[0]?.index ?? 0; }
+      setDefaults();
     } catch (ex) {
-      data = null; err = 'Dosya okunamadı: ' + (ex as Error).message;
+      book = null; err = (ex as Error).message || 'Dosya okunamadı.';
+    } finally {
+      loading = false;
     }
+  }
+
+  function setDefaults() {
+    if (!data) return;
+    const nc = columns(data).filter((c) => c.numeric), tc = columns(data).filter((c) => !c.numeric);
+    if (need === 'crosstab') { a = tc[0]?.index ?? 0; b = tc[1]?.index ?? 1; }
+    else if (need === 'categorical' || need === 'sequence') a = (tc[0] ?? nc[0])?.index ?? 0;
+    else if (need === 'groups') {
+      format = tc.length && nc.length ? 'long' : 'wide';
+      a = nc[0]?.index ?? 0; b = tc[0]?.index ?? 0;
+      picked = nc.map((c) => c.index);
+    } else if (need === 'multi') picked = nc.map((c) => c.index);
+    else { a = nc[0]?.index ?? 0; b = nc[1]?.index ?? nc[0]?.index ?? 0; }
   }
 
   function toggle(i: number) {
@@ -86,13 +97,19 @@
 </script>
 
 <details class="csv">
-  <summary>CSV dosyasından yükle</summary>
+  <summary>Dosyadan yükle (Excel, CSV, ODS)</summary>
   <div class="body">
-    <input type="file" accept=".csv,.tsv,.txt,text/csv" onchange={onFile} aria-label="CSV dosyası seç" />
-    <p class="hint">Excel'de "Farklı kaydet → CSV" ile kaydedebilirsin. İlk satır başlık olabilir; ayraç (; , sekme) ve ondalık virgül otomatik tanınır.</p>
+    <input type="file" accept={ACCEPT} onchange={onFile} aria-label="Veri dosyası seç" />
+    <p class="hint">Desteklenen biçimler: .xlsx, .ods, .csv, .tsv. İlk satır başlık olabilir; CSV'de ayraç (; , sekme) ve ondalık virgül otomatik tanınır.</p>
+    {#if loading}<p class="muted">Dosya okunuyor…</p>{/if}
 
     {#if data}
-      <p class="ok">{fileName}: {data.rows.length} satır, {data.headers.length} sütun</p>
+      {#if book && book.sheets.length > 1}
+        <label><span>Sayfa</span>
+          <select bind:value={sheet} onchange={() => queueMicrotask(setDefaults)}>{#each book.sheets as sh, i}<option value={i}>{sh.name}</option>{/each}</select>
+        </label>
+      {/if}
+      <p class="ok">{fileName}{book && book.sheets.length > 1 ? ` · ${book.sheets[sheet].name}` : ''}: {data.rows.length} satır, {data.headers.length} sütun</p>
 
       {#if need === 'one' || need === 'categorical' || need === 'sequence'}
         <label><span>Sütun</span>

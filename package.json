@@ -22,8 +22,10 @@
     "vitest": "^5.1.2"
   },
   "dependencies": {
+    "fflate": "^0.8.4",
     "jstat": "^1.9.6",
-    "katex": "^0.19.1"
+    "katex": "^0.19.1",
+    "read-excel-file": "^9.3.25"
   },
   "description": "H₀ Lab: Türkçe istatistiksel test öğrenme ve hesaplama aracı"
 }

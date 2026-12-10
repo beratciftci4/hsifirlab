@@ -46,11 +46,23 @@ function splitLine(line: string, d: string): string[] {
 }
 
 export function parseCsv(text: string): CsvData {
-  const clean = text.replace(/^﻿/, '');
+  const clean = text.replace(/^\uFEFF/, '');
   const lines = clean.split(/\r?\n/).filter((l) => l.trim() !== '');
   if (!lines.length) throw new Error('Dosya boş.');
   const delimiter = detectDelimiter(clean);
-  const all = lines.map((l) => splitLine(l, delimiter));
+  return fromGrid(lines.map((l) => splitLine(l, delimiter)), delimiter);
+}
+
+/**
+ * Hücre ızgarasından tablo: başlık satırını tanır, satırları eşit genişliğe getirir.
+ * Tablolama dosyalarında (xlsx/ods) sayılar "3.5" biçiminde gelir; bu yüzden onlar için delimiter ',' verilir
+ * (binlik nokta dönüşümü yapılmaz, metin olarak yazılmış "3,5" yine sayı sayılır).
+ */
+export function fromGrid(grid: string[][], delimiter = ','): CsvData {
+  const all = grid
+    .map((r) => r.map((c) => (c ?? '').toString().trim()))
+    .filter((r) => r.some((c) => c !== ''));
+  if (!all.length) throw new Error('Tabloda veri yok.');
   const width = Math.max(...all.map((r) => r.length));
   const pad = (r: string[]) => Array.from({ length: width }, (_, i) => r[i] ?? '');
   const first = pad(all[0]);

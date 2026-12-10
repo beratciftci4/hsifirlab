@@ -36,7 +36,7 @@
 
 ## Veri girişi
 
-Elle yazma, Excel/Sheets'ten yapıştırma ve **CSV dosyası yükleme** (ayraç ve ondalık virgül otomatik tanınır; uzun formattaki değer + grup sütunu gruplara, iki kategorik sütun çapraz tabloya çevrilir).
+Elle yazma, Excel/Sheets'ten yapıştırma ve **dosyadan yükleme: .xlsx, .ods, .csv, .tsv** (çok sayfalı dosyalarda sayfa seçimi; CSV'de ayraç ve ondalık virgül otomatik tanınır; uzun formattaki değer + grup sütunu gruplara, iki kategorik sütun çapraz tabloya çevrilir).
 
 ## Doğruluk
 
