@@ -5,6 +5,7 @@
   import TestPage from './pages/TestPage.svelte';
   import Wizard from './pages/Wizard.svelte';
   import Practice from './pages/Practice.svelte';
+  import Tables from './pages/Tables.svelte';
 
   const testId = $derived(route.path.match(/^\/test\/([\w-]+)/)?.[1]);
   const query = $derived(new URLSearchParams(route.path.split('?')[1] ?? ''));
@@ -12,6 +13,7 @@
     { href: '#/sihirbaz', label: 'Hangi test?', match: '/sihirbaz' },
     { href: '#/kutuphane', label: 'Testler', match: '/kutuphane' },
     { href: '#/alistirma', label: 'Alıştırma', match: '/alistirma' },
+    { href: '#/tablolar', label: 'Tablolar', match: '/tablolar' },
   ];
 </script>
 
@@ -35,6 +37,8 @@
     <Wizard />
   {:else if route.path.startsWith('/alistirma')}
     <Practice />
+  {:else if route.path.startsWith('/tablolar')}
+    <Tables initial={query.get('t') ?? ''} />
   {:else}
     <Home />
   {/if}
@@ -49,9 +53,9 @@
   .bar { display: flex; align-items: center; justify-content: space-between; height: 56px; }
   .logo { color: #fff; text-decoration: none; font-family: Georgia, serif; font-weight: 700; font-size: 1.35rem; }
   .logo sub { color: #a5b4fc; }
-  nav { display: flex; gap: 4px; }
+  nav { display: flex; gap: 4px; overflow-x: auto; scrollbar-width: none; min-width: 0; }
   nav a { color: #c7d2fe; text-decoration: none; padding: 6px 10px; border-radius: 8px; font-size: 0.95rem; }
-  @media (max-width: 480px) { nav { gap: 0; } nav a { padding: 6px 7px; font-size: 0.85rem; } }
+  @media (max-width: 480px) { nav { gap: 0; } nav a { padding: 6px 6px; font-size: 0.82rem; white-space: nowrap; } }
   nav a.active, nav a:hover { background: rgba(255,255,255,.12); color: #fff; }
   main { padding-top: 18px; padding-bottom: 32px; min-height: 70vh; }
   .foot { font-size: 0.8rem; color: var(--muted); padding: 18px 16px 28px; border-top: 1px solid var(--line); }

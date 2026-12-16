@@ -6,6 +6,8 @@ export interface DataBlock { label: string; values: (number | string)[] }
 export interface Exercise {
   testId: string;
   story: string;
+  /** Teste özgü yöntem notu: karışık modda test seçildikten sonra gösterilir */
+  how?: string;
   data: DataBlock[];
   table?: { rows: string[]; cols: string[]; cells: number[][] };
   input: any;
@@ -34,7 +36,8 @@ export const generators: Record<string, { title: string; make: () => Exercise }>
       const alt: Alternative = pick(['two.sided', 'greater']), alpha = pick(ALPHAS);
       return {
         testId: 'sign', data: [{ label: 'Yeni ambalaj', values: x }, { label: 'Eski ambalaj', values: y }],
-        story: `${n} tüketici iki ambalajı 1–10 arasında puanladı. Yeni ambalajın puanı eskisinden ${altText[alt]} mı? İşaret testiyle α = ${fmt(alpha)} düzeyinde sınayın (sıfır farklar atılır).`,
+        story: `${n} tüketici iki ambalajı 1–10 arasında puanladı. Yeni ambalajın puanı eskisinden ${altText[alt]} mı? α = ${fmt(alpha)}.`,
+        how: 'İşaret testi; sıfır farklar atılır.',
         input: { mode: 'paired', x, y, alternative: alt, alpha, method: 'auto', correct: true, labels: { x: 'Yeni ambalaj', y: 'Eski ambalaj' } },
       };
     },
@@ -61,7 +64,8 @@ export const generators: Record<string, { title: string; make: () => Exercise }>
       const alt: Alternative = pick(['two.sided', 'greater']), alpha = pick(ALPHAS);
       return {
         testId: 'mann-whitney', data: [{ label: 'Yöntem A', values: x }, { label: 'Yöntem B', values: y }],
-        story: `İki öğretim yöntemiyle eğitilen öğrencilerin sınav puanları. A yönteminin puanları B'ninkinden ${altText[alt]} mı? Mann-Whitney U testiyle α = ${fmt(alpha)}.`,
+        story: `İki öğretim yöntemiyle eğitilen öğrencilerin sınav puanları. A yönteminin puanları B'ninkinden ${altText[alt]} mı? α = ${fmt(alpha)}.`,
+        how: 'Mann-Whitney U testi.',
         input: { x, y, alternative: alt, alpha, method: 'auto', correct: true, labels: { x: 'Yöntem A', y: 'Yöntem B', variable: 'sınav puanı' } },
       };
     },
@@ -76,7 +80,8 @@ export const generators: Record<string, { title: string; make: () => Exercise }>
       const alpha = pick(ALPHAS);
       return {
         testId: 'kruskal-wallis', data: groups.map((g) => ({ label: g.name, values: g.values })),
-        story: `Üç fidan türünün bir aydaki boy uzamaları (cm). Türlerin medyan uzamaları farklı mı? Kruskal-Wallis testiyle (ki-kare yaklaşımı) α = ${fmt(alpha)}.`,
+        story: `Üç fidan türünün bir aydaki boy uzamaları (cm). Türlerin medyan uzamaları farklı mı? α = ${fmt(alpha)}.`,
+        how: 'Kruskal-Wallis H testi, ki-kare yaklaşımı.',
         input: { groups, alpha, method: 'chisq', correct: true, labels: { variable: 'boy uzaması' } },
       };
     },
@@ -96,6 +101,7 @@ export const generators: Record<string, { title: string; make: () => Exercise }>
       return {
         testId: 'spearman', data: [{ label: '1. jüri', values: base }, { label: '2. jüri', values: y }],
         story: `İki jüri üyesi ${n} yarışmacıyı sıraladı. Sıralamalar arasında ${alt === 'greater' ? 'pozitif' : 'anlamlı'} bir ilişki var mı? α = ${fmt(alpha)}.`,
+        how: 'Spearman sıra korelasyonu.',
         input: { x: base, y, alternative: alt, alpha, method: 'auto', labels: { x: '1. jüri', y: '2. jüri' } },
       };
     },
@@ -111,6 +117,92 @@ export const generators: Record<string, { title: string; make: () => Exercise }>
         testId: 'chi-square-independence', data: [], table: { rows, cols, cells: table },
         story: `Bir ankette cinsiyet ile "${cols.length === 2 ? 'spor yapıyor musunuz?' : 'sosyal medya kullanım düzeyi'}" sorusunun yanıtı çapraz tabloya döküldü. İki değişken bağımsız mı? α = ${fmt(alpha)}${cols.length === 2 ? ' (2×2 tabloda Yates düzeltmesi uygulanır)' : ''}.`,
         input: { table, rowNames: rows, colNames: cols, alpha, correct: true, design: 'independence', labels: { rowVar: 'Cinsiyet', colVar: 'Yanıt' } },
+      };
+    },
+  },
+  'paired-t': {
+    title: 'Eşleştirilmiş t testi',
+    make() {
+      const n = rnd(7, 10), eff = pick([0, 1.5, 3]);
+      const x = sample(n, 70, 8, 0), y = x.map((v) => round(v + eff + 2.5 * normal(), 0));
+      const alt: Alternative = pick(['two.sided', 'less']), alpha = pick(ALPHAS);
+      return {
+        testId: 't-one', data: [{ label: 'Önce', values: x }, { label: 'Sonra', values: y }],
+        story: `${n} öğrenci bir kurstan önce ve sonra aynı sınava girdi. Kurs öncesi puanlar sonrasındakinden ${alt === 'less' ? 'daha düşük' : 'farklı'} mı? Farkların normal dağıldığı varsayılıyor (d = önce − sonra); α = ${fmt(alpha)}.`,
+        input: { mode: 'paired', x, y, alternative: alt, alpha, method: 't', labels: { x: 'Önce', y: 'Sonra', variable: 'sınav puanı' } },
+        hint: 'Önce farkları (d = önce − sonra) hesapla; t = d̄ / (s_d / √n).',
+      };
+    },
+  },
+  mcnemar: {
+    title: 'McNemar testi',
+    make() {
+      const a = rnd(15, 40), d = rnd(15, 40), b = rnd(3, 15), c = b + pick([0, 4, 10]) + rnd(0, 4);
+      const alpha = pick(ALPHAS);
+      const table = [[a, b], [c, d]];
+      return {
+        testId: 'mcnemar', data: [],
+        table: { rows: ['Önce: destekliyor', 'Önce: desteklemiyor'], cols: ['Sonra: destekliyor', 'Sonra: desteklemiyor'], cells: table },
+        story: `${a + b + c + d} kişiye bir tartışma programından önce ve sonra aynı öneriyi destekleyip desteklemedikleri soruldu. Görüş değiştirme yönleri dengeli mi (destek oranı değişti mi)? α = ${fmt(alpha)}.`,
+        how: 'McNemar ki-kare testi, süreklilik düzeltmeli.',
+        input: { table, rowNames: ['Önce: destekliyor', 'Önce: desteklemiyor'], colNames: ['Sonra: destekliyor', 'Sonra: desteklemiyor'], alpha, correct: true, method: 'normal', labels: { rowVar: 'Önce', colVar: 'Sonra' } },
+        hint: 'Yalnızca görüş değiştirenler (b ve c hücreleri) kullanılır: χ² = (|b − c| − 1)² / (b + c).',
+      };
+    },
+  },
+  friedman: {
+    title: 'Friedman testi',
+    make() {
+      const b = rnd(5, 8), shifts = pick([[0, 0, 0], [0, 1, 2], [0, 0, 2]]);
+      const data = Array.from({ length: b }, () => { const base = rnd(4, 7); return shifts.map((s) => Math.max(1, Math.min(10, base + s + rnd(-1, 1)))); });
+      const alpha = pick(ALPHAS);
+      const tr = ['Tat A', 'Tat B', 'Tat C'];
+      return {
+        testId: 'friedman', data: tr.map((t, j) => ({ label: t, values: data.map((r) => r[j]) })),
+        story: `${b} hakem üç farklı tatlıyı 1–10 arası puanladı (her sütun bir hakem). Tatlılar arasında puan farkı var mı? α = ${fmt(alpha)}.`,
+        how: 'Friedman testi, ki-kare yaklaşımı.',
+        input: { data, treatments: tr, alpha, method: 'chisq', labels: { variable: 'puan' } },
+        hint: 'Her hakemin (bloğun) puanlarını kendi içinde sırala; eşitlere ortalama sıra ver.',
+      };
+    },
+  },
+  kendall: {
+    title: 'Kendall τ',
+    make() {
+      const n = rnd(6, 9);
+      let x: number[] = [], y: number[] = [];
+      for (let k = 0; k < 20; k++) {
+        x = Array.from({ length: n }, (_, i) => i + 1);
+        y = [...x];
+        const swaps = pick([1, 3, n]);
+        for (let s = 0; s < swaps * 2; s++) { const i = rnd(0, n - 2); [y[i], y[i + 1]] = [y[i + 1], y[i]]; }
+        if (y.some((v, i) => v !== x[i])) break;
+      }
+      const perm = [...x].sort(() => Math.random() - 0.5);
+      const xs = perm.map((i) => x[i - 1]), ys = perm.map((i) => y[i - 1]);
+      const alpha = pick(ALPHAS);
+      return {
+        testId: 'kendall', data: [{ label: 'Müşteri sırası', values: xs }, { label: 'Uzman sırası', values: ys }],
+        story: `Bir müşteri paneli ve bir uzman ${n} ürünü kaliteye göre sıraladı. İki sıralama arasında pozitif bir uyum var mı? α = ${fmt(alpha)}.`,
+        how: 'Kendall τ (kesin dağılım).',
+        input: { x: xs, y: ys, alternative: 'greater', alpha, method: 'auto', labels: { x: 'Müşteri', y: 'Uzman' } },
+        hint: 'Bir değişkene göre sırala; diğerinde her elemanın sağındaki büyük (uyumlu) ve küçük (uyumsuz) sayıları say.',
+      };
+    },
+  },
+  regression: {
+    title: 'Basit doğrusal regresyon',
+    make() {
+      const n = rnd(6, 9), slope = pick([0, 1.2, 2.5]);
+      const x = Array.from({ length: n }, () => rnd(1, 12));
+      if (new Set(x).size < 3) x[0] = 1, x[1] = 6, x[2] = 12;
+      const y = x.map((v) => round(10 + slope * v + 3 * normal(), 0));
+      const alpha = pick(ALPHAS);
+      return {
+        testId: 'regression', data: [{ label: 'Reklam (bin TL)', values: x }, { label: 'Satış (adet)', values: y }],
+        story: `Bir mağazanın ${n} haftalık reklam harcaması ve satışları. Reklam harcaması satışları doğrusal olarak açıklıyor mu (β₁ = 0 testi)? α = ${fmt(alpha)}.`,
+        input: { x, y, alternative: 'two.sided', alpha, labels: { x: 'Reklam', y: 'Satış' } },
+        hint: 'b₁ = Sxy / Sxx; t = b₁ / (s / √Sxx), sd = n − 2.',
       };
     },
   },
@@ -141,8 +233,9 @@ export const generators: Record<string, { title: string; make: () => Exercise }>
       const alpha = pick(ALPHAS);
       return {
         testId: 'binomial', data: [],
-        story: `Bir ürünün kusurlu oranının %${Math.round(p0 * 100)} olduğu iddia ediliyor. Rastgele seçilen ${n} üründen ${x} tanesi kusurlu çıktı. Gerçek kusurlu oranı iddia edilenden büyük mü? Binom tablosuyla (kesin) α = ${fmt(alpha)}.`,
+        story: `Bir ürünün kusurlu oranının %${Math.round(p0 * 100)} olduğu iddia ediliyor. Rastgele seçilen ${n} üründen ${x} tanesi kusurlu çıktı. Gerçek kusurlu oranı iddia edilenden büyük mü? α = ${fmt(alpha)}.`,
         input: { x, n, p0, alternative: 'greater', alpha, method: 'exact', correct: true, labels: { success: 'kusurlu' } },
+        how: 'Binom testi (kesin, binom tablosu).',
         hint: 'Test istatistiği başarı sayısı X\'tir; karar için P(X ≥ x) hesaplanır.',
       };
     },
@@ -156,7 +249,8 @@ export const generators: Record<string, { title: string; make: () => Exercise }>
       const alt: Alternative = pick(['two.sided', 'greater']), alpha = pick(ALPHAS);
       return {
         testId: 'two-proportions', data: [],
-        story: `Yeni eğitim programına katılan ${n1} çalışandan ${x1}'i, katılmayan ${n2} çalışandan ${x2}'si terfi aldı. Programa katılanların terfi oranı katılmayanlarınkinden ${altText[alt]} mı? Süreklilik düzeltmesi yapmadan z testiyle α = ${fmt(alpha)}.`,
+        story: `Yeni eğitim programına katılan ${n1} çalışandan ${x1}'i, katılmayan ${n2} çalışandan ${x2}'si terfi aldı. Programa katılanların terfi oranı katılmayanlarınkinden ${altText[alt]} mı? α = ${fmt(alpha)}.`,
+        how: 'İki oran z testi, süreklilik düzeltmesi yok.',
         input: { x1, n1, x2, n2, alternative: alt, alpha, correct: false, labels: { g1: 'Katılan', g2: 'Katılmayan', success: 'terfi' } },
       };
     },
@@ -182,7 +276,8 @@ export const generators: Record<string, { title: string; make: () => Exercise }>
       const alt: Alternative = pick(['two.sided', 'greater']), alpha = pick(ALPHAS);
       return {
         testId: 't-independent', data: [{ label: 'Şube A', values: x }, { label: 'Şube B', values: y }],
-        story: `İki şubenin günlük satışları (bin TL). A şubesinin ortalaması B'ninkinden ${altText[alt]} mı? Normallik ve eşit varyans varsayılıyor (birleşik varyanslı t); α = ${fmt(alpha)}.`,
+        story: `İki şubenin günlük satışları (bin TL). A şubesinin ortalaması B'ninkinden ${altText[alt]} mı? Normallik ve eşit varyans varsayılıyor; α = ${fmt(alpha)}.`,
+        how: 'Birleşik varyanslı (Student) t testi.',
         input: { x, y, alternative: alt, alpha, method: 'student', labels: { x: 'Şube A', y: 'Şube B', variable: 'günlük satış' } },
       };
     },
@@ -203,3 +298,9 @@ export const generators: Record<string, { title: string; make: () => Exercise }>
 };
 
 export const PRACTICE_IDS = Object.keys(generators);
+
+/** Karışık modda aynı soruya ikisi de uyabilecek testler aynı anda şık olarak verilmez */
+export const SAME_FAMILY: string[][] = [['spearman', 'kendall']];
+export function compatible(a: string, b: string) {
+  return !SAME_FAMILY.some((g) => g.includes(a) && g.includes(b));
+}

@@ -13,7 +13,8 @@
 | 🧭 **Hangi test?** sihirbazı: soru-cevapla test önerisi, gerekçesi ve parametrik alternatifi | ✅ |
 | 📚 **Test kütüphanesi**: varsayımlar, formüller, H₀/H₁ kalıpları, sık yapılan hatalar | ✅ |
 | 🧮 **Hesaplayıcı**: 6 aşamalı çözüm, p-değeri, kritik değer, ret bölgesi grafiği, R kodu, yazdır / PDF | ✅ |
-| ✏️ **Alıştırma**: rastgele soru, testi seçme, istatistiği hesaplama ve karar; anında geri bildirim ve adım adım çözüm | ✅ |
+| ✏️ **Alıştırma**: 17 soru türü; karışık modda önce testi seç, sonra istatistiği hesapla ve karar ver; anında geri bildirim ve adım adım çözüm | ✅ |
+| 📋 **Kritik değer tabloları**: Φ(z), t, χ², F, Tukey q, binom, Wilcoxon T, Mann-Whitney U, Spearman, Kendall, KS, diziler; yazdırılabilir | ✅ |
 
 ### 6 aşamalı çözüm formatı
 1. Hipotezler (sözel + sembolik)

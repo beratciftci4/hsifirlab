@@ -5,12 +5,12 @@ import { getTest } from '../tests/registry';
 describe('Alıştırma üreticileri', () => {
   for (const [id, g] of Object.entries(generators)) {
     it(`${id}: 120 rastgele soru hatasız çözülür`, () => {
-      const test = getTest(id)!;
+      const test = getTest(g.make().testId)!;
       expect(test).toBeDefined();
       const decisions = new Set<string>();
       for (let i = 0; i < 120; i++) {
         const ex = g.make();
-        expect(ex.testId).toBe(id);
+        expect(ex.testId).toBe(test.meta.id);
         const s = test.compute(ex.input);
         expect(Number.isFinite(s.statistic.value)).toBe(true);
         decisions.add(s.decision);

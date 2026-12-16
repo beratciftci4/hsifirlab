@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { generators, PRACTICE_IDS, type Exercise } from '../practice/generators';
+  import { generators, PRACTICE_IDS, compatible, type Exercise } from '../practice/generators';
   import { getTest } from '../tests/registry';
   import SolutionView from '../components/SolutionView.svelte';
   import { fmt } from '../core/utils/format';
@@ -16,6 +16,7 @@
 
   let choice = $state<string>('mix');
   let ex = $state<Exercise | null>(null);
+  let key = $state('');
   let sol = $state<Solution | null>(null);
   let options = $state<string[]>([]);
   let pickedTest = $state<string | null>(null);
@@ -36,12 +37,13 @@
     for (let k = 0; k < 10; k++) {
       try {
         const e = generators[id].make();
-        sol = getTest(id)!.compute(e.input);
+        sol = getTest(e.testId)!.compute(e.input);
         ex = e;
+        key = id;
         break;
       } catch { /* nadiren geçersiz veri: yeniden üret */ }
     }
-    options = shuffle([id, ...shuffle(PRACTICE_IDS.filter((x) => x !== id)).slice(0, 3)]);
+    options = shuffle([id, ...shuffle(PRACTICE_IDS.filter((x) => x !== id && compatible(x, id))).slice(0, 3)]);
     pickedTest = null; statText = ''; decision = null; checked = false; showSolution = false; error = ''; result = null;
   }
 
@@ -55,7 +57,7 @@
     const tol = Math.max(0.01, Math.abs(truth) * 0.01);
     const statOk = Math.abs(v - truth) <= tol || (Math.abs(truth) > 1e9 && Math.abs(v) > 1e3 && Math.sign(v) === Math.sign(truth));
     const decOk = decision === sol.decision;
-    const tOk = isMix ? pickedTest === ex.testId : null;
+    const tOk = isMix ? pickedTest === key : null;
     result = { test: tOk, stat: statOk, dec: decOk };
     score.total += 1;
     if (statOk && decOk && tOk !== false) score.right += 1;
@@ -87,7 +89,7 @@
 
 {#if ex && sol}
   <section class="card q">
-    {#if !isMix}<p class="tname">{titleOf(ex.testId)}</p>{/if}
+    {#if !isMix}<p class="tname">{titleOf(key)}</p>{/if}
     <p class="story">{ex.story}</p>
 
     {#if ex.table}
@@ -109,7 +111,6 @@
         </table>
       </div>
     {/if}
-    {#if ex.hint}<p class="muted small">İpucu: {ex.hint}</p>{/if}
 
     {#if isMix}
       <div class="block">
@@ -117,14 +118,17 @@
         <div class="opts">
           {#each options as o}
             <button class="opt" class:on={pickedTest === o}
-              class:good={checked && o === ex.testId} class:bad={checked && pickedTest === o && o !== ex.testId}
-              disabled={checked} onclick={() => (pickedTest = o)}>{titleOf(o)}</button>
+              class:good={pickedTest !== null && o === key} class:bad={pickedTest === o && o !== key}
+              disabled={pickedTest !== null} onclick={() => (pickedTest = o)}>{titleOf(o)}</button>
           {/each}
         </div>
       </div>
     {/if}
 
     {#if testOk}
+      {#if isMix && pickedTest !== key}<p class="err">Doğru test: {titleOf(key)}. Bu testle devam et.</p>{/if}
+      {#if ex.how}<p class="how"><b>Yöntem:</b> {ex.how}</p>{/if}
+      {#if ex.hint}<p class="muted small">İpucu: {ex.hint}</p>{/if}
       <div class="block">
         <h3>{isMix ? '2. ' : ''}Test istatistiği ve karar</h3>
         <div class="answer">
@@ -144,7 +148,7 @@
 
     {#if checked && result}
       <div class="fb" class:allok={result.stat && result.dec && result.test !== false}>
-        {#if result.test !== null}<p>{result.test ? '✅' : '❌'} Test: {result.test ? 'doğru' : `doğrusu ${titleOf(ex.testId)}`}</p>{/if}
+        {#if result.test !== null}<p>{result.test ? '✅' : '❌'} Test: {result.test ? 'doğru' : `doğrusu ${titleOf(key)}`}</p>{/if}
         <p>{result.stat ? '✅' : '❌'} {sol.statistic.name} = {fmt(sol.statistic.value, 4)}</p>
         <p>{result.dec ? '✅' : '❌'} Karar: H₀ {sol.decision === 'reject' ? 'reddedilir' : 'reddedilemez'}</p>
         <div class="fbbtn">
@@ -189,6 +193,7 @@
   .dec { display: flex; gap: 14px; flex-wrap: wrap; }
   .check { display: flex; gap: 6px; align-items: center; white-space: nowrap; }
   .small { font-size: 0.8rem; }
+  .how { margin: 12px 0 0; padding: 6px 10px; background: #eef2ff; border-radius: 8px; font-size: 0.9rem; }
   .err { color: #e11d48; margin: 6px 0 0; }
   .fb { margin-top: 14px; padding: 10px 14px; border-radius: 10px; background: #fff1f2; border: 1px solid #fecdd3; }
   .fb.allok { background: #ecfdf5; border-color: #a7f3d0; }

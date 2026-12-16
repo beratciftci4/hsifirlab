@@ -104,12 +104,20 @@ export function ptukey(q: number, k: number, df: number, nranges = 1): number {
   return Math.min(1, ans);
 }
 
-/** P(Q ≤ q) = p olan q (ikiye bölme) */
+/** P(Q ≤ q) = p olan q: önce kaba aralık, sonra Illinois (düzeltilmiş regula falsi) yöntemi */
 export function qtukey(p: number, k: number, df: number): number {
-  let lo = 0, hi = 50;
-  for (let it = 0; it < 80; it++) {
-    const mid = (lo + hi) / 2;
-    if (ptukey(mid, k, df) < p) lo = mid; else hi = mid;
+  const g = (q: number) => ptukey(q, k, df) - p;
+  let a = 0.5, b = 4;
+  let fa = g(a), fb = g(b);
+  while (fa > 0 && a > 1e-6) { b = a; fb = fa; a /= 2; fa = g(a); }
+  while (fb < 0 && b < 200) { a = b; fa = fb; b *= 1.6; fb = g(b); }
+  let side = 0;
+  for (let it = 0; it < 100; it++) {
+    const c = (a * fb - b * fa) / (fb - fa);
+    const fc = g(c);
+    if (Math.abs(fc) < 1e-13 || Math.abs(b - a) < 1e-11 * Math.max(1, Math.abs(c))) return c;
+    if (fc * fb > 0) { b = c; fb = fc; if (side === -1) fa /= 2; side = -1; }
+    else { a = c; fa = fc; if (side === 1) fb /= 2; side = 1; }
   }
-  return (lo + hi) / 2;
+  return (a + b) / 2;
 }

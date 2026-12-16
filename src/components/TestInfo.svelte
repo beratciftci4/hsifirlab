@@ -4,6 +4,19 @@
 
   let { meta }: { meta: TestMeta } = $props();
   const altLabels = { 'two.sided': 'Çift yönlü', less: 'Sol kuyruk', greater: 'Sağ kuyruk' } as const;
+  // Testin kullandığı kritik değer tabloları (Tablolar sayfasına bağlantı)
+  const TABLE_LINKS: Record<string, [string, string][]> = {
+    binomial: [['binom', 'Binom'], ['z', 'Φ(z)']], sign: [['binom', 'Binom (p = 0,5)'], ['z', 'Φ(z)']],
+    'wilcoxon-signed-rank': [['wilcoxon', 'Wilcoxon T'], ['z', 'Φ(z)']], 'mann-whitney': [['mann-whitney', 'Mann-Whitney U'], ['z', 'Φ(z)']],
+    spearman: [['spearman', 'Spearman r_s'], ['t', 't']], kendall: [['kendall', 'Kendall τ'], ['z', 'Φ(z)']],
+    'ks-one': [['ks-one', 'KS D'], ['ks-one-sided', 'KS D⁺']], runs: [['runs', 'Diziler r'], ['z', 'Φ(z)']],
+    'chi-square-gof': [['chisq', 'χ²']], 'chi-square-independence': [['chisq', 'χ²']], median: [['chisq', 'χ²']], mcnemar: [['chisq', 'χ²']],
+    'kruskal-wallis': [['chisq', 'χ²']], friedman: [['chisq', 'χ²']], 'cochran-q': [['chisq', 'χ²']],
+    't-one': [['t', 't'], ['z-crit', 'z']], 't-independent': [['t', 't']], 'f-test': [['f', 'F']], levene: [['f', 'F']],
+    anova: [['f', 'F'], ['tukey', 'Tukey q']], 'anova-two': [['f', 'F']], pearson: [['t', 't']], regression: [['t', 't'], ['f', 'F']],
+    'two-proportions': [['z', 'Φ(z)'], ['z-crit', 'z']],
+  };
+  const tables = $derived(TABLE_LINKS[meta.id] ?? []);
 </script>
 
 <div class="info">
@@ -29,6 +42,9 @@
     </div>
   </section>
 
+  {#if tables.length}
+    <p class="tlinks"><b>Kritik değer tablosu:</b> {#each tables as [tid, label], i}{i ? ' · ' : ''}<a href="#/tablolar?t={tid}">{label}</a>{/each}</p>
+  {/if}
   <section class="card">
     <h3>Formüller</h3>
     {#each meta.formulas as f}
@@ -83,4 +99,6 @@
   .small { font-size: 0.82rem; }
   .rnotes summary { cursor: pointer; font-weight: 600; }
   .rnotes ul { margin-top: 8px; }
+  .tlinks { margin: 0; font-size: 0.92rem; }
+  .tlinks a { color: #4f46e5; font-weight: 600; }
 </style>
