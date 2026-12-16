@@ -49,7 +49,7 @@ export function compute(input: KsOneInput): Solution {
   if (dist === 'uniform' && !(p[1] > p[0])) throw new InputError('Düzgün dağılımda b > a olmalı.');
   if (dist === 'exponential' && !(p[0] > 0)) throw new InputError('λ pozitif olmalı.');
   const F0 = cdfOf(dist, p);
-  const L = distLabel(dist, p);
+  const dl = distLabel(dist, p);
 
   const ties = new Set(xs).size < n;
   let exact = input.method === 'exact' ? true : input.method === 'normal' ? false : n < 100 && !ties;
@@ -76,12 +76,12 @@ export function compute(input: KsOneInput): Solution {
 
   return {
     hypotheses: {
-      verbal: { 'two.sided': `H₀: Veri ${L.text} dağılımından gelir. H₁: Veri bu dağılımdan gelmez.`, greater: `H₀: Veri ${L.text} dağılımından gelir. H₁: Değerler bu dağılıma göre daha küçük eğilimlidir (S_n > F₀).`, less: `H₀: Veri ${L.text} dağılımından gelir. H₁: Değerler bu dağılıma göre daha büyük eğilimlidir (S_n < F₀).` }[alternative],
-      h0: `H_0: F(x) = F_0(x) = ${L.tex}`,
+      verbal: { 'two.sided': `H₀: Veri ${dl.text} dağılımından gelir. H₁: Veri bu dağılımdan gelmez.`, greater: `H₀: Veri ${dl.text} dağılımından gelir. H₁: Değerler bu dağılıma göre daha küçük eğilimlidir (S_n > F₀).`, less: `H₀: Veri ${dl.text} dağılımından gelir. H₁: Değerler bu dağılıma göre daha büyük eğilimlidir (S_n < F₀).` }[alternative],
+      h0: `H_0: F(x) = F_0(x) = ${dl.tex}`,
       h1: alternative === 'two.sided' ? 'H_1: F(x) \\neq F_0(x)' : alternative === 'greater' ? 'H_1: F(x) > F_0(x)' : 'H_1: F(x) < F_0(x)',
     },
-    testChoice: { name: 'Kolmogorov-Smirnov tek örneklem testi', reason: `Sürekli bir değişkenin ${L.text} dağılımına uyup uymadığı sınanıyor. Parametreler belli olduğunda KS testi sınıflama gerektirmediği için ki-kare uyum testinden üstündür.` },
-    alphaAndN: { alpha, n, text: `α = ${fmt(alpha)}; n = ${n}; F₀ = ${L.text}.` },
+    testChoice: { name: 'Kolmogorov-Smirnov tek örneklem testi', reason: `Sürekli bir değişkenin ${dl.text} dağılımına uyup uymadığı sınanıyor. Parametreler belli olduğunda KS testi sınıflama gerektirmediği için ki-kare uyum testinden üstündür.` },
+    alphaAndN: { alpha, n, text: `α = ${fmt(alpha)}; n = ${n}; F₀ = ${dl.text}.` },
     samplingDist: exact
       ? { exact: true, text: `H₀ doğruysa ${Dname.replace('^', '')} istatistiğinin dağılımı F₀'dan bağımsızdır ve n = ${n} için kesin olarak hesaplanır (kitaplardaki kritik D tablosu).`, tex: `${Dname} \\in [0, 1]` }
       : { exact: false, text: 'n büyük olduğundan √n·D Kolmogorov dağılımına yakınsar.', tex: alternative === 'two.sided' ? `P(D \\ge d) \\approx 1 - K(\\sqrt{n}\\,d)` : `P(D^{\\pm} \\ge d) \\approx e^{-2 n d^2}` },
@@ -112,14 +112,14 @@ export function compute(input: KsOneInput): Solution {
     statistic: { name: 'D', value: D, tex: `${Dname} = ${tex(D, 4)}` },
     pValue,
     decision: reject ? 'reject' : 'fail',
-    interpretation: `${decisionHead(alpha, pValue, reject)} Verinin ${L.text} dağılımından gelmediğini söylemek için yeterli kanıt ${reject ? 'vardır' : 'yoktur'}. En büyük fark x = ${fmt(xs[iMax], 4)} noktasında (${fmt(D, 4)}).`,
+    interpretation: `${decisionHead(alpha, pValue, reject)} Verinin ${dl.text} dağılımından gelmediğini söylemek için yeterli kanıt ${reject ? 'vardır' : 'yoktur'}. En büyük fark x = ${fmt(xs[iMax], 4)} noktasında (${fmt(D, 4)}).`,
     chart: {
       kind: 'ecdf', xLabel: 'x',
       samples: [{ label: 'Örneklem Sₙ(x)', xs }],
-      curve: { label: `F₀: ${L.text}`, xs: curveX, ys: curveX.map(F0) },
+      curve: { label: `F₀: ${dl.text}`, xs: curveX, ys: curveX.map(F0) },
       dAt: { x: xs[iMax], y1: Fx[iMax], y2: useMinus ? iMax / n : (iMax + 1) / n },
     },
     warnings,
-    rCode: [`x <- ${rVec(input.x)}`, `ks.test(x, ${L.r}, alternative = "${alternative}", exact = ${exact ? 'TRUE' : 'FALSE'})`].join('\n'),
+    rCode: [`x <- ${rVec(input.x)}`, `ks.test(x, ${dl.r}, alternative = "${alternative}", exact = ${exact ? 'TRUE' : 'FALSE'})`].join('\n'),
   };
 }

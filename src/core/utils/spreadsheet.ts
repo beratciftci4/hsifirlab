@@ -1,6 +1,7 @@
 // Dosyadan tablo okuma: CSV/TSV, Excel (.xlsx) ve LibreOffice/OpenOffice (.ods).
 // Excel ve ODS okuyucuları yalnızca gerektiğinde yüklenir (uygulamanın açılışını yavaşlatmaz).
 import { parseCsv, fromGrid, type CsvData } from './csv';
+import { L } from '../../i18n';
 
 export interface Workbook {
   sheets: { name: string; data: CsvData }[];
@@ -25,13 +26,13 @@ function toWorkbook(raw: { name: string; grid: string[][] }[]): Workbook {
   const sheets = raw
     .filter((s) => s.grid.some((r) => r.some((c) => c.trim() !== '')))
     .map((s) => ({ name: s.name, data: fromGrid(s.grid, ',') }));
-  if (!sheets.length) throw new Error('Dosyada veri içeren sayfa bulunamadı.');
+  if (!sheets.length) throw new Error(L('Dosyada veri içeren sayfa bulunamadı.', 'No sheet with data was found in the file.'));
   return { sheets };
 }
 
 export async function readFile(file: File): Promise<Workbook> {
   const e = ext(file.name);
-  if (e === 'xls') throw new Error('Eski .xls biçimi desteklenmiyor. Excel\'de "Farklı Kaydet → Excel Çalışma Kitabı (.xlsx)" ile kaydedip yeniden deneyin.');
+  if (e === 'xls') throw new Error(L('Eski .xls biçimi desteklenmiyor. Excel\'de "Farklı Kaydet → Excel Çalışma Kitabı (.xlsx)" ile kaydedip yeniden deneyin.', 'The old .xls format is not supported. In Excel use "Save As → Excel Workbook (.xlsx)" and try again.'));
   if (e === 'xlsx') {
     const { default: readXlsxFile } = await import('read-excel-file/browser');
     const sheets = await readXlsxFile(file);
@@ -50,8 +51,8 @@ export async function parseOds(buf: Uint8Array): Promise<{ name: string; grid: s
   const { unzipSync, strFromU8 } = await import('fflate');
   let files: Record<string, Uint8Array>;
   try { files = unzipSync(buf, { filter: (f) => f.name === 'content.xml' }); }
-  catch { throw new Error('ODS dosyası açılamadı.'); }
-  if (!files['content.xml']) throw new Error('ODS dosyasında içerik bulunamadı.');
+  catch { throw new Error(L('ODS dosyası açılamadı.', 'Could not open the ODS file.')); }
+  if (!files['content.xml']) throw new Error(L('ODS dosyasında içerik bulunamadı.', 'No content found in the ODS file.'));
   const doc = new DOMParser().parseFromString(strFromU8(files['content.xml']), 'application/xml');
   const TABLE = 'urn:oasis:names:tc:opendocument:xmlns:table:1.0';
   const OFFICE = 'urn:oasis:names:tc:opendocument:xmlns:office:1.0';
@@ -74,7 +75,7 @@ export async function parseOds(buf: Uint8Array): Promise<{ name: string; grid: s
       for (let i = 0; i < rrep; i++) grid.push(cells);
     }
     while (grid.length && !grid[grid.length - 1].length) grid.pop();
-    out.push({ name: t.getAttributeNS(TABLE, 'name') ?? `Sayfa ${out.length + 1}`, grid });
+    out.push({ name: t.getAttributeNS(TABLE, 'name') ?? L(`Sayfa ${out.length + 1}`, `Sheet ${out.length + 1}`), grid });
   }
   return out;
 }

@@ -26,6 +26,7 @@ import { leveneTest } from './levene';
 import { regression } from './regression';
 import { twoProportions } from './two-proportions';
 import { anovaTwo } from './anova-two';
+import { L } from '../i18n';
 
 /**
  * Yeni test eklemek: src/tests/<id>/ klasörünü oluştur (meta.ts, compute.ts, index.ts, compute.test.ts)
@@ -41,10 +42,10 @@ export function getTest(id: string): TestModule | undefined {
 export const planned: { name: string; design: Design; parametric?: boolean }[] = [];
 
 export const designLabels: Record<Design, string> = {
-  one: 'Tek örneklem',
-  paired: 'Bağımlı iki örneklem',
-  independent2: 'Bağımsız iki örneklem',
-  'k-independent': 'k bağımsız örneklem',
-  'k-related': 'k bağımlı örneklem',
-  association: 'İlişki',
+  one: L('Tek örneklem', 'One sample'),
+  paired: L('Bağımlı iki örneklem', 'Two dependent samples'),
+  independent2: L('Bağımsız iki örneklem', 'Two independent samples'),
+  'k-independent': L('k bağımsız örneklem', 'k independent samples'),
+  'k-related': L('k bağımlı örneklem', 'k dependent samples'),
+  association: L('İlişki', 'Association'),
 };

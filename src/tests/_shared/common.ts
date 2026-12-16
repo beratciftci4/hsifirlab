@@ -3,6 +3,7 @@ import type { Alternative } from '../../core/types';
 import { fmt, fmtP, tex, texP } from '../../core/utils/format';
 import { pnorm, qnorm } from '../../core/distributions/normal';
 import { pt, qt } from '../../core/distributions/continuous';
+import { L } from '../../i18n';
 
 export function cap(s: string) {
   return s.charAt(0).toUpperCase() + s.slice(1);
@@ -17,15 +18,15 @@ export function rStr(s: string) {
 }
 
 export function pText(p: number) {
-  return `p ${p < 0.0001 ? '< 0,0001' : '= ' + fmtP(p)}`;
+  return L(`p ${p < 0.0001 ? '< 0,0001' : '= ' + fmtP(p)}`, `p ${p < 0.0001 ? '< 0.0001' : '= ' + fmtP(p)}`);
 }
 
 export function decisionHead(alpha: number, p: number, reject: boolean) {
-  return `α = ${fmt(alpha)} düzeyinde H₀ ${reject ? 'reddedilir' : 'reddedilemez'} (${pText(p)}).`;
+  return L(`α = ${fmt(alpha)} düzeyinde H₀ ${reject ? 'reddedilir' : 'reddedilemez'} (${pText(p)}).`, `At α = ${fmt(alpha)}, H₀ is ${reject ? 'rejected' : 'not rejected'} (${pText(p)}).`);
 }
 
 export function decisionTex(reject: boolean) {
-  return reject ? 'H_0 \\text{ reddedilir}' : 'H_0 \\text{ reddedilemez}';
+  return reject ? L('H_0 \\text{ reddedilir}', '\\text{Reject } H_0') : L('H_0 \\text{ reddedilemez}', '\\text{Fail to reject } H_0');
 }
 
 /** Normal yaklaşım: p-değeri, kritik değer ve gösterimler */
@@ -49,7 +50,7 @@ export function normalTest(z: number, alternative: Alternative, alpha: number) {
 export const ALT_TEX: Record<Alternative, string> = { 'two.sided': '\\neq', less: '<', greater: '>' };
 
 export function effectLabel(r: number, cuts: [number, number, number]) {
-  return r < cuts[0] ? 'önemsiz' : r < cuts[1] ? 'küçük' : r < cuts[2] ? 'orta' : 'büyük';
+  return r < cuts[0] ? L('önemsiz', 'negligible') : r < cuts[1] ? L('küçük', 'small') : r < cuts[2] ? L('orta', 'medium') : L('büyük', 'large');
 }
 
 /** t dağılımı: p-değeri, kritik değer ve gösterimler */

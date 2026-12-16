@@ -1,4 +1,5 @@
 import { InputError } from '../types';
+import { L } from '../../i18n';
 
 /**
  * Serbest metinden sayı listesi okur.
@@ -6,7 +7,7 @@ import { InputError } from '../types';
  * - Ondalık: virgül veya nokta ("3,5" ve "3.5" ikisi de 3.5).
  * - Tek parça ve virgüllü yazılmışsa ("1,2,3") virgül ayraç kabul edilir.
  */
-export function parseNumbers(text: string, label = 'Veri'): number[] {
+export function parseNumbers(text: string, label = L('Veri', 'Data')): number[] {
   const trimmed = text.trim();
   if (!trimmed) return [];
   let tokens = trimmed.split(/[\s;]+/).filter(Boolean);
@@ -19,13 +20,13 @@ export function parseNumbers(text: string, label = 'Veri'): number[] {
   }
   return tokens.map((t, i) => {
     const v = Number(t.replace(',', '.'));
-    if (!Number.isFinite(v)) throw new InputError(`${label}: ${i + 1}. değer ("${t}") sayı değil.`);
+    if (!Number.isFinite(v)) throw new InputError(L(`${label}: ${i + 1}. değer ("${t}") sayı değil.`, `${label}: value ${i + 1} ("${t}") is not a number.`));
     return v;
   });
 }
 
 export function parseNumber(text: string, label: string): number {
   const v = Number(String(text).trim().replace(',', '.'));
-  if (String(text).trim() === '' || !Number.isFinite(v)) throw new InputError(`${label} bir sayı olmalı.`);
+  if (String(text).trim() === '' || !Number.isFinite(v)) throw new InputError(L(`${label} bir sayı olmalı.`, `${label} must be a number.`));
   return v;
 }

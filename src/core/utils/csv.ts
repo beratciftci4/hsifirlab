@@ -1,3 +1,4 @@
+import { L } from '../../i18n';
 // CSV / TSV ayrıştırma ve veri hazırlama. Türkçe Excel çıktılarını (; ayraç, virgüllü ondalık) da tanır.
 
 export interface CsvData {
@@ -48,7 +49,7 @@ function splitLine(line: string, d: string): string[] {
 export function parseCsv(text: string): CsvData {
   const clean = text.replace(/^\uFEFF/, '');
   const lines = clean.split(/\r?\n/).filter((l) => l.trim() !== '');
-  if (!lines.length) throw new Error('Dosya boş.');
+  if (!lines.length) throw new Error(L('Dosya boş.', 'The file is empty.'));
   const delimiter = detectDelimiter(clean);
   return fromGrid(lines.map((l) => splitLine(l, delimiter)), delimiter);
 }
@@ -62,7 +63,7 @@ export function fromGrid(grid: string[][], delimiter = ','): CsvData {
   const all = grid
     .map((r) => r.map((c) => (c ?? '').toString().trim()))
     .filter((r) => r.some((c) => c !== ''));
-  if (!all.length) throw new Error('Tabloda veri yok.');
+  if (!all.length) throw new Error(L('Tabloda veri yok.', 'The table has no data.'));
   const width = Math.max(...all.map((r) => r.length));
   const pad = (r: string[]) => Array.from({ length: width }, (_, i) => r[i] ?? '');
   const first = pad(all[0]);
@@ -71,7 +72,7 @@ export function fromGrid(grid: string[][], delimiter = ','): CsvData {
   const colNumeric = (i: number) => rest.some((r) => r[i] !== '') && rest.every((r) => r[i] === '' || toNumber(r[i], delimiter) !== null);
   const isText = (c: string) => c !== '' && toNumber(c, delimiter) === null;
   const hasHeader = all.length > 1 && (first.every((c) => c === '' || isText(c)) || first.some((c, i) => isText(c) && colNumeric(i)));
-  const headers = hasHeader ? first.map((h, i) => h || `Sütun ${i + 1}`) : first.map((_, i) => `Sütun ${i + 1}`);
+  const headers = hasHeader ? first.map((h, i) => h || L(`Sütun ${i + 1}`, `Column ${i + 1}`)) : first.map((_, i) => L(`Sütun ${i + 1}`, `Column ${i + 1}`));
   const rows = (hasHeader ? all.slice(1) : all).map(pad);
   return { headers, rows, delimiter };
 }

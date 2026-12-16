@@ -3,6 +3,7 @@
  * R'daki shapiro.test ve SciPy'deki stats.shapiro ile aynı yöntem (3 ≤ n ≤ 5000).
  */
 import { pnorm, qnorm } from './normal';
+import { L } from '../../i18n';
 
 function poly(cc: number[], x: number): number {
   let ret = cc[0];
@@ -17,8 +18,8 @@ function poly(cc: number[], x: number): number {
 export function shapiroWilk(data: number[]): { W: number; p: number; a: number[] } {
   const x = [...data].sort((u, v) => u - v);
   const n = x.length;
-  if (n < 3) throw new Error('Shapiro-Wilk için en az 3 gözlem gerekir.');
-  if (n > 5000) throw new Error('Shapiro-Wilk en fazla 5000 gözlem için tanımlıdır.');
+  if (n < 3) throw new Error(L('Shapiro-Wilk için en az 3 gözlem gerekir.', 'Shapiro-Wilk needs at least 3 observations.'));
+  if (n > 5000) throw new Error(L('Shapiro-Wilk en fazla 5000 gözlem için tanımlıdır.', 'Shapiro-Wilk is defined for at most 5000 observations.'));
   const nn2 = Math.floor(n / 2);
   const a = new Array<number>(nn2 + 1).fill(0); // 1 tabanlı
   const g = [-2.273, 0.459];
@@ -58,7 +59,7 @@ export function shapiroWilk(data: number[]): { W: number; p: number; a: number[]
   }
 
   const range = x[n - 1] - x[0];
-  if (range < 1e-19) throw new Error('Tüm değerler aynı; Shapiro-Wilk hesaplanamaz.');
+  if (range < 1e-19) throw new Error(L('Tüm değerler aynı; Shapiro-Wilk hesaplanamaz.', 'All values are equal; Shapiro-Wilk cannot be computed.'));
   // W: a katsayıları ile sıralı gözlemlerin ilişkisi (Royston'ın sayısal olarak kararlı formu)
   let sx = 0, sa = 0;
   for (let i = 1; i <= n; i++) {

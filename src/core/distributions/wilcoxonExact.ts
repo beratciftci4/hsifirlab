@@ -1,3 +1,4 @@
+import { L } from '../../i18n';
 /**
  * Wilcoxon işaret sıralaması istatistiğinin (T+) H0 altındaki kesin dağılımı.
  * H0 altında her sıra 1/2 olasılıkla "+" işaret alır; T+ = işaretli sıraların toplamı.
@@ -8,7 +9,7 @@ const cache = new Map<number, Float64Array>();
 
 /** P(T+ = s), s = 0..n(n+1)/2 */
 export function dsignrankAll(n: number): Float64Array {
-  if (!Number.isInteger(n) || n < 1) throw new Error('n pozitif tamsayı olmalı');
+  if (!Number.isInteger(n) || n < 1) throw new Error(L('n pozitif tamsayı olmalı', 'n must be a positive integer'));
   const hit = cache.get(n);
   if (hit) return hit;
   const N = (n * (n + 1)) / 2;
