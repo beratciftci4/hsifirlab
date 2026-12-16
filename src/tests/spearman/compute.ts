@@ -161,7 +161,7 @@ export function compute(input: BivariateInput): Solution {
     ...methodSteps,
   ];
 
-  const strength = Math.abs(rs) < 0.1 ? L('ihmal edilebilir', 'negligible') : Math.abs(rs) < 0.3 ? L('zayıf', 'weak') : Math.abs(rs) < 0.7 ? 'orta' : L('güçlü', 'strong');
+  const strength = Math.abs(rs) < 0.1 ? L('ihmal edilebilir', 'negligible') : Math.abs(rs) < 0.3 ? L('zayıf', 'weak') : Math.abs(rs) < 0.7 ? L('orta', 'medium') : L('güçlü', 'strong');
   const dirTxt = rs >= 0 ? L('pozitif (aynı yönlü)', 'positive (same direction)') : L('negatif (ters yönlü)', 'negative (opposite direction)');
   const core = {
     'two.sided': L(`${xName} ile ${yName} arasında monoton bir ilişki olduğunu`, `there is a monotonic relationship between ${xName} and ${yName}`),

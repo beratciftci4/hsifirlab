@@ -45,7 +45,7 @@ export function compute(input: TOneInput): Solution {
   const ciQ = useZ ? qnorm(1 - alpha / 2) : qt(1 - alpha / 2, df);
   const ci = [xbar - ciQ * se, xbar + ciQ * se];
 
-  const chk = assumptionCheck([{ name: mode === 'paired' ? L('farklar (d)', 'differences (d)') : 'veri', values: d }], { alternative: L('Wilcoxon işaret sıralaması testi', 'Wilcoxon signed-rank test') });
+  const chk = assumptionCheck([{ name: mode === 'paired' ? L('farklar (d)', 'differences (d)') : L('veri', 'data'), values: d }], { alternative: L('Wilcoxon işaret sıralaması testi', 'Wilcoxon signed-rank test') });
   const warnings: string[] = [...chk.warnings];
 
   const sym = mode === 'paired' ? 'd' : 'x';

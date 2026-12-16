@@ -82,7 +82,7 @@ export function compute(input: TwoWayInput): Solution {
     {
       title: L('ANOVA tablosu', 'ANOVA table'),
       table: {
-        headers: [L('Kaynak', 'Source'), L('KT', 'SS'), 'sd', L('KO', 'MS'), 'F', L(`F tablo (α = ${fmt(alpha)})`, `F table (α = ${fmt(alpha)})`), 'p', L('Karar', 'Decision')],
+        headers: [L('Kaynak', 'Source'), L('KT', 'SS'), L('sd', 'df'), L('KO', 'MS'), 'F', L(`F tablo (α = ${fmt(alpha)})`, `F table (α = ${fmt(alpha)})`), 'p', L('Karar', 'Decision')],
         rows: [
           [A, fmt(ssA, 4), dfA, fmt(eA.ms, 4), fmt(eA.F, 4), fmt(eA.crit, 3), fmtP(eA.p), eA.p <= alpha ? L('H₀ red', 'Reject H₀') : L('H₀ red edilemez', 'Do not reject')],
           [B, fmt(ssB, 4), dfB, fmt(eB.ms, 4), fmt(eB.F, 4), fmt(eB.crit, 3), fmtP(eB.p), eB.p <= alpha ? L('H₀ red', 'Reject H₀') : L('H₀ red edilemez', 'Do not reject')],

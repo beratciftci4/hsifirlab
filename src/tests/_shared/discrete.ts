@@ -1,4 +1,5 @@
 import type { Alternative } from '../../core/types';
+import { L } from '../../i18n';
 
 const REL = 1 + 1e-7; // R binom.test / fisher.test toleransı
 
@@ -26,7 +27,7 @@ export function discreteTest(xs: number[], ps: number[], observed: number, alter
 
 /** {0,1,2} ∪ {8,9,10} biçiminde ardışık blokları yazar */
 export function regionText(region: number[], sym = 'x'): string {
-  if (!region.length) return 'yok';
+  if (!region.length) return L('yok', 'none');
   const blocks: number[][] = [];
   for (const v of region) {
     const last = blocks[blocks.length - 1];

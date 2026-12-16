@@ -56,7 +56,7 @@ export function compute(input: PearsonInput): Solution {
   steps.push({ title: L('p-değeri ve karşılaştırma', 'p-value and comparison'), tex: res.pTex });
   if (ci) steps.push({ title: L(`ρ için %${fmt(100 * (1 - alpha))} güven aralığı (Fisher z)`, `${fmt(100 * (1 - alpha))}% confidence interval for ρ (Fisher z)`), tex: `[${tex(ci[0], 4)};\\; ${tex(ci[1], 4)}]` });
 
-  const strength = Math.abs(r) < 0.1 ? L('ihmal edilebilir', 'negligible') : Math.abs(r) < 0.3 ? L('zayıf', 'weak') : Math.abs(r) < 0.7 ? 'orta' : L('güçlü', 'strong');
+  const strength = Math.abs(r) < 0.1 ? L('ihmal edilebilir', 'negligible') : Math.abs(r) < 0.3 ? L('zayıf', 'weak') : Math.abs(r) < 0.7 ? L('orta', 'medium') : L('güçlü', 'strong');
   return {
     hypotheses: {
       verbal: L(`H₀: ${xName} ile ${yName} arasında doğrusal ilişki yoktur. H₁: ${{ 'two.sided': 'Doğrusal ilişki vardır', greater: 'Pozitif doğrusal ilişki vardır', less: 'Negatif doğrusal ilişki vardır' }[alternative]}.`, `H₀: There is no linear relationship between ${xName} and ${yName}. H₁: ${{ 'two.sided': 'There is a linear relationship', greater: 'There is a positive linear relationship', less: 'There is a negative linear relationship' }[alternative]}.`),

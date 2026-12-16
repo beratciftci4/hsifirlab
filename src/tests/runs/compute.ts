@@ -64,7 +64,7 @@ export function compute(input: SequenceInput): Solution {
     for (const v of [...xs].reverse()) if (sf(v) <= q + 1e-12) rU = v;
     const useL = alternative !== 'greater', useU = alternative !== 'less';
     const parts = [useL && rL !== null ? `r ≤ ${rL}` : '', useU && rU !== null ? `r ≥ ${rU}` : ''].filter(Boolean);
-    critical = parts.length ? [useL && rL !== null ? L(`r_alt = ${rL}`, `r_low = ${rL}`) : '', useU && rU !== null ? L(`r_üst = ${rU}`, `r_high = ${rU}`) : ''].filter(Boolean).join(', ') : 'yok';
+    critical = parts.length ? [useL && rL !== null ? L(`r_alt = ${rL}`, `r_low = ${rL}`) : '', useU && rU !== null ? L(`r_üst = ${rU}`, `r_high = ${rU}`) : ''].filter(Boolean).join(', ') : L('yok', 'none');
     rejectionText = parts.length
       ? L(`Kesin dağılımdan (Swed-Eisenhart tablosu) ${alternative === 'two.sided' ? 'α/2' : 'α'} kuyruk olasılığını aşmayan değerler: ${parts.join(' ya da ')} ise H₀ reddedilir.`, `From the exact distribution (Swed-Eisenhart table), values whose tail probability does not exceed ${alternative === 'two.sided' ? 'α/2' : 'α'}: reject H₀ if ${parts.join(' or ')}.`)
       : L('Bu n₁, n₂ ile ret bölgesi oluşmaz.', 'With these n₁, n₂ there is no rejection region.');

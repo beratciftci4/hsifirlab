@@ -232,7 +232,7 @@ export function compute(input: WilcoxonInput): Solution {
   // ---------- Etki büyüklüğü ----------
   const zRaw = (Tplus - mu) / sigma;
   const r = Math.abs(zRaw) / Math.sqrt(n);
-  const rLabel = r < 0.1 ? L('önemsiz', 'negligible') : r < 0.3 ? L('küçük', 'small') : r < 0.5 ? 'orta' : L('büyük', 'large');
+  const rLabel = r < 0.1 ? L('önemsiz', 'negligible') : r < 0.3 ? L('küçük', 'small') : r < 0.5 ? L('orta', 'medium') : L('büyük', 'large');
 
   // ---------- R kodu ----------
   const rCode = buildRCode(input, nZero > 0, exact, hasTies);

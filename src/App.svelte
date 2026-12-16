@@ -54,7 +54,7 @@
   .topbar { position: sticky; top: 0; z-index: 10; background: #1e1b4b; color: #fff; }
   .bar { display: flex; align-items: center; gap: 8px; height: 56px; }
   .bar nav { margin-left: auto; }
-  .logo { color: #fff; text-decoration: none; font-family: Georgia, serif; font-weight: 700; font-size: 1.35rem; }
+  .logo { color: #fff; text-decoration: none; white-space: nowrap; flex: none; font-family: Georgia, serif; font-weight: 700; font-size: 1.35rem; }
   .logo sub { color: #a5b4fc; }
   nav { display: flex; gap: 4px; overflow-x: auto; scrollbar-width: none; min-width: 0; }
   nav a { color: #c7d2fe; text-decoration: none; padding: 6px 10px; border-radius: 8px; font-size: 0.95rem; }

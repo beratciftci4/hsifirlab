@@ -124,7 +124,7 @@ export function compute(input: KendallInput): Solution {
   });
   steps.push(...methodSteps);
 
-  const strength = Math.abs(tau) < 0.1 ? L('ihmal edilebilir', 'negligible') : Math.abs(tau) < 0.3 ? L('zayıf', 'weak') : Math.abs(tau) < 0.5 ? 'orta' : L('güçlü', 'strong');
+  const strength = Math.abs(tau) < 0.1 ? L('ihmal edilebilir', 'negligible') : Math.abs(tau) < 0.3 ? L('zayıf', 'weak') : Math.abs(tau) < 0.5 ? L('orta', 'medium') : L('güçlü', 'strong');
   const core = { 'two.sided': L('monoton bir ilişki olduğunu', 'there is a monotonic relationship'), greater: L('pozitif bir ilişki olduğunu', 'there is a positive relationship'), less: L('negatif bir ilişki olduğunu', 'there is a negative relationship') }[alternative];
   return {
     hypotheses: {

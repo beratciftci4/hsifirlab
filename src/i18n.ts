@@ -10,7 +10,6 @@ function detect(): Lang {
     const s = localStorage.getItem(KEY);
     if (s === 'en' || s === 'tr') return s;
   } catch { /* depolama kapalı olabilir */ }
-  try { if (typeof navigator !== 'undefined' && !navigator.language?.toLowerCase().startsWith('tr')) return 'en'; } catch {}
   return 'tr';
 }
 

@@ -160,7 +160,7 @@ export function compute(input: KSampleInput): Solution {
       ? {
           text: exactCrit === null ? L('Bu grup büyüklükleriyle α düzeyinde ret bölgesi oluşmaz.', 'With these group sizes there is no rejection region at level α.') : L(`Kesin dağılımda P(H ≥ H_tablo) ≤ α koşulunu sağlayan en küçük değer H_tablo = ${fmt(crit, 3)}.`, `In the exact distribution the smallest value satisfying P(H ≥ H_table) ≤ α is H_table = ${fmt(crit, 3)}.`),
           tex: exactCrit === null ? undefined : L(`\\text{Ret bölgesi: } H \\ge H_{\\text{tablo}} = ${tex(crit, 3)}`, `\\text{Rejection region: } H \\ge H_{\\text{table}} = ${tex(crit, 3)}`),
-          critical: exactCrit === null ? 'yok' : L(`H_tablo = ${fmt(crit, 3)}`, `H_table = ${fmt(crit, 3)}`),
+          critical: exactCrit === null ? L('yok', 'none') : L(`H_tablo = ${fmt(crit, 3)}`, `H_table = ${fmt(crit, 3)}`),
         }
       : {
           text: L('Gruplar arasındaki sıra farkı büyüdükçe H büyür; test sağ kuyrukludur.', 'H grows as the rank differences between groups grow; the test is right-tailed.'),

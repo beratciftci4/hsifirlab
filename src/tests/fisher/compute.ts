@@ -44,7 +44,7 @@ export function compute(input: FisherInput): Solution {
 
   const regionText = region.length
     ? `a ∈ {${region.join(', ')}}`
-    : 'yok';
+    : L('yok', 'none');
 
   const steps: Step[] = [
     { title: L('Gözlenen tablo ve marjinal toplamlar', 'Observed table and margins'), table: tableWithTotals(P, (i, j) => fmt(t[i][j])),

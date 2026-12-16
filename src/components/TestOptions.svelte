@@ -49,7 +49,7 @@
   {/if}
   <label><span>{L("Anlamlılık düzeyi (α)", "Significance level (α)")}</span>
     <select bind:value={alpha}>
-      <option value={0.01}>0,01</option><option value={0.05}>0,05</option><option value={0.1}>0,10</option>
+      <option value={0.01}>{L('0,01', '0.01')}</option><option value={0.05}>{L('0,05', '0.05')}</option><option value={0.1}>{L('0,10', '0.10')}</option>
     </select>
   </label>
   {#if methods.length > 1}

@@ -57,7 +57,7 @@ export function compute(input: AnovaInput): Solution {
     {
       title: L('ANOVA tablosu', 'ANOVA table'),
       table: {
-        headers: [L('Kaynak', 'Source'), L('KT', 'SS'), 'sd', L('KO', 'MS'), 'F', 'p'],
+        headers: [L('Kaynak', 'Source'), L('KT', 'SS'), L('sd', 'df'), L('KO', 'MS'), 'F', 'p'],
         rows: [
           [L('Gruplar arası', 'Between groups'), fmt(ssb, 4), df1, fmt(msb, 4), fmt(F, 4), fmtP(pValue)],
           [L('Grup içi (hata)', 'Within groups (error)'), fmt(ssw, 4), df2, fmt(msw, 4), '', ''],

@@ -35,7 +35,7 @@ export function compute(input: SwInput): Solution {
   const half = Math.floor(n / 2);
   const bTerms = Array.from({ length: half }, (_, i) => r.a[i] * (xs[n - 1 - i] - xs[i]));
   const b = bTerms.reduce((s, v) => s + v, 0);
-  const subj = mode === 'paired' ? L(`${N.xName} − ${N.yName} farkları`, `the differences ${N.xName} − ${N.yName}`) : cap(N.varName === 'değişken' ? 'veri' : N.varName);
+  const subj = mode === 'paired' ? L(`${N.xName} − ${N.yName} farkları`, `the differences ${N.xName} − ${N.yName}`) : cap(N.varName === L('değişken', 'variable') ? L('veri', 'the data') : N.varName);
   const warnings: string[] = [];
   if (new Set(d).size < n * 0.7) warnings.push(L('Veride çok sayıda eşit değer var; Shapiro-Wilk sürekli veri varsayar, sonuç dikkatle yorumlanmalı.', 'The data contain many ties; Shapiro-Wilk assumes continuous data, so interpret the result with care.'));
 

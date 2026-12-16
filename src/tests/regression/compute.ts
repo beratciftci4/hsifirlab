@@ -75,7 +75,7 @@ export function compute(input: RegressionInput): Solution {
   steps.push({
     title: L('Regresyon ANOVA tablosu', 'Regression ANOVA table'),
     table: {
-      headers: [L('Kaynak', 'Source'), L('KT', 'SS'), 'sd', L('KO', 'MS'), 'F', 'p'],
+      headers: [L('Kaynak', 'Source'), L('KT', 'SS'), L('sd', 'df'), L('KO', 'MS'), 'F', 'p'],
       rows: [
         [L('Regresyon', 'Regression'), fmt(ssr, 4), 1, fmt(ssr, 4), fmt(F, 4), fmtP(pF)],
         [L('Hata', 'Error'), fmt(sse, 4), df, fmt(mse, 4), '', ''],
