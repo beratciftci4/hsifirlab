@@ -3,6 +3,7 @@ import { fmt, fmtP, tex } from '../../core/utils/format';
 import { pf, pt as pt0, qt } from '../../core/distributions/continuous';
 import { shapiroWilk } from '../../core/distributions/shapiro';
 import { ALT_TEX, decisionHead, mean, rVec, tTest, pText } from '../_shared/common';
+import { L } from '../../i18n';
 
 export interface RegressionInput {
   x: number[];
@@ -15,15 +16,15 @@ export interface RegressionInput {
 export function compute(input: RegressionInput): Solution {
   const { x, y, alternative, alpha } = input;
   const xName = input.labels?.x?.trim() || 'X', yName = input.labels?.y?.trim() || 'Y';
-  if (!(alpha > 0 && alpha < 1)) throw new InputError('α, 0 ile 1 arasında olmalı.');
-  if (x.length !== y.length) throw new InputError(`İki değişkenin gözlem sayısı aynı olmalı (${xName}: ${x.length}, ${yName}: ${y.length}).`);
+  if (!(alpha > 0 && alpha < 1)) throw new InputError(L('α, 0 ile 1 arasında olmalı.', 'α must be between 0 and 1.'));
+  if (x.length !== y.length) throw new InputError(L(`İki değişkenin gözlem sayısı aynı olmalı (${xName}: ${x.length}, ${yName}: ${y.length}).`, `Both variables must have the same number of observations (${xName}: ${x.length}, ${yName}: ${y.length}).`));
   const n = x.length;
-  if (n < 3) throw new InputError('En az 3 gözlem çifti gerekir.');
+  if (n < 3) throw new InputError(L('En az 3 gözlem çifti gerekir.', 'At least 3 observation pairs are needed.'));
   const mx = mean(x), my = mean(y);
   const sxx = x.reduce((s, v) => s + (v - mx) ** 2, 0);
   const syy = y.reduce((s, v) => s + (v - my) ** 2, 0);
   const sxy = x.reduce((s, v, i) => s + (v - mx) * (y[i] - my), 0);
-  if (sxx === 0) throw new InputError(`${xName} sabit; eğim hesaplanamaz.`);
+  if (sxx === 0) throw new InputError(L(`${xName} sabit; eğim hesaplanamaz.`, `${xName} is constant; the slope cannot be computed.`));
   const b1 = sxy / sxx, b0 = my - b1 * mx;
   const yhat = x.map((v) => b0 + b1 * v);
   const e = y.map((v, i) => v - yhat[i]);
@@ -48,23 +49,23 @@ export function compute(input: RegressionInput): Solution {
   if (n >= 3 && sse > 1e-12 * (syy || 1)) {
     const sw = shapiroWilk(e);
     const ok = sw.p > 0.05;
-    normTxt = `Artıklar için Shapiro-Wilk: W = ${fmt(sw.W, 4)}, ${pText(sw.p)} → ${ok ? 'normallik varsayılabilir' : 'normallik şüpheli'}.`;
-    if (!ok) warnings.push(`Artıklar normal dağılmıyor olabilir (Shapiro-Wilk ${pText(sw.p)}). Küçük örneklemde t ve F testlerinin sonuçları dikkatle yorumlanmalı; Spearman korelasyonu alternatif olabilir.`);
+    normTxt = L(`Artıklar için Shapiro-Wilk: W = ${fmt(sw.W, 4)}, ${pText(sw.p)} → ${ok ? 'normallik varsayılabilir' : 'normallik şüpheli'}.`, `Shapiro-Wilk for the residuals: W = ${fmt(sw.W, 4)}, ${pText(sw.p)} → ${ok ? 'normality can be assumed' : 'normality doubtful'}.`);
+    if (!ok) warnings.push(L(`Artıklar normal dağılmıyor olabilir (Shapiro-Wilk ${pText(sw.p)}). Küçük örneklemde t ve F testlerinin sonuçları dikkatle yorumlanmalı; Spearman korelasyonu alternatif olabilir.`, `The residuals may not be normal (Shapiro-Wilk ${pText(sw.p)}). With a small sample interpret the t and F tests with care; Spearman correlation may be an alternative.`));
   }
-  if (n < 5) warnings.push('Çok az gözlem var; tahminler ve testler güvenilir değildir.');
+  if (n < 5) warnings.push(L('Çok az gözlem var; tahminler ve testler güvenilir değildir.', 'Very few observations; the estimates and tests are not reliable.'));
 
   const steps: Step[] = [];
   steps.push({
-    title: 'Saçılım grafiği ve regresyon doğrusu',
-    text: 'Noktaların doğrusal bir eğilim izleyip izlemediğine ve aykırı değer olup olmadığına bakılır.',
+    title: L('Saçılım grafiği ve regresyon doğrusu', 'Scatter plot and regression line'),
+    text: L('Noktaların doğrusal bir eğilim izleyip izlemediğine ve aykırı değer olup olmadığına bakılır.', 'Check whether the points follow a linear trend and whether there are outliers.'),
     scatter: { x, y, line: { b0, b1, label: `Ŷ = ${fmt(b0, 4)} ${b1 < 0 ? '−' : '+'} ${fmt(Math.abs(b1), 4)}·X` }, xLabel: xName, yLabel: yName },
   });
   steps.push({
-    title: 'Kareler toplamları ve katsayılar',
+    title: L('Kareler toplamları ve katsayılar', 'Sums of squares and coefficients'),
     tex: `\\bar x = ${tex(mx, 4)}, \\quad \\bar y = ${tex(my, 4)} \\\\ S_{xx} = ${tex(sxx, 4)}, \\quad S_{xy} = ${tex(sxy, 4)} \\\\ b_1 = \\frac{S_{xy}}{S_{xx}} = \\frac{${tex(sxy, 4)}}{${tex(sxx, 4)}} = ${tex(b1, 4)} \\\\ b_0 = \\bar y - b_1 \\bar x = ${tex(b0, 4)} \\\\ \\hat y = ${tex(b0, 4)} ${b1 < 0 ? '-' : '+'} ${tex(Math.abs(b1), 4)}\\,x`,
   });
   if (n <= 25) steps.push({
-    title: 'Tahminler ve artıklar',
+    title: L('Tahminler ve artıklar', 'Fitted values and residuals'),
     table: {
       headers: ['i', xName, yName, 'ŷ', 'e = y − ŷ', 'e²'],
       rows: [...x.map((v, i) => [i + 1, fmt(v), fmt(y[i]), fmt(yhat[i], 4), fmt(e[i], 4), fmt(e[i] ** 2, 4)]), ['Σ', '', '', '', fmt(0, 4), fmt(sse, 4)]],
@@ -72,50 +73,50 @@ export function compute(input: RegressionInput): Solution {
     },
   });
   steps.push({
-    title: 'Regresyon ANOVA tablosu',
+    title: L('Regresyon ANOVA tablosu', 'Regression ANOVA table'),
     table: {
-      headers: ['Kaynak', 'KT', 'sd', 'KO', 'F', 'p'],
+      headers: [L('Kaynak', 'Source'), L('KT', 'SS'), 'sd', L('KO', 'MS'), 'F', 'p'],
       rows: [
-        ['Regresyon', fmt(ssr, 4), 1, fmt(ssr, 4), fmt(F, 4), fmtP(pF)],
-        ['Hata', fmt(sse, 4), df, fmt(mse, 4), '', ''],
-        ['Toplam', fmt(syy, 4), n - 1, '', '', ''],
+        [L('Regresyon', 'Regression'), fmt(ssr, 4), 1, fmt(ssr, 4), fmt(F, 4), fmtP(pF)],
+        [L('Hata', 'Error'), fmt(sse, 4), df, fmt(mse, 4), '', ''],
+        [L('Toplam', 'Total'), fmt(syy, 4), n - 1, '', '', ''],
       ],
       rowClass: ['', '', 'total'],
     },
     tex: `R^2 = \\frac{KT_R}{KT_T} = \\frac{${tex(ssr, 4)}}{${tex(syy, 4)}} = ${tex(r2, 4)} \\\\ s = \\sqrt{KO_H} = ${tex(s, 4)}`,
   });
   steps.push({
-    title: 'Katsayılar tablosu',
+    title: L('Katsayılar tablosu', 'Coefficients table'),
     table: {
-      headers: ['Katsayı', 'Tahmin', 'Std. hata', 't', 'p (çift yönlü)'],
+      headers: [L('Katsayı', 'Coefficient'), L('Tahmin', 'Estimate'), L('Std. hata', 'Std. error'), 't', L('p (çift yönlü)', 'p (two-sided)')],
       rows: [
-        ['b₀ (sabit)', fmt(b0, 4), fmt(se0, 4), fmt(b0 / se0, 3), fmtP(p0)],
-        ['b₁ (eğim)', fmt(b1, 4), fmt(se1, 4), fmt(t, 3), fmtP(Math.min(1, 2 * Math.min(pt0(t, df), 1 - pt0(t, df))))],
+        [L('b₀ (sabit)', 'b₀ (intercept)'), fmt(b0, 4), fmt(se0, 4), fmt(b0 / se0, 3), fmtP(p0)],
+        [L('b₁ (eğim)', 'b₁ (slope)'), fmt(b1, 4), fmt(se1, 4), fmt(t, 3), fmtP(Math.min(1, 2 * Math.min(pt0(t, df), 1 - pt0(t, df))))],
       ],
       rowClass: ['', 'hl'],
     },
   });
   steps.push({
-    title: 'Eğim testi',
+    title: L('Eğim testi', 'Slope test'),
     tex: `SH(b_1) = \\frac{s}{\\sqrt{S_{xx}}} = \\frac{${tex(s, 4)}}{\\sqrt{${tex(sxx, 4)}}} = ${tex(se1, 4)} \\\\ t = \\frac{b_1}{SH(b_1)} = ${tex(t, 4)} \\\\ ${res.pTex}`,
   });
-  if (normTxt) steps.push({ title: 'Varsayım kontrolü (artıklar)', text: normTxt });
+  if (normTxt) steps.push({ title: L('Varsayım kontrolü (artıklar)', 'Assumption check (residuals)'), text: normTxt });
 
-  const yDir = b1 > 0 ? 'artmaktadır' : 'azalmaktadır';
+  const yDir = b1 > 0 ? L('artmaktadır', 'increases') : L('azalmaktadır', 'decreases');
   return {
     hypotheses: {
-      verbal: alternative === 'two.sided' ? `H₀: ${xName}, ${yName} değişkenini doğrusal olarak açıklamaz (β₁ = 0). H₁: Eğim sıfırdan farklıdır.` : `H₀: β₁ = 0. H₁: ${xName} arttıkça ${yName} ${alternative === 'greater' ? 'artar' : 'azalır'} (β₁ ${alternative === 'greater' ? '>' : '<'} 0).`,
+      verbal: alternative === 'two.sided' ? L(`H₀: ${xName}, ${yName} değişkenini doğrusal olarak açıklamaz (β₁ = 0). H₁: Eğim sıfırdan farklıdır.`, `H₀: ${xName} does not explain ${yName} linearly (β₁ = 0). H₁: The slope differs from zero.`) : L(`H₀: β₁ = 0. H₁: ${xName} arttıkça ${yName} ${alternative === 'greater' ? 'artar' : 'azalır'} (β₁ ${alternative === 'greater' ? '>' : '<'} 0).`, `H₀: β₁ = 0. H₁: As ${xName} increases, ${yName} ${alternative === 'greater' ? 'increases' : 'decreases'} (β₁ ${alternative === 'greater' ? '>' : '<'} 0).`),
       h0: 'H_0: \\beta_1 = 0', h1: `H_1: \\beta_1 ${ALT_TEX[alternative]} 0`,
     },
-    testChoice: { name: 'Basit doğrusal regresyon, eğim için t testi', reason: `${yName} (bağımlı) ile ${xName} (bağımsız) sayısal; ${yName} değişkeninin ${xName} ile doğrusal olarak açıklanıp açıklanmadığı sınanıyor.` },
-    alphaAndN: { alpha, n, text: `α = ${fmt(alpha)}; n = ${n} gözlem çifti, sd = n − 2 = ${df}.` },
-    samplingDist: { exact: true, text: 'Hatalar normal dağılıyorsa ve H₀ doğruysa t istatistiği n − 2 serbestlik dereceli t dağılımına uyar.', tex: `t = \\frac{b_1}{SH(b_1)} \\;\\sim\\; t_{${df}}` },
-    rejection: { text: alternative === 'two.sided' ? 'Çift yönlü test: ret bölgesi iki kuyrukta.' : `Tek yönlü test: ret bölgesi ${alternative === 'greater' ? 'sağ' : 'sol'} kuyrukta.`, tex: `\\text{Ret bölgesi: } ${res.rejectionTex}`, critical: res.critical },
+    testChoice: { name: L('Basit doğrusal regresyon, eğim için t testi', 'Simple linear regression, t test for the slope'), reason: L(`${yName} (bağımlı) ile ${xName} (bağımsız) sayısal; ${yName} değişkeninin ${xName} ile doğrusal olarak açıklanıp açıklanmadığı sınanıyor.`, `${yName} (dependent) and ${xName} (independent) are numeric; it is tested whether ${yName} is explained linearly by ${xName}.`) },
+    alphaAndN: { alpha, n, text: L(`α = ${fmt(alpha)}; n = ${n} gözlem çifti, sd = n − 2 = ${df}.`, `α = ${fmt(alpha)}; n = ${n} observation pairs, df = n − 2 = ${df}.`) },
+    samplingDist: { exact: true, text: L('Hatalar normal dağılıyorsa ve H₀ doğruysa t istatistiği n − 2 serbestlik dereceli t dağılımına uyar.', 'If the errors are normal and H₀ is true, the t statistic follows a t distribution with n − 2 degrees of freedom.'), tex: `t = \\frac{b_1}{SH(b_1)} \\;\\sim\\; t_{${df}}` },
+    rejection: { text: alternative === 'two.sided' ? L('Çift yönlü test: ret bölgesi iki kuyrukta.', 'Two-sided test: the rejection region is in both tails.') : L(`Tek yönlü test: ret bölgesi ${alternative === 'greater' ? 'sağ' : 'sol'} kuyrukta.`, `One-sided test: the rejection region is in the ${alternative === 'greater' ? 'right' : 'left'} tail.`), tex: L(`\\text{Ret bölgesi: } ${res.rejectionTex}`, `\\text{Rejection region: } ${res.rejectionTex}`), critical: res.critical },
     steps,
     statistic: { name: 't', value: t, tex: `t = ${tex(t, 3)}` },
     pValue: res.p,
     decision: res.reject ? 'reject' : 'fail',
-    interpretation: `${decisionHead(alpha, res.p, res.reject)} ${res.reject ? `${xName}, ${yName} değişkenini anlamlı biçimde açıklamaktadır: ${xName} 1 birim arttıkça ${yName} ortalama ${fmt(Math.abs(b1), 4)} birim ${yDir}.` : `${xName} ile ${yName} arasında anlamlı bir doğrusal ilişki gösterilemedi.`} R² = ${fmt(r2, 4)}: ${yName} değişkenliğinin %${fmt(r2 * 100, 1)} kadarı ${xName} ile açıklanmaktadır. β₁ için %${fmt((1 - alpha) * 100)} güven aralığı: [${fmt(ci[0], 4)}; ${fmt(ci[1], 4)}].`,
+    interpretation: L(`${decisionHead(alpha, res.p, res.reject)} ${res.reject ? `${xName}, ${yName} değişkenini anlamlı biçimde açıklamaktadır: ${xName} 1 birim arttıkça ${yName} ortalama ${fmt(Math.abs(b1), 4)} birim ${yDir}.` : `${xName} ile ${yName} arasında anlamlı bir doğrusal ilişki gösterilemedi.`} R² = ${fmt(r2, 4)}: ${yName} değişkenliğinin %${fmt(r2 * 100, 1)} kadarı ${xName} ile açıklanmaktadır. β₁ için %${fmt((1 - alpha) * 100)} güven aralığı: [${fmt(ci[0], 4)}; ${fmt(ci[1], 4)}].`, `${decisionHead(alpha, res.p, res.reject)} ${res.reject ? `${xName} significantly explains ${yName}: when ${xName} increases by 1 unit, ${yName} ${yDir} by ${fmt(Math.abs(b1), 4)} units on average.` : `No significant linear relationship between ${xName} and ${yName} could be shown.`} R² = ${fmt(r2, 4)}: ${fmt(r2 * 100, 1)}% of the variability in ${yName} is explained by ${xName}. ${fmt((1 - alpha) * 100)}% confidence interval for β₁: [${fmt(ci[0], 4)}; ${fmt(ci[1], 4)}].`),
     effectSize: { name: 'R²', value: r2, text: `R² = ${fmt(r2, 4)} (r = ${fmt(Math.sign(b1) * Math.sqrt(Math.max(0, r2)), 4)})` },
     chart: { kind: 'continuous', dist: 't', df, observed: t, critical: res.tc, alternative, xLabel: 't' },
     warnings,
@@ -123,10 +124,10 @@ export function compute(input: RegressionInput): Solution {
       `x <- ${rVec(x)}   # ${xName}`,
       `y <- ${rVec(y)}   # ${yName}`,
       'model <- lm(y ~ x)',
-      'summary(model)   # katsayılar, t, p, R²',
-      'anova(model)     # regresyon ANOVA tablosu',
+      L('summary(model)   # katsayılar, t, p, R²', 'summary(model)   # coefficients, t, p, R²'),
+      L('anova(model)     # regresyon ANOVA tablosu', 'anova(model)     # regression ANOVA table'),
       `confint(model, level = ${1 - alpha})`,
-      'shapiro.test(residuals(model))   # artıkların normalliği',
+      L('shapiro.test(residuals(model))   # artıkların normalliği', 'shapiro.test(residuals(model))   # normality of residuals'),
       'plot(x, y); abline(model, col = "red")',
     ].join('\n'),
   };
