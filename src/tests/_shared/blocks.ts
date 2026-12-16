@@ -27,5 +27,5 @@ export function prepareBlocks(input: BlocksInput) {
 }
 
 export function rMatrix(data: number[][], blocks: string[], treatments: string[]) {
-  return `veri <- matrix(c(${data.flat().join(', ')}), nrow = ${data.length}, byrow = TRUE,\n               dimnames = list(c(${blocks.map(rStr).join(', ')}), c(${treatments.map(rStr).join(', ')})))`;
+  return `${L('veri', 'data')} <- matrix(c(${data.flat().join(', ')}), nrow = ${data.length}, byrow = TRUE,\n               dimnames = list(c(${blocks.map(rStr).join(', ')}), c(${treatments.map(rStr).join(', ')})))`;
 }

@@ -54,5 +54,5 @@ export function tableWithTotals(P: Prepared, cell: (i: number, j: number) => str
 
 export function rTable(P: Prepared): string {
   const vals = P.t.flat().join(', ');
-  return `tablo <- matrix(c(${vals}), nrow = ${P.r}, byrow = TRUE,\n                dimnames = list(c(${P.rowNames.map(rStr).join(', ')}),\n                                c(${P.colNames.map(rStr).join(', ')})))`;
+  return `${L('tablo', 'table')} <- matrix(c(${vals}), nrow = ${P.r}, byrow = TRUE,\n                dimnames = list(c(${P.rowNames.map(rStr).join(', ')}),\n                                c(${P.colNames.map(rStr).join(', ')})))`;
 }
