@@ -4,7 +4,7 @@
 
 İstatistik bölümü öğrencileri ve istatistik dersi alan diğer bölüm öğrencileri için Türkçe, tamamen tarayıcıda çalışan bir öğrenme aracı. Fikir, ESTÜ İST311 *Parametrik Olmayan İstatistiksel Teknikler* dersinden çıktı.
 
-🔗 **Canlı:** https://beratciftci4.github.io/hsifir/
+🔗 **Canlı:** https://beratciftci4.github.io/hsifirlab/
 
 ## Modüller
 
