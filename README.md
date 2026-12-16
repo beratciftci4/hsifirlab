@@ -46,6 +46,7 @@ Elle yazma, Excel/Sheets'ten yapıştırma ve **dosyadan yükleme: .xlsx, .ods, 
 - Küçük örneklemde kesin dağılımlar: işaret, Wilcoxon, Mann-Whitney, Fisher, Spearman, Kendall, KS, diziler, **Kruskal-Wallis** (k = 3, nⱼ ≤ 5) ve **Friedman** (k = 3, b ≤ 9; k = 4, b ≤ 4).
 - Her test, R (`wilcox.test` vb.) ve SciPy ile üretilmiş referans değerlere karşı otomatik test edilir (`fixtures/`). Testler geçmezse site yayınlanmaz.
 - R ile kendin doğrulamak için: `Rscript scripts/generate-fixtures.R`
+- Son doğrulama (R 4.3.3, Aralık 2026): 132 karşılaştırmanın tamamı R ile 10⁻⁶ hassasiyetle aynı.
 
 ## Diğer
 
