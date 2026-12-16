@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { L } from '../i18n';
   // k bağımsız örneklem girişi (Kruskal-Wallis; ileride k örneklem medyan testi).
   import type { TestModule, Solution, Alternative } from '../core/types';
   import { parseNumbers } from '../core/utils/parse';
@@ -34,7 +35,7 @@
     let input;
     try {
       input = {
-        groups: groups.map((g, j) => ({ name: g.name, values: parseNumbers(g.text, g.name || `Grup ${j + 1}`) })),
+        groups: groups.map((g, j) => ({ name: g.name, values: parseNumbers(g.text, g.name || L(`Grup ${j + 1}`, `Group ${j + 1}`)) })),
         alpha, method, correct, labels: { variable },
       };
     } catch (e) { error = (e as Error).message; solution = null; return; }
@@ -42,8 +43,8 @@
   }
   function fromCsv(r: CsvResult): string | void {
     if (r.kind !== 'groups') return;
-    if (r.groups.length < 2) return 'En az iki grup gerekir.';
-    if (r.groups.length > 10) return `En fazla 10 grup desteklenir; dosyada ${r.groups.length} grup var.`;
+    if (r.groups.length < 2) return L('En az iki grup gerekir.', 'At least two groups are needed.');
+    if (r.groups.length > 10) return L(`En fazla 10 grup desteklenir; dosyada ${r.groups.length} grup var.`, `At most 10 groups are supported; the file has ${r.groups.length} groups.`);
     groups = r.groups.map((g) => ({ name: g.name, text: toText(g.values) }));
     if (r.variable && !variable) variable = r.variable;
   }
@@ -54,16 +55,16 @@
     {#each groups as g, j}
       <div class="grp g{(j % 6) + 1}">
         <div class="ghead">
-          <input bind:value={g.name} placeholder={`Grup ${j + 1} adı`} aria-label={`${j + 1}. grup adı`} />
+          <input bind:value={g.name} placeholder={L(`Grup ${j + 1} adı`, `Name of group ${j + 1}`)} aria-label={L(`${j + 1}. grup adı`, `Name of group ${j + 1}`)} />
           <small class="muted">{countOf(parseNumbers, g.text)}</small>
-          {#if groups.length > 2}<button type="button" class="x" onclick={() => remove(j)} aria-label="Grubu sil">×</button>{/if}
+          {#if groups.length > 2}<button type="button" class="x" onclick={() => remove(j)} aria-label={L("Grubu sil", "Delete group")}>×</button>{/if}
         </div>
-        <textarea rows="2" bind:value={g.text} placeholder="27  31  25  35 …" aria-label={`${j + 1}. grup verisi`}></textarea>
+        <textarea rows="2" bind:value={g.text} placeholder="27  31  25  35 …" aria-label={L(`${j + 1}. grup verisi`, `Data of group ${j + 1}`)}></textarea>
       </div>
     {/each}
   </div>
-  <button type="button" class="chip addg" onclick={add}>+ Grup ekle</button>
-  <label><span>Değişken adı <small class="muted">(yorum için, isteğe bağlı)</small></span><input bind:value={variable} placeholder="ör. fide boyu" /></label>
+  <button type="button" class="chip addg" onclick={add}>{L("+ Grup ekle", "+ Add group")}</button>
+  <label><span>{L("Değişken adı", "Variable name")} <small class="muted">{L("(yorum için, isteğe bağlı)", "(for the interpretation, optional)")}</small></span><input bind:value={variable} placeholder={L("ör. fide boyu", "e.g. seedling height")} /></label>
   <CsvImport need={'groups'} onload={fromCsv} />
   <TestOptions meta={test.meta} {altLabels} bind:alternative bind:alpha bind:method bind:correct />
 </CalcShell>

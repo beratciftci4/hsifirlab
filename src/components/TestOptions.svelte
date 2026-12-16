@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { L } from '../i18n';
   // Tüm hesaplayıcıların ortak seçenek satırı: H₁, α, yöntem, süreklilik düzeltmesi.
   // Hangilerinin görüneceğini test meta.controls belirler.
   import type { Alternative, TestMeta } from '../core/types';
@@ -24,21 +25,21 @@
   const showAlt = $derived(c.alternative !== false);
   const methods = $derived(
     c.methods ?? [
-      { value: 'auto', label: 'Otomatik (küçük n ⇒ kesin/tablo)' },
-      { value: 'exact', label: 'Kesin dağılım (tablo)' },
-      { value: 'normal', label: 'Normal yaklaşım (z)' },
+      { value: 'auto', label: L('Otomatik (küçük n ⇒ kesin/tablo)', 'Automatic (small n ⇒ exact/table)') },
+      { value: 'exact', label: L('Kesin dağılım (tablo)', 'Exact distribution (table)') },
+      { value: 'normal', label: L('Normal yaklaşım (z)', 'Normal approximation (z)') },
     ],
   );
   // seçili yöntem bu testin seçenekleri arasında yoksa ilkini seç
   $effect(() => {
     if (methods.length && !methods.some((m) => m.value === method)) method = methods[0].value;
   });
-  const correctLabel = $derived(c.correct === undefined ? 'Normal yaklaşımda süreklilik düzeltmesi (R varsayılanı)' : c.correct);
+  const correctLabel = $derived(c.correct === undefined ? L('Normal yaklaşımda süreklilik düzeltmesi (R varsayılanı)', 'Continuity correction for the normal approximation (R default)') : c.correct);
 </script>
 
 <div class="row">
   {#if showAlt}
-    <label><span>Alternatif hipotez (H₁)</span>
+    <label><span>{L("Alternatif hipotez (H₁)", "Alternative hypothesis (H₁)")}</span>
       <select bind:value={alternative}>
         <option value="two.sided">{labels['two.sided']}</option>
         <option value="less">{labels.less}</option>
@@ -46,13 +47,13 @@
       </select>
     </label>
   {/if}
-  <label><span>Anlamlılık düzeyi (α)</span>
+  <label><span>{L("Anlamlılık düzeyi (α)", "Significance level (α)")}</span>
     <select bind:value={alpha}>
       <option value={0.01}>0,01</option><option value={0.05}>0,05</option><option value={0.1}>0,10</option>
     </select>
   </label>
   {#if methods.length > 1}
-    <label><span>Yöntem</span>
+    <label><span>{L("Yöntem", "Method")}</span>
       <select bind:value={method}>
         {#each methods as m}<option value={m.value}>{m.label}</option>{/each}
       </select>

@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { L } from '../i18n';
   // Dizi girişi (runs testi): iki sembollü dizi ya da sayısal veri + eşik.
   import type { TestModule, Solution, Alternative } from '../core/types';
   import { parseNumbers, parseNumber } from '../core/utils/parse';
@@ -18,7 +19,7 @@
   let story = $state('');
   let solution = $state<Solution | null>(null);
   let error = $state('');
-  const altLabels = { 'two.sided': 'Çift yönlü (rastgele değil)', less: 'Sol kuyruk (az dizi: kümelenme)', greater: 'Sağ kuyruk (çok dizi: düzenli değişim)' } as const;
+  const altLabels = { 'two.sided': L('Çift yönlü (rastgele değil)', 'Two-sided (not random)'), less: L('Sol kuyruk (az dizi: kümelenme)', 'Left-tailed (few runs: clustering)'), greater: L('Sağ kuyruk (çok dizi: düzenli değişim)', 'Right-tailed (many runs: regular alternation)') } as const;
 
   function tokens(t: string): string[] {
     const s = t.trim();
@@ -29,7 +30,7 @@
     if (mode === 'numbers') return '';
     const tk = tokens(text);
     const kinds = [...new Set(tk)];
-    return tk.length ? `${tk.length} gözlem · semboller: ${kinds.join(', ')}` : '';
+    return tk.length ? L(`${tk.length} gözlem · semboller: ${kinds.join(', ')}`, `${tk.length} observations · symbols: ${kinds.join(', ')}`) : '';
   });
 
   function loadExample(i: number) {
@@ -46,7 +47,7 @@
     try {
       input = mode === 'symbols'
         ? { symbols: tokens(text), alternative, alpha, method }
-        : { values: parseNumbers(text, 'Veri'), cutoff: cutoff === 'custom' ? parseNumber(custom, 'Eşik') : cutoff, alternative, alpha, method };
+        : { values: parseNumbers(text, L('Veri', 'Data')), cutoff: cutoff === 'custom' ? parseNumber(custom, L('Eşik', 'Cut-off')) : cutoff, alternative, alpha, method };
     } catch (e) { error = (e as Error).message; solution = null; return; }
     ({ solution, error } = runSolve(test, input));
   }
@@ -60,25 +61,25 @@
 
 <CalcShell {test} {story} {error} {solution} onexample={loadExample} onsolve={solve}>
   <div class="seg">
-    <button type="button" class:on={mode === 'symbols'} onclick={() => (mode = 'symbols')}>İki sembollü dizi</button>
-    <button type="button" class:on={mode === 'numbers'} onclick={() => (mode = 'numbers')}>Sayısal veri</button>
+    <button type="button" class:on={mode === 'symbols'} onclick={() => (mode = 'symbols')}>{L("İki sembollü dizi", "Two-symbol sequence")}</button>
+    <button type="button" class:on={mode === 'numbers'} onclick={() => (mode = 'numbers')}>{L("Sayısal veri", "Numeric data")}</button>
   </div>
   <label>
-    <span>{mode === 'symbols' ? 'Dizi (gözlenme sırasıyla)' : 'Veri (gözlenme sırasıyla)'} <small class="muted">{info}</small></span>
-    <textarea rows="3" bind:value={text} placeholder={mode === 'symbols' ? 'Y Y T Y T T … ya da EEKEKK' : '10,2  10,4  10,1  10,3 …'}></textarea>
+    <span>{mode === 'symbols' ? L('Dizi (gözlenme sırasıyla)', 'Sequence (in order of observation)') : L('Veri (gözlenme sırasıyla)', 'Data (in order of observation)')} <small class="muted">{info}</small></span>
+    <textarea rows="3" bind:value={text} placeholder={mode === 'symbols' ? L('Y Y T Y T T … ya da EEKEKK', 'H H T H T T … or YYNYNN') : L('10,2  10,4  10,1  10,3 …', '10.2  10.4  10.1  10.3 …')}></textarea>
   </label>
   {#if mode === 'numbers'}
     <div class="grid2">
-      <label><span>Eşik</span>
+      <label><span>{L("Eşik", "Cut-off")}</span>
         <select bind:value={cutoff}>
-          <option value="median">Medyan (önerilen)</option>
-          <option value="mean">Ortalama</option>
-          <option value="custom">Belirli bir değer</option>
+          <option value="median">{L("Medyan (önerilen)", "Median (recommended)")}</option>
+          <option value="mean">{L("Ortalama", "Mean")}</option>
+          <option value="custom">{L("Belirli bir değer", "A given value")}</option>
         </select>
       </label>
-      {#if cutoff === 'custom'}<label><span>Eşik değeri</span><input inputmode="decimal" bind:value={custom} /></label>{/if}
+      {#if cutoff === 'custom'}<label><span>{L("Eşik değeri", "Cut-off value")}</span><input inputmode="decimal" bind:value={custom} /></label>{/if}
     </div>
-    <p class="hint">Eşikten büyük değerler "+", küçük değerler "−" olarak kodlanır; eşiğe eşit değerler atılır.</p>
+    <p class="hint">{L("Eşikten büyük değerler \"+\", küçük değerler \"−\" olarak kodlanır; eşiğe eşit değerler atılır.", "Values above the cut-off are coded \"+\", values below \"−\"; values equal to the cut-off are dropped.")}</p>
   {/if}
   <CsvImport need={'sequence'} onload={fromCsv} />
   <TestOptions meta={test.meta} {altLabels} bind:alternative bind:alpha bind:method bind:correct />

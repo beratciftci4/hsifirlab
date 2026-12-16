@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { L } from '../i18n';
   // İki değişkenli (eşleşmiş X, Y) giriş: Spearman, ileride Kendall tau ve Pearson.
   import type { TestModule, Solution, Alternative } from '../core/types';
   import { parseNumbers } from '../core/utils/parse';
@@ -18,9 +19,9 @@
   let error = $state('');
 
   const altLabels = {
-    'two.sided': 'Çift yönlü (ilişki var, ρ ≠ 0)',
-    less: 'Sol kuyruk (negatif ilişki, ρ < 0)',
-    greater: 'Sağ kuyruk (pozitif ilişki, ρ > 0)',
+    'two.sided': L('Çift yönlü (ilişki var, ρ ≠ 0)', 'Two-sided (association, ρ ≠ 0)'),
+    less: L('Sol kuyruk (negatif ilişki, ρ < 0)', 'Left-tailed (negative association, ρ < 0)'),
+    greater: L('Sağ kuyruk (pozitif ilişki, ρ > 0)', 'Right-tailed (positive association, ρ > 0)'),
   } as const;
 
   function applyPaste() {
@@ -31,10 +32,10 @@
       xName = pairs[0][0] ?? xName; yName = pairs[0][1] ?? yName;
       body = pairs.slice(1);
     }
-    if (body.some((p) => p.length < 2)) { pasteMsg = 'Her satırda iki değer (X ve Y) olmalı.'; return; }
+    if (body.some((p) => p.length < 2)) { pasteMsg = L('Her satırda iki değer (X ve Y) olmalı.', 'Each row must contain two values (X and Y).'); return; }
     xText = body.map((p) => p[0]).join('  ');
     yText = body.map((p) => p[1]).join('  ');
-    pasteMsg = `${body.length} çift yüklendi.`;
+    pasteMsg = L(`${body.length} çift yüklendi.`, `${body.length} pairs loaded.`);
   }
 
   function loadExample(i: number) {
@@ -66,21 +67,21 @@
 <CalcShell {test} {story} {error} {solution} onexample={loadExample} onsolve={solve}>
   <div class="grid2">
     <label>
-      <span>X değişkeni <small class="muted">({countOf(parseNumbers, xText)})</small></span>
-      <input bind:value={xName} placeholder="Ad: ör. Çalışma saati" />
+      <span>{L("X değişkeni", "X variable")} <small class="muted">({countOf(parseNumbers, xText)})</small></span>
+      <input bind:value={xName} placeholder={L("Ad: ör. Çalışma saati", "Name: e.g. Study hours")} />
       <textarea rows="3" bind:value={xText} placeholder="1  2  2  3  4 …"></textarea>
     </label>
     <label>
-      <span>Y değişkeni <small class="muted">({countOf(parseNumbers, yText)})</small></span>
-      <input bind:value={yName} placeholder="Ad: ör. Not" />
+      <span>{L("Y değişkeni", "Y variable")} <small class="muted">({countOf(parseNumbers, yText)})</small></span>
+      <input bind:value={yName} placeholder={L("Ad: ör. Not", "Name: e.g. Grade")} />
       <textarea rows="3" bind:value={yText} placeholder="2  1  3  3  5 …"></textarea>
     </label>
   </div>
-  <p class="hint">Değerler çiftler halinde aynı sırayla girilmelidir: i. X ile i. Y aynı birime aittir.</p>
+  <p class="hint">{L("Değerler çiftler halinde aynı sırayla girilmelidir: i. X ile i. Y aynı birime aittir.", "Enter the values as pairs in the same order: the i-th X and the i-th Y belong to the same unit.")}</p>
   <details class="paste">
-    <summary>İki sütunu birlikte yapıştır (Excel / Sheets)</summary>
-    <textarea rows="4" bind:value={pasteText} placeholder={'Saat\tNot\n1\t2\n2\t1\n2\t3'}></textarea>
-    <div class="pasterow"><button type="button" class="chip" onclick={applyPaste}>Aktar</button> <span class="muted">{pasteMsg}</span></div>
+    <summary>{L("İki sütunu birlikte yapıştır (Excel / Sheets)", "Paste both columns together (Excel / Sheets)")}</summary>
+    <textarea rows="4" bind:value={pasteText} placeholder={L('Saat\tNot\n1\t2\n2\t1\n2\t3', 'Hours\tGrade\n1\t2\n2\t1\n2\t3')}></textarea>
+    <div class="pasterow"><button type="button" class="chip" onclick={applyPaste}>{L("Aktar", "Load")}</button> <span class="muted">{pasteMsg}</span></div>
   </details>
   <CsvImport need={'pair'} onload={fromCsv} />
   <TestOptions meta={test.meta} {altLabels} bind:alternative bind:alpha bind:method bind:correct />

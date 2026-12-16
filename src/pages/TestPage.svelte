@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { L } from '../i18n';
   import { getTest, designLabels } from '../tests/registry';
   import TestInfo from '../components/TestInfo.svelte';
   import OneOrPairedCalculator from '../components/OneOrPairedCalculator.svelte';
@@ -21,22 +22,22 @@
 </script>
 
 {#if !test}
-  <p>Bu test bulunamadı. <a href="#/kutuphane">Kütüphaneye dön</a></p>
+  <p>{L("Bu test bulunamadı.", "Test not found.")} <a href="#/kutuphane">{L("Kütüphaneye dön", "Back to the library")}</a></p>
 {:else}
   <header class="th">
-    <a class="back" href="#/kutuphane">← Testler</a>
+    <a class="back" href="#/kutuphane">{L("← Testler", "← Tests")}</a>
     <h1>{test.meta.name}</h1>
     <div class="tags">
       {#each test.meta.designs as d}<span class="tag">{designLabels[d]}</span>{/each}
-      {#if test.meta.parametric}<span class="tag par">Parametrik</span>{/if}
-      {#if test.meta.parametricAlternative}<span class="tag alt">Parametrik karşılığı: {test.meta.parametricAlternative}</span>{/if}
-      {#if test.meta.nonparametricAlternative}<span class="tag alt">Parametrik olmayan karşılığı: {test.meta.nonparametricAlternative}</span>{/if}
+      {#if test.meta.parametric}<span class="tag par">{L("Parametrik", "Parametric")}</span>{/if}
+      {#if test.meta.parametricAlternative}<span class="tag alt">{L("Parametrik karşılığı:", "Parametric counterpart:")} {test.meta.parametricAlternative}</span>{/if}
+      {#if test.meta.nonparametricAlternative}<span class="tag alt">{L("Parametrik olmayan karşılığı:", "Nonparametric counterpart:")} {test.meta.nonparametricAlternative}</span>{/if}
     </div>
   </header>
 
   <div class="tabs">
-    <button class:on={tab === 'calc'} onclick={() => (tab = 'calc')}>🧮 Hesapla</button>
-    <button class:on={tab === 'info'} onclick={() => (tab = 'info')}>📘 Bilgi kartı</button>
+    <button class:on={tab === 'calc'} onclick={() => (tab = 'calc')}>{L("🧮 Hesapla", "🧮 Calculate")}</button>
+    <button class:on={tab === 'info'} onclick={() => (tab = 'info')}>{L("📘 Bilgi kartı", "📘 Info card")}</button>
   </div>
 
   {#if tab === 'info'}
@@ -66,7 +67,7 @@
   {:else if test.meta.inputType === 'distribution'}
     <DistributionCalculator {test} />
   {:else}
-    <p class="muted">Bu test için hesaplayıcı henüz hazır değil.</p>
+    <p class="muted">{L("Bu test için hesaplayıcı henüz hazır değil.", "The calculator for this test is not ready yet.")}</p>
   {/if}
 {/if}
 

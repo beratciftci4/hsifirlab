@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { L } from '../i18n';
   // İki bağımsız oran: her grup için başarı sayısı ve deneme sayısı.
   import type { TestModule, Solution, Alternative } from '../core/types';
   import { parseNumber } from '../core/utils/parse';
@@ -39,7 +40,7 @@
 
   function fromCsv(r: CsvResult): string | void {
     if (r.kind !== 'crosstab') return;
-    if (r.table.length !== 2 || r.table[0].length !== 2) return `2 × 2 tablo bekleniyor; ${r.table.length} × ${r.table[0]?.length ?? 0} bulundu.`;
+    if (r.table.length !== 2 || r.table[0].length !== 2) return L(`2 × 2 tablo bekleniyor; ${r.table.length} × ${r.table[0]?.length ?? 0} bulundu.`, `A 2 × 2 table is expected; found ${r.table.length} × ${r.table[0]?.length ?? 0}.`);
     g1 = r.rowNames[0]; g2 = r.rowNames[1]; success = r.colNames[0];
     x1 = String(r.table[0][0]); n1 = String(r.table[0][0] + r.table[0][1]);
     x2 = String(r.table[1][0]); n2 = String(r.table[1][0] + r.table[1][1]);
@@ -49,17 +50,17 @@
 <CalcShell {test} {story} {error} {solution} onexample={loadExample} onsolve={solve}>
   <div class="grid2">
     <fieldset>
-      <legend><input class="gname" bind:value={g1} placeholder="1. grup adı" /></legend>
-      <label><span>Başarı sayısı (x₁)</span><input inputmode="numeric" bind:value={x1} placeholder="ör. 46" /></label>
-      <label><span>Deneme sayısı (n₁)</span><input inputmode="numeric" bind:value={n1} placeholder="ör. 200" /></label>
+      <legend><input class="gname" bind:value={g1} placeholder={L("1. grup adı", "Name of group 1")} /></legend>
+      <label><span>{L("Başarı sayısı (x₁)", "Number of successes (x₁)")}</span><input inputmode="numeric" bind:value={x1} placeholder={L("ör. 46", "e.g. 46")} /></label>
+      <label><span>{L("Deneme sayısı (n₁)", "Number of trials (n₁)")}</span><input inputmode="numeric" bind:value={n1} placeholder={L("ör. 200", "e.g. 200")} /></label>
     </fieldset>
     <fieldset>
-      <legend><input class="gname" bind:value={g2} placeholder="2. grup adı" /></legend>
-      <label><span>Başarı sayısı (x₂)</span><input inputmode="numeric" bind:value={x2} placeholder="ör. 27" /></label>
-      <label><span>Deneme sayısı (n₂)</span><input inputmode="numeric" bind:value={n2} placeholder="ör. 180" /></label>
+      <legend><input class="gname" bind:value={g2} placeholder={L("2. grup adı", "Name of group 2")} /></legend>
+      <label><span>{L("Başarı sayısı (x₂)", "Number of successes (x₂)")}</span><input inputmode="numeric" bind:value={x2} placeholder={L("ör. 27", "e.g. 27")} /></label>
+      <label><span>{L("Deneme sayısı (n₂)", "Number of trials (n₂)")}</span><input inputmode="numeric" bind:value={n2} placeholder={L("ör. 180", "e.g. 180")} /></label>
     </fieldset>
   </div>
-  <label><span>"Başarı" neyi ifade ediyor? <small class="muted">(yorum için)</small></span><input bind:value={success} placeholder="ör. satın alma" /></label>
+  <label><span>{L("\"Başarı\" neyi ifade ediyor?", "What does \"success\" mean?")} <small class="muted">{L("(yorum için)", "(for the interpretation)")}</small></span><input bind:value={success} placeholder={L("ör. satın alma", "e.g. purchase")} /></label>
   <CsvImport need={'crosstab'} onload={fromCsv} />
   <TestOptions meta={test.meta} altLabels={test.meta.controls!.altLabels!} bind:alternative bind:alpha bind:method bind:correct />
 </CalcShell>

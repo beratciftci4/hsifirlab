@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { L } from '../i18n';
   // İki yönlü ANOVA girişi: A × B hücre ızgarası, her hücrede tekrarlı gözlemler.
   import type { TestModule, Solution } from '../core/types';
   import { parseNumbers } from '../core/utils/parse';
@@ -48,15 +49,15 @@
 
 <CalcShell {test} {story} {error} {solution} onexample={loadExample} onsolve={solve}>
   <div class="grid3">
-    <label><span>Satır faktörü (A)</span><input bind:value={aName} placeholder="ör. Gübre" /></label>
-    <label><span>Sütun faktörü (B)</span><input bind:value={bName} placeholder="ör. Çeşit" /></label>
-    <label><span>Bağımlı değişken <small class="muted">(yorum için)</small></span><input bind:value={variable} placeholder="ör. verim" /></label>
+    <label><span>{L("Satır faktörü (A)", "Row factor (A)")}</span><input bind:value={aName} placeholder={L("ör. Gübre", "e.g. Fertiliser")} /></label>
+    <label><span>{L("Sütun faktörü (B)", "Column factor (B)")}</span><input bind:value={bName} placeholder={L("ör. Çeşit", "e.g. Variety")} /></label>
+    <label><span>{L("Bağımlı değişken", "Dependent variable")} <small class="muted">{L("(yorum için)", "(for the interpretation)")}</small></span><input bind:value={variable} placeholder={L("ör. verim", "e.g. yield")} /></label>
   </div>
   <div class="levels">
-    <label><span>{aName || 'A'} düzey sayısı</span><select bind:value={a}>{#each LEVELS as l}<option value={l}>{l}</option>{/each}</select></label>
-    <label><span>{bName || 'B'} düzey sayısı</span><select bind:value={b}>{#each LEVELS as l}<option value={l}>{l}</option>{/each}</select></label>
+    <label><span>{aName || 'A'} {L("düzey sayısı", "levels")}</span><select bind:value={a}>{#each LEVELS as l}<option value={l}>{l}</option>{/each}</select></label>
+    <label><span>{bName || 'B'} {L("düzey sayısı", "levels")}</span><select bind:value={b}>{#each LEVELS as l}<option value={l}>{l}</option>{/each}</select></label>
   </div>
-  <p class="muted small">Her hücreye o birleşimdeki gözlemleri boşlukla ayırarak yaz. Tüm hücrelerde aynı sayıda gözlem olmalı; hücre başına tek gözlem varsa etkileşimsiz model kurulur.</p>
+  <p class="muted small">{L("Her hücreye o birleşimdeki gözlemleri boşlukla ayırarak yaz. Tüm hücrelerde aynı sayıda gözlem olmalı; hücre başına tek gözlem varsa etkileşimsiz model kurulur.", "Type the observations of each combination in its cell, separated by spaces. All cells must have the same number of observations; with one observation per cell a model without interaction is used.")}</p>
   <div class="tw">
     <table>
       <thead>
@@ -69,7 +70,7 @@
         {#each Array(a) as _, i}
           <tr>
             <th><input class="lv" bind:value={aNames[i]} placeholder="{aName || 'A'}{i + 1}" /></th>
-            {#each Array(b) as _, j}<td><textarea rows="2" bind:value={cells[i][j]} placeholder="ör. 48 52 50"></textarea></td>{/each}
+            {#each Array(b) as _, j}<td><textarea rows="2" bind:value={cells[i][j]} placeholder={L("ör. 48 52 50", "e.g. 48 52 50")}></textarea></td>{/each}
           </tr>
         {/each}
       </tbody>

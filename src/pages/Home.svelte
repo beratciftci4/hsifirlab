@@ -1,32 +1,36 @@
+<script lang="ts">
+  import { L } from '../i18n';
+</script>
+
 <section class="hero">
   <h1>H<sub>0</sub> Lab</h1>
-  <p class="lead">Doğru testi seç, testi öğren, kendi verinle sınav formatında adım adım çöz.</p>
+  <p class="lead">{L("Doğru testi seç, testi öğren, kendi verinle sınav formatında adım adım çöz.", "Choose the right test, learn it, and solve it step by step with your own data in exam format.")}</p>
 </section>
 
 <div class="grid">
   <a class="card mod" href="#/sihirbaz">
-    <h2>Hangi test?</h2>
-    <p>Birkaç soruyu yanıtla, uygun testi ve nedenini gör.</p>
+    <h2>{L("Hangi test?", "Which test?")}</h2>
+    <p>{L("Birkaç soruyu yanıtla, uygun testi ve nedenini gör.", "Answer a few questions and see the right test and why.")}</p>
   </a>
   <a class="card mod" href="#/kutuphane">
-    <h2>Testler</h2>
-    <p>Her test için hesaplayıcı ve bilgi kartı: varsayımlar, formüller, hipotezler, sık yapılan hatalar.</p>
+    <h2>{L("Testler", "Tests")}</h2>
+    <p>{L("Her test için hesaplayıcı ve bilgi kartı: varsayımlar, formüller, hipotezler, sık yapılan hatalar.", "A calculator and an info card for every test: assumptions, formulas, hypotheses, common mistakes.")}</p>
   </a>
   <a class="card mod" href="#/alistirma">
-    <h2>Alıştırma</h2>
-    <p>Rastgele sorularla testi seçmeyi, istatistiği hesaplamayı ve karar vermeyi çalış.</p>
+    <h2>{L("Alıştırma", "Practice")}</h2>
+    <p>{L("Rastgele sorularla testi seçmeyi, istatistiği hesaplamayı ve karar vermeyi çalış.", "Practise choosing the test, computing the statistic and making the decision with random questions.")}</p>
   </a>
 </div>
 
 <section class="how card">
-  <h2>Çözüm formatı</h2>
+  <h2>{L("Çözüm formatı", "Solution format")}</h2>
   <ol>
-    <li>Hipotezler</li>
-    <li>Test ve seçilme gerekçesi</li>
-    <li>Anlamlılık düzeyi ve n</li>
-    <li>Örnekleme dağılımı</li>
-    <li>Ret bölgesi ve kritik değer</li>
-    <li>İşlemler, karar ve yorum</li>
+    <li>{L("Hipotezler", "Hypotheses")}</li>
+    <li>{L("Test ve seçilme gerekçesi", "Test and justification")}</li>
+    <li>{L("Anlamlılık düzeyi ve n", "Significance level and n")}</li>
+    <li>{L("Örnekleme dağılımı", "Sampling distribution")}</li>
+    <li>{L("Ret bölgesi ve kritik değer", "Rejection region and critical value")}</li>
+    <li>{L("İşlemler, karar ve yorum", "Calculations, decision and interpretation")}</li>
   </ol>
 </section>
 

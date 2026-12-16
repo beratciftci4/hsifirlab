@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { L } from '../i18n';
   // Uyum iyiliği girişi: kategori, gözlenen frekans, (isteğe bağlı) beklenen oran.
   import type { TestModule, Solution, Alternative } from '../core/types';
   import CalcShell from './CalcShell.svelte';
@@ -28,7 +29,7 @@
   }
 
   function solve() {
-    if (rows.some((r) => r.o.trim() === '' || Number.isNaN(num(r.o)))) { error = 'Her kategori için gözlenen frekansı girin.'; solution = null; return; }
+    if (rows.some((r) => r.o.trim() === '' || Number.isNaN(num(r.o)))) { error = L('Her kategori için gözlenen frekansı girin.', 'Enter the observed frequency of every category.'); solution = null; return; }
     const anyP = rows.some((r) => r.p.trim() !== '');
     ({ solution, error } = runSolve(test, {
       categories: rows.map((r) => ({ name: r.name, observed: num(r.o), p: anyP ? (r.p.trim() === '' ? NaN : num(r.p)) : undefined })),
@@ -37,7 +38,7 @@
   }
   function fromCsv(r: CsvResult): string | void {
     if (r.kind !== 'categorical') return;
-    if (r.counts.length < 2) return 'En az iki kategori gerekir.';
+    if (r.counts.length < 2) return L('En az iki kategori gerekir.', 'At least two categories are needed.');
     rows = r.counts.map((c) => ({ name: c.name, o: String(c.count), p: '' }));
     if (!variable) variable = r.name;
   }
@@ -45,25 +46,25 @@
 
 <CalcShell {test} {story} {error} {solution} onexample={loadExample} onsolve={solve}>
   <div class="tbl">
-    <div class="head"><span>Kategori</span><span>Gözlenen (O)</span><span>Beklenen oran <small class="muted">(boş = eşit)</small></span><span></span></div>
+    <div class="head"><span>{L("Kategori", "Category")}</span><span>{L("Gözlenen (O)", "Observed (O)")}</span><span>{L("Beklenen oran", "Expected proportion")} <small class="muted">{L("(boş = eşit)", "(blank = equal)")}</small></span><span></span></div>
     {#each rows as r, i}
       <div class="r">
-        <input bind:value={r.name} placeholder={`Kategori ${i + 1}`} aria-label="Kategori adı" />
-        <input inputmode="numeric" bind:value={r.o} aria-label="Gözlenen frekans" />
-        <input inputmode="decimal" bind:value={r.p} placeholder="ör. 0,25 ya da 9" aria-label="Beklenen oran" />
-        <button type="button" class="x" onclick={() => rows.length > 2 && rows.splice(i, 1)} aria-label="Satırı sil">×</button>
+        <input bind:value={r.name} placeholder={L(`Kategori ${i + 1}`, `Category ${i + 1}`)} aria-label={L("Kategori adı", "Category name")} />
+        <input inputmode="numeric" bind:value={r.o} aria-label={L("Gözlenen frekans", "Observed frequency")} />
+        <input inputmode="decimal" bind:value={r.p} placeholder={L("ör. 0,25 ya da 9", "e.g. 0.25 or 9")} aria-label={L("Beklenen oran", "Expected proportion")} />
+        <button type="button" class="x" onclick={() => rows.length > 2 && rows.splice(i, 1)} aria-label={L("Satırı sil", "Delete row")}>×</button>
       </div>
     {/each}
   </div>
-  <button type="button" class="chip add" onclick={() => rows.push({ name: '', o: '', p: '' })}>+ Kategori ekle</button>
-  <p class="hint">Oranlar toplamı 1 olmak zorunda değil: 9, 3, 3, 1 gibi oranlar da girilebilir.</p>
+  <button type="button" class="chip add" onclick={() => rows.push({ name: '', o: '', p: '' })}>{L("+ Kategori ekle", "+ Add category")}</button>
+  <p class="hint">{L("Oranlar toplamı 1 olmak zorunda değil: 9, 3, 3, 1 gibi oranlar da girilebilir.", "The proportions need not add up to 1: ratios such as 9, 3, 3, 1 also work.")}</p>
   <div class="grid2">
-    <label><span>Değişken adı <small class="muted">(yorum için)</small></span><input bind:value={variable} placeholder="ör. zar sonucu" /></label>
-    <label><span>Veriden tahmin edilen parametre sayısı (m)</span>
+    <label><span>{L("Değişken adı", "Variable name")} <small class="muted">{L("(yorum için)", "(for the interpretation)")}</small></span><input bind:value={variable} placeholder={L("ör. zar sonucu", "e.g. die outcome")} /></label>
+    <label><span>{L("Veriden tahmin edilen parametre sayısı (m)", "Number of parameters estimated from the data (m)")}</span>
       <select bind:value={estimated}>
-        <option value={0}>0 (oranlar önceden belli)</option>
-        <option value={1}>1 (ör. Poisson λ, binom p)</option>
-        <option value={2}>2 (ör. normal μ ve σ)</option>
+        <option value={0}>{L("0 (oranlar önceden belli)", "0 (proportions known in advance)")}</option>
+        <option value={1}>{L("1 (ör. Poisson λ, binom p)", "1 (e.g. Poisson λ, binomial p)")}</option>
+        <option value={2}>{L("2 (ör. normal μ ve σ)", "2 (e.g. normal μ and σ)")}</option>
       </select>
     </label>
   </div>

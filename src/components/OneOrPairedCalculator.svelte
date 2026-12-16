@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { L } from '../i18n';
   // Tek örneklem / bağımlı iki örneklem testleri için form (işaret testi, Wilcoxon).
   import type { TestModule, Solution, Alternative } from '../core/types';
   import { parseNumbers, parseNumber } from '../core/utils/parse';
@@ -24,7 +25,7 @@
 
   const ref = $derived(mode === 'paired' ? '0' : m0Text || (isMean ? 'μ₀' : 'M₀'));
   const altLabels = $derived({
-    'two.sided': `Çift yönlü (≠ ${ref})`, less: `Sol kuyruk (< ${ref})`, greater: `Sağ kuyruk (> ${ref})`,
+    'two.sided': L(`Çift yönlü (≠ ${ref})`, `Two-sided (≠ ${ref})`), less: L(`Sol kuyruk (< ${ref})`, `Left-tailed (< ${ref})`), greater: L(`Sağ kuyruk (> ${ref})`, `Right-tailed (> ${ref})`),
   });
 
   function loadExample(i: number) {
@@ -46,7 +47,7 @@
     try {
       input = {
         mode, alternative, alpha, method, correct,
-        x: parseNumbers(xText, mode === 'paired' ? (xName || 'X') : 'Veri'),
+        x: parseNumbers(xText, mode === 'paired' ? (xName || 'X') : L('Veri', 'Data')),
         y: mode === 'paired' ? parseNumbers(yText, yName || 'Y') : undefined,
         m0: mode === 'one' && !test.meta.controls?.noRef ? parseNumber(m0Text, isMean ? 'μ₀' : 'M₀') : 0,
         sigma: showSigma ? parseNumber(sigmaText, 'σ') : undefined,
@@ -63,38 +64,38 @@
 
 <CalcShell {test} {story} {error} {solution} onexample={loadExample} onsolve={solve}>
   <div class="seg" role="tablist">
-    <button type="button" class:on={mode === 'one'} onclick={() => (mode = 'one')}>Tek örneklem</button>
-    <button type="button" class:on={mode === 'paired'} onclick={() => (mode = 'paired')}>Bağımlı iki örneklem</button>
+    <button type="button" class:on={mode === 'one'} onclick={() => (mode = 'one')}>{L("Tek örneklem", "One sample")}</button>
+    <button type="button" class:on={mode === 'paired'} onclick={() => (mode = 'paired')}>{L("Bağımlı iki örneklem", "Two dependent samples")}</button>
   </div>
 
   {#if mode === 'one'}
     <label>
-      <span>Veri <small class="muted">({countOf(parseNumbers, xText)}) · boşluk, satır ya da ; ile ayır; ondalık için virgül veya nokta</small></span>
-      <textarea rows="3" bind:value={xText} placeholder="12,5  9,8  14,2  11  15,6 …"></textarea>
+      <span>{L("Veri", "Data")} <small class="muted">({countOf(parseNumbers, xText)}{L(") · boşluk, satır ya da ; ile ayır; ondalık için virgül veya nokta", ") · separate with spaces, new lines or ;")}</small></span>
+      <textarea rows="3" bind:value={xText} placeholder={L("12,5  9,8  14,2  11  15,6 …", "12.5  9.8  14.2  11  15.6 …")}></textarea>
     </label>
     <div class="grid3">
-      {#if !test.meta.controls?.noRef}<label><span>{isMean ? 'Test edilen ortalama (μ₀)' : 'Test edilen medyan (M₀)'}</span><input inputmode="decimal" bind:value={m0Text} /></label>{/if}
-      <label><span>Değişken adı <small class="muted">(yorum için)</small></span><input bind:value={variable} placeholder="ör. bekleme süresi" /></label>
-      <label><span>Birim</span><input bind:value={unit} placeholder="ör. dk" /></label>
+      {#if !test.meta.controls?.noRef}<label><span>{isMean ? L('Test edilen ortalama (μ₀)', 'Hypothesised mean (μ₀)') : L('Test edilen medyan (M₀)', 'Hypothesised median (M₀)')}</span><input inputmode="decimal" bind:value={m0Text} /></label>{/if}
+      <label><span>{L("Değişken adı", "Variable name")} <small class="muted">{L("(yorum için)", "(for the interpretation)")}</small></span><input bind:value={variable} placeholder={L("ör. bekleme süresi", "e.g. waiting time")} /></label>
+      <label><span>{L("Birim", "Unit")}</span><input bind:value={unit} placeholder={L("ör. dk", "e.g. min")} /></label>
     </div>
   {:else}
     <div class="grid2">
       <label>
-        <span>1. ölçüm (X) <small class="muted">({countOf(parseNumbers, xText)})</small></span>
-        <input bind:value={xName} placeholder="Ad: ör. Sonra" />
+        <span>{L("1. ölçüm (X)", "Measurement 1 (X)")} <small class="muted">({countOf(parseNumbers, xText)})</small></span>
+        <input bind:value={xName} placeholder={L("Ad: ör. Sonra", "Name: e.g. After")} />
         <textarea rows="3" bind:value={xText} placeholder="68  54  79 …"></textarea>
       </label>
       <label>
-        <span>2. ölçüm (Y) <small class="muted">({countOf(parseNumbers, yText)})</small></span>
-        <input bind:value={yName} placeholder="Ad: ör. Önce" />
+        <span>{L("2. ölçüm (Y)", "Measurement 2 (Y)")} <small class="muted">({countOf(parseNumbers, yText)})</small></span>
+        <input bind:value={yName} placeholder={L("Ad: ör. Önce", "Name: e.g. Before")} />
         <textarea rows="3" bind:value={yText} placeholder="62  55  71 …"></textarea>
       </label>
     </div>
-    <p class="hint">Fark d = X − Y olarak hesaplanır. Değerler aynı sırayla (aynı birime ait) girilmelidir.</p>
+    <p class="hint">{L("Fark d = X − Y olarak hesaplanır. Değerler aynı sırayla (aynı birime ait) girilmelidir.", "The difference is computed as d = X − Y. Enter the values in the same order (each pair from the same unit).")}</p>
   {/if}
 
   {#if showSigma}
-    <label class="sig"><span>Bilinen anakütle standart sapması σ {mode === 'paired' ? '(farkların)' : ''}</span><input inputmode="decimal" bind:value={sigmaText} placeholder="ör. 10" /></label>
+    <label class="sig"><span>{L("Bilinen anakütle standart sapması σ", "Known population standard deviation σ")} {mode === 'paired' ? L('(farkların)', '(of the differences)') : ''}</span><input inputmode="decimal" bind:value={sigmaText} placeholder={L("ör. 10", "e.g. 10")} /></label>
   {/if}
   <CsvImport need={mode === 'one' ? 'one' : 'pair'} onload={fromCsv} />
   <TestOptions meta={test.meta} {altLabels} bind:alternative bind:alpha bind:method bind:correct />

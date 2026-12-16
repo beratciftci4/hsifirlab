@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { L } from '../i18n';
   import { registry, planned, designLabels } from '../tests/registry';
   import type { Design } from '../core/types';
 
@@ -13,10 +14,10 @@
   const soon = planned.map((p) => p.name);
 </script>
 
-<h1>Testler</h1>
-<p class="muted lead">Hangi testi seçeceğinden emin değilsen <a href="#/sihirbaz">Hangi test?</a> sihirbazını kullan.</p>
-<input class="search" type="search" bind:value={q} placeholder="Test ara: ör. medyan, korelasyon, eşleştirilmiş, ANOVA…" aria-label="Test ara" />
-{#if !groups.length}<p class="muted">"{q}" için test bulunamadı.</p>{/if}
+<h1>{L("Testler", "Tests")}</h1>
+<p class="muted lead">{L("Hangi testi seçeceğinden emin değilsen", "Not sure which test to choose? Use the")} <a href="#/sihirbaz">{L("Hangi test?", "Which test?")}</a> {L("sihirbazını kullan.", "wizard.")}</p>
+<input class="search" type="search" bind:value={q} placeholder={L("Test ara: ör. medyan, korelasyon, eşleştirilmiş, ANOVA…", "Search tests: e.g. median, correlation, paired, ANOVA…")} aria-label={L("Test ara", "Search tests")} />
+{#if !groups.length}<p class="muted">"{q}{L("\" için test bulunamadı.", "\": no matching test.")}</p>{/if}
 
 {#each groups as g}
   <section>
@@ -25,8 +26,8 @@
       {#each g.tests as t}
         <a class="item" class:par={t.meta.parametric} href="#/test/{t.meta.id}">
           <b>{t.meta.name}{#if t.meta.parametric} <span class="ptag">parametrik</span>{/if}</b>
-          {#if t.meta.parametricAlternative}<span class="alt">Parametrik karşılığı: {t.meta.parametricAlternative}</span>{/if}
-          {#if t.meta.nonparametricAlternative}<span class="alt">Parametrik olmayan karşılığı: {t.meta.nonparametricAlternative}</span>{/if}
+          {#if t.meta.parametricAlternative}<span class="alt">{L("Parametrik karşılığı:", "Parametric counterpart:")} {t.meta.parametricAlternative}</span>{/if}
+          {#if t.meta.nonparametricAlternative}<span class="alt">{L("Parametrik olmayan karşılığı:", "Nonparametric counterpart:")} {t.meta.nonparametricAlternative}</span>{/if}
         </a>
       {/each}
     </div>
@@ -34,7 +35,7 @@
 {/each}
 
 {#if soon.length}
-  <p class="soon">Yakında: {soon.join(', ')}.</p>
+  <p class="soon">{L("Yakında:", "Coming soon:")} {soon.join(', ')}.</p>
 {/if}
 
 

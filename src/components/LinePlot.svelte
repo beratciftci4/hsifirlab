@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { L } from '../i18n';
   import type { LinesSpec } from '../core/types';
   import { fmt } from '../core/utils/format';
 
@@ -27,7 +28,7 @@
 </script>
 
 <figure class="lp">
-  <svg viewBox="0 0 {W} {H}" role="img" aria-label="Etkileşim grafiği">
+  <svg viewBox="0 0 {W} {H}" role="img" aria-label={L("Etkileşim grafiği", "Interaction plot")}>
     {#each v.yt as t}
       <line x1={PL} x2={W - PR} y1={t.p} y2={t.p} class="grid" />
       <text x={PL - 6} y={t.p + 4} class="tick" text-anchor="end">{t.l}</text>
@@ -42,7 +43,7 @@
   </svg>
   <figcaption>
     {#each v.lines as l}<span class="key" style="background:{l.color}"></span> {l.label}{/each}
-    <span class="muted">· hücre ortalamaları</span>
+    <span class="muted">{L("· hücre ortalamaları", "· cell means")}</span>
   </figcaption>
 </figure>
 

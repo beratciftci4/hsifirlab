@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { L } from '../i18n';
   import type { Solution } from '../core/types';
   import Tex from './Tex.svelte';
   import DistChart from './DistChart.svelte';
@@ -14,10 +15,10 @@
     let embedded = false;
     try { embedded = window.self !== window.top; } catch { embedded = true; }
     if (embedded) {
-      printMsg = 'Bu önizlemede yazdırma kapalı. Yayındaki sitede bu düğme çözümü yazdırır ya da PDF olarak kaydeder.';
+      printMsg = L('Bu önizlemede yazdırma kapalı. Yayındaki sitede bu düğme çözümü yazdırır ya da PDF olarak kaydeder.', 'Printing is disabled in this preview. On the published site this button prints the solution or saves it as PDF.');
       return;
     }
-    try { window.print(); } catch { printMsg = 'Tarayıcı yazdırmaya izin vermedi.'; }
+    try { window.print(); } catch { printMsg = L('Tarayıcı yazdırmaya izin vermedi.', 'The browser did not allow printing.'); }
   }
 
   async function copyR() {
@@ -30,53 +31,53 @@
 </script>
 
 <div class="toolbar no-print">
-  <button class="ghost dark" onclick={printSolution}>Yazdır / PDF olarak kaydet</button>
+  <button class="ghost dark" onclick={printSolution}>{L("Yazdır / PDF olarak kaydet", "Print / Save as PDF")}</button>
   {#if printMsg}<span class="muted small">{printMsg}</span>{/if}
 </div>
 
 <section class="summary" class:reject={s.decision === 'reject'}>
-  <div class="kpi"><span>İstatistik</span><strong><Tex src={s.statistic.tex} /></strong></div>
-  <div class="kpi"><span>p-değeri</span><strong>{fmtP(s.pValue)}</strong></div>
-  <div class="kpi"><span>Kritik değer</span><strong>{s.rejection.critical}</strong></div>
-  <div class="verdict">{s.decision === 'reject' ? 'H₀ reddedilir' : 'H₀ reddedilemez'}</div>
+  <div class="kpi"><span>{L("İstatistik", "Statistic")}</span><strong><Tex src={s.statistic.tex} /></strong></div>
+  <div class="kpi"><span>{L("p-değeri", "p-value")}</span><strong>{fmtP(s.pValue)}</strong></div>
+  <div class="kpi"><span>{L("Kritik değer", "Critical value")}</span><strong>{s.rejection.critical}</strong></div>
+  <div class="verdict">{s.decision === 'reject' ? L('H₀ reddedilir', 'Reject H₀') : L('H₀ reddedilemez', 'Fail to reject H₀')}</div>
 </section>
 
 {#each s.warnings as w}
-  <div class="callout warn"><b>Dikkat:</b> {w}</div>
+  <div class="callout warn"><b>{L("Dikkat:", "Note:")}</b> {w}</div>
 {/each}
 
 <ol class="stages">
   <li class="stage s1">
-    <h3><span class="num">1</span> Hipotezler</h3>
+    <h3><span class="num">1</span> {L("Hipotezler", "Hypotheses")}</h3>
     <p>{s.hypotheses.verbal}</p>
     <Tex display src={`${s.hypotheses.h0} \\qquad ${s.hypotheses.h1}`} />
   </li>
 
   <li class="stage s2">
-    <h3><span class="num">2</span> İstatistiksel test ve gerekçe</h3>
+    <h3><span class="num">2</span> {L("İstatistiksel test ve gerekçe", "Statistical test and justification")}</h3>
     <p><b>{s.testChoice.name}.</b> {s.testChoice.reason}</p>
   </li>
 
   <li class="stage s3">
-    <h3><span class="num">3</span> Anlamlılık düzeyi ve örneklem</h3>
+    <h3><span class="num">3</span> {L("Anlamlılık düzeyi ve örneklem", "Significance level and sample")}</h3>
     <p>{s.alphaAndN.text}</p>
   </li>
 
   <li class="stage s4">
-    <h3><span class="num">4</span> Örnekleme dağılımı</h3>
+    <h3><span class="num">4</span> {L("Örnekleme dağılımı", "Sampling distribution")}</h3>
     <p>{s.samplingDist.text}</p>
     {#if s.samplingDist.tex}<Tex display src={s.samplingDist.tex} />{/if}
   </li>
 
   <li class="stage s5">
-    <h3><span class="num">5</span> Ret bölgesi ve kritik değer</h3>
+    <h3><span class="num">5</span> {L("Ret bölgesi ve kritik değer", "Rejection region and critical value")}</h3>
     <p>{s.rejection.text}</p>
     {#if s.rejection.tex}<Tex display src={s.rejection.tex} />{/if}
     {#if s.chart}<DistChart spec={s.chart} />{/if}
   </li>
 
   <li class="stage s6">
-    <h3><span class="num">6</span> İşlemler, karar ve yorum</h3>
+    <h3><span class="num">6</span> {L("İşlemler, karar ve yorum", "Calculations, decision and interpretation")}</h3>
     {#each s.steps as st}
       <div class="substep">
         <h4>{st.title}</h4>
@@ -99,15 +100,15 @@
       </div>
     {/each}
     <div class="decision" class:reject={s.decision === 'reject'}>
-      <b>Karar ve yorum:</b> {s.interpretation}
+      <b>{L("Karar ve yorum:", "Decision and interpretation:")}</b> {s.interpretation}
     </div>
-    {#if s.effectSize}<p class="muted small">Etki büyüklüğü: {s.effectSize.text}</p>{/if}
+    {#if s.effectSize}<p class="muted small">{L("Etki büyüklüğü:", "Effect size:")} {s.effectSize.text}</p>{/if}
   </li>
 </ol>
 
 <details class="rcode no-print">
-  <summary>R ile doğrula</summary>
-  <div class="rhead"><button class="ghost" onclick={copyR}>{copied ? 'Kopyalandı ✓' : 'Kodu kopyala'}</button></div>
+  <summary>{L("R ile doğrula", "Verify with R")}</summary>
+  <div class="rhead"><button class="ghost" onclick={copyR}>{copied ? L('Kopyalandı ✓', 'Copied ✓') : L('Kodu kopyala', 'Copy code')}</button></div>
   <pre><code>{s.rCode}</code></pre>
 </details>
 

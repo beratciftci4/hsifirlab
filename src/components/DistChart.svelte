@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { L } from '../i18n';
   import type { ChartSpec } from '../core/types';
   import { dnorm } from '../core/distributions/normal';
   import { dchisq, dt, df_ } from '../core/distributions/continuous';
@@ -122,19 +123,19 @@
   }
 
   const distName = $derived(
-    spec.kind === 'ecdf' ? 'Birikimli dağılım fonksiyonları' :
+    spec.kind === 'ecdf' ? L('Birikimli dağılım fonksiyonları', 'Cumulative distribution functions') :
     spec.kind === 'discrete'
-      ? `H₀ altında ${spec.xLabel} için kesin dağılım`
-      : spec.dist === 'normal' ? 'Standart normal dağılım'
-      : spec.dist === 't' ? `t dağılımı (sd = ${spec.df})`
-      : spec.dist === 'f' ? `F dağılımı (sd = ${spec.df}, ${spec.df2})`
-      : `Ki-kare dağılımı (sd = ${spec.df})`,
+      ? L(`H₀ altında ${spec.xLabel} için kesin dağılım`, `Exact distribution of ${spec.xLabel} under H₀`)
+      : spec.dist === 'normal' ? L('Standart normal dağılım', 'Standard normal distribution')
+      : spec.dist === 't' ? L(`t dağılımı (sd = ${spec.df})`, `t distribution (df = ${spec.df})`)
+      : spec.dist === 'f' ? L(`F dağılımı (sd = ${spec.df}, ${spec.df2})`, `F distribution (df = ${spec.df}, ${spec.df2})`)
+      : L(`Ki-kare dağılımı (sd = ${spec.df})`, `Chi-square distribution (df = ${spec.df})`),
   );
   const obsLeft = $derived(view.obsX > W * 0.6);
 </script>
 
 <figure class="chart">
-  <svg viewBox="0 0 {W} {H}" role="img" aria-label="Örnekleme dağılımı ve ret bölgesi">
+  <svg viewBox="0 0 {W} {H}" role="img" aria-label={L("Örnekleme dağılımı ve ret bölgesi", "Sampling distribution and rejection region")}>
     {#if view.kind === 'ecdf' && spec.kind === 'ecdf'}
       {#each view.yTicks as t}
         <line x1={PL} x2={W - PR} y1={t.y} y2={t.y} class="grid" />
@@ -155,7 +156,7 @@
         <text x={t.x} y={PT + ih + 15} class="tick">{t.label}</text>
       {/each}
       <line x1={view.obsX} x2={view.obsX} y1={PT - 6} y2={PT + ih} class="obsline" />
-      <text x={view.obsX} y={PT - 8} class="obslabel" dx={obsLeft ? -4 : 4} text-anchor={obsLeft ? 'end' : 'start'}>gözlenen {spec.xLabel} = {fmt(spec.observed, 4)}</text>
+      <text x={view.obsX} y={PT - 8} class="obslabel" dx={obsLeft ? -4 : 4} text-anchor={obsLeft ? 'end' : 'start'}>{L("gözlenen", "observed")} {spec.xLabel} = {fmt(spec.observed, 4)}</text>
     {:else if view.kind === 'continuous' && spec.kind === 'continuous'}
       <defs><clipPath id={clipId}><rect x={PL} y={PT - 2} width={iw} height={ih + 4} /></clipPath></defs>
       <g clip-path="url(#{clipId})">
@@ -180,10 +181,10 @@
     {#if spec.kind === 'ecdf'}
       {#each spec.samples as smp, i}<span class="key k{i}"></span> {smp.label}{/each}
       {#if spec.curve}<span class="key kc"></span> {spec.curve.label}{/if}
-      <span class="key kd"></span> En büyük fark D
+      <span class="key kd"></span> {L("En büyük fark D", "Largest difference D")}
     {:else}
-    <span class="key rej"></span> {spec.kind === 'discrete' && spec.rejectLabel ? spec.rejectLabel : 'Ret bölgesi'}
-    <span class="key obs"></span> Gözlenen değer
+    <span class="key rej"></span> {spec.kind === 'discrete' && spec.rejectLabel ? spec.rejectLabel : L('Ret bölgesi', 'Rejection region')}
+    <span class="key obs"></span> {L("Gözlenen değer", "Observed value")}
     <span class="muted">· {distName}</span>
     {/if}
   </figcaption>

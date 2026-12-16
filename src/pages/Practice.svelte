@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { L } from '../i18n';
   import { generators, PRACTICE_IDS, compatible, type Exercise } from '../practice/generators';
   import { getTest } from '../tests/registry';
   import SolutionView from '../components/SolutionView.svelte';
@@ -52,7 +53,7 @@
     error = '';
     let v: number;
     try { v = parseNumber(statText, sol.statistic.name); } catch (e) { error = (e as Error).message; return; }
-    if (!decision) { error = 'Kararını seç.'; return; }
+    if (!decision) { error = L('Kararını seç.', 'Choose your decision.'); return; }
     const truth = sol.statistic.value;
     const tol = Math.max(0.01, Math.abs(truth) * 0.01);
     const statOk = Math.abs(v - truth) <= tol || (Math.abs(truth) > 1e9 && Math.abs(v) > 1e3 && Math.sign(v) === Math.sign(truth));
@@ -70,21 +71,21 @@
 </script>
 
 <header class="ph">
-  <h1>Alıştırma</h1>
-  <p class="muted">Rastgele bir soru çöz: test istatistiğini hesapla, kararını ver, sonra adım adım çözümle karşılaştır.</p>
+  <h1>{L("Alıştırma", "Practice")}</h1>
+  <p class="muted">{L("Rastgele bir soru çöz: test istatistiğini hesapla, kararını ver, sonra adım adım çözümle karşılaştır.", "Solve a random question: compute the test statistic, make your decision, then compare with the step-by-step solution.")}</p>
 </header>
 
 <section class="card controls">
   <label class="sel">
-    <span>Test</span>
+    <span>{L("Test", "Test")}</span>
     <select bind:value={choice} onchange={() => (ex = null)}>
-      <option value="mix">Karışık (önce testi sen seç)</option>
+      <option value="mix">{L("Karışık (önce testi sen seç)", "Mixed (you choose the test first)")}</option>
       {#each PRACTICE_IDS as id}<option value={id}>{titleOf(id)}</option>{/each}
     </select>
   </label>
-  <button class="primary" onclick={next}>{ex ? 'Yeni soru' : 'Soru üret'}</button>
-  <span class="score" title="Bu tarayıcıdaki doğru / toplam">Skor: <b>{score.right}</b> / {score.total}
-    {#if score.total}<button class="link" onclick={resetScore}>sıfırla</button>{/if}</span>
+  <button class="primary" onclick={next}>{ex ? L('Yeni soru', 'New question') : L('Soru üret', 'Generate question')}</button>
+  <span class="score" title={L("Bu tarayıcıdaki doğru / toplam", "Correct / total in this browser")}>{L("Skor:", "Score:")} <b>{score.right}</b> / {score.total}
+    {#if score.total}<button class="link" onclick={resetScore}>{L("sıfırla", "reset")}</button>{/if}</span>
 </section>
 
 {#if ex && sol}
@@ -114,7 +115,7 @@
 
     {#if isMix}
       <div class="block">
-        <h3>1. Hangi test uygun?</h3>
+        <h3>{L("1. Hangi test uygun?", "1. Which test is appropriate?")}</h3>
         <div class="opts">
           {#each options as o}
             <button class="opt" class:on={pickedTest === o}
@@ -126,34 +127,34 @@
     {/if}
 
     {#if testOk}
-      {#if isMix && pickedTest !== key}<p class="err">Doğru test: {titleOf(key)}. Bu testle devam et.</p>{/if}
-      {#if ex.how}<p class="how"><b>Yöntem:</b> {ex.how}</p>{/if}
-      {#if ex.hint}<p class="muted small">İpucu: {ex.hint}</p>{/if}
+      {#if isMix && pickedTest !== key}<p class="err">{L("Doğru test:", "Correct test:")} {titleOf(key)}{L(". Bu testle devam et.", ". Continue with this test.")}</p>{/if}
+      {#if ex.how}<p class="how"><b>{L("Yöntem:", "Method:")}</b> {ex.how}</p>{/if}
+      {#if ex.hint}<p class="muted small">{L("İpucu:", "Hint:")} {ex.hint}</p>{/if}
       <div class="block">
-        <h3>{isMix ? '2. ' : ''}Test istatistiği ve karar</h3>
+        <h3>{isMix ? '2. ' : ''}{L("Test istatistiği ve karar", "Test statistic and decision")}</h3>
         <div class="answer">
           <label class="stat"><span>{sol.statistic.name} =</span>
-            <input inputmode="decimal" placeholder="ör. 2,45" bind:value={statText} disabled={checked}
+            <input inputmode="decimal" placeholder={L("ör. 2,45", "e.g. 2.45")} bind:value={statText} disabled={checked}
               onkeydown={(e) => e.key === 'Enter' && !checked && check()} /></label>
           <div class="dec">
-            <label class="check"><input type="radio" name="dec" value="reject" bind:group={decision} disabled={checked} /> H₀ reddedilir</label>
-            <label class="check"><input type="radio" name="dec" value="fail" bind:group={decision} disabled={checked} /> H₀ reddedilemez</label>
+            <label class="check"><input type="radio" name="dec" value="reject" bind:group={decision} disabled={checked} /> {L("H₀ reddedilir", "Reject H₀")}</label>
+            <label class="check"><input type="radio" name="dec" value="fail" bind:group={decision} disabled={checked} /> {L("H₀ reddedilemez", "Fail to reject H₀")}</label>
           </div>
-          {#if !checked}<button class="primary" onclick={check}>Kontrol et</button>{/if}
+          {#if !checked}<button class="primary" onclick={check}>{L("Kontrol et", "Check")}</button>{/if}
         </div>
-        <p class="muted small">Ondalık için virgül ya da nokta kullanabilirsin; 2 basamak yeterli.</p>
+        <p class="muted small">{L("Ondalık için virgül ya da nokta kullanabilirsin; 2 basamak yeterli.", "You can use a dot or a comma as the decimal separator; 2 decimals are enough.")}</p>
         {#if error}<p class="err">{error}</p>{/if}
       </div>
     {/if}
 
     {#if checked && result}
       <div class="fb" class:allok={result.stat && result.dec && result.test !== false}>
-        {#if result.test !== null}<p>{result.test ? '✅' : '❌'} Test: {result.test ? 'doğru' : `doğrusu ${titleOf(key)}`}</p>{/if}
+        {#if result.test !== null}<p>{result.test ? '✅' : '❌'} {L("Test:", "Test:")} {result.test ? L('doğru', 'correct') : L(`doğrusu ${titleOf(key)}`, `the correct one is ${titleOf(key)}`)}</p>{/if}
         <p>{result.stat ? '✅' : '❌'} {sol.statistic.name} = {fmt(sol.statistic.value, 4)}</p>
-        <p>{result.dec ? '✅' : '❌'} Karar: H₀ {sol.decision === 'reject' ? 'reddedilir' : 'reddedilemez'}</p>
+        <p>{result.dec ? '✅' : '❌'} {L("Karar: H₀", "Decision: H₀")} {sol.decision === 'reject' ? L('reddedilir', 'rejected') : L('reddedilemez', 'not rejected')}</p>
         <div class="fbbtn">
-          <button onclick={() => (showSolution = !showSolution)}>{showSolution ? 'Çözümü gizle' : 'Adım adım çözümü göster'}</button>
-          <button class="primary" onclick={next}>Yeni soru</button>
+          <button onclick={() => (showSolution = !showSolution)}>{showSolution ? L('Çözümü gizle', 'Hide solution') : L('Adım adım çözümü göster', 'Show step-by-step solution')}</button>
+          <button class="primary" onclick={next}>{L("Yeni soru", "New question")}</button>
         </div>
       </div>
     {/if}

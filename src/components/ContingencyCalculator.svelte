@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { L } from '../i18n';
   // Kontenjans tablosu girişi (ki-kare, Fisher; ileride McNemar). Izgara + Excel'den yapıştırma.
   import type { TestModule, Solution, Alternative } from '../core/types';
   import CalcShell from './CalcShell.svelte';
@@ -22,7 +23,7 @@
   let solution = $state<Solution | null>(null);
   let error = $state('');
 
-  const altLabels = { 'two.sided': 'Çift yönlü (OR ≠ 1)', less: 'Sol kuyruk (OR < 1)', greater: 'Sağ kuyruk (OR > 1)' } as const;
+  const altLabels = { 'two.sided': L('Çift yönlü (OR ≠ 1)', 'Two-sided (OR ≠ 1)'), less: L('Sol kuyruk (OR < 1)', 'Left-tailed (OR < 1)'), greater: L('Sağ kuyruk (OR > 1)', 'Right-tailed (OR > 1)') } as const;
 
   function resize(r: number, c: number) {
     r = Math.max(2, Math.min(8, r)); c = Math.max(2, Math.min(8, c));
@@ -49,13 +50,13 @@
     const body = hasRowNames ? grid.map((r) => r.slice(1)) : grid;
     if (hasRowNames && header.length === body[0].length + 1) header = header.slice(1);
     const r = body.length, c = Math.max(...body.map((x) => x.length));
-    if (r < 2 || c < 2 || r > 8 || c > 8) { pasteMsg = 'Tablo 2 × 2 ile 8 × 8 arasında olmalı.'; return; }
-    if (fixed && (r !== fixed[0] || c !== fixed[1])) { pasteMsg = `Bu test için tablo ${fixed[0]} × ${fixed[1]} olmalı.`; return; }
+    if (r < 2 || c < 2 || r > 8 || c > 8) { pasteMsg = L('Tablo 2 × 2 ile 8 × 8 arasında olmalı.', 'The table must be between 2 × 2 and 8 × 8.'); return; }
+    if (fixed && (r !== fixed[0] || c !== fixed[1])) { pasteMsg = L(`Bu test için tablo ${fixed[0]} × ${fixed[1]} olmalı.`, `This test needs a ${fixed[0]} × ${fixed[1]} table.`); return; }
     rows = r; cols = c;
     cells = body.map((row) => Array.from({ length: c }, (_, j) => row[j] ?? ''));
     rowNames = Array.from({ length: r }, (_, i) => names[i] ?? '');
     colNames = Array.from({ length: c }, (_, j) => header[j] ?? '');
-    pasteMsg = `${r} × ${c} tablo yüklendi.`;
+    pasteMsg = L(`${r} × ${c} tablo yüklendi.`, `${r} × ${c} table loaded.`);
   }
 
   function loadExample(i: number) {
@@ -74,7 +75,7 @@
 
   function solve() {
     const table = cells.map((row) => row.map((v) => (v.trim() === '' ? NaN : Number(v.replace(',', '.')))));
-    if (table.flat().some((v) => Number.isNaN(v))) { error = 'Tablodaki tüm hücreleri doldurun (boş hücreye 0 yazın).'; solution = null; return; }
+    if (table.flat().some((v) => Number.isNaN(v))) { error = L('Tablodaki tüm hücreleri doldurun (boş hücreye 0 yazın).', 'Fill in every cell of the table (write 0 for an empty cell).'); solution = null; return; }
     ({ solution, error } = runSolve(test, {
       table, rowNames, colNames, alpha, correct, alternative, design, method, labels: { rowVar, colVar },
     }));
@@ -86,9 +87,9 @@
   function fromCsv(r: CsvResult): string | void {
     if (r.kind !== 'crosstab') return;
     const R = r.table.length, C = r.table[0]?.length ?? 0;
-    if (R < 2 || C < 2) return 'Her iki değişkende de en az iki kategori olmalı.';
-    if (R > 8 || C > 8) return 'Tablo en fazla 8 × 8 olabilir.';
-    if (fixed && (R !== fixed[0] || C !== fixed[1])) return `Bu test ${fixed[0]} × ${fixed[1]} tablo gerektirir; dosyadan ${R} × ${C} tablo çıktı.`;
+    if (R < 2 || C < 2) return L('Her iki değişkende de en az iki kategori olmalı.', 'Both variables need at least two categories.');
+    if (R > 8 || C > 8) return L('Tablo en fazla 8 × 8 olabilir.', 'The table can be at most 8 × 8.');
+    if (fixed && (R !== fixed[0] || C !== fixed[1])) return L(`Bu test ${fixed[0]} × ${fixed[1]} tablo gerektirir; dosyadan ${R} × ${C} tablo çıktı.`, `This test needs a ${fixed[0]} × ${fixed[1]} table; the file gave a ${R} × ${C} table.`);
     rows = R; cols = C;
     cells = r.table.map((row) => row.map(String));
     rowNames = [...r.rowNames]; colNames = [...r.colNames];
@@ -99,53 +100,53 @@
 <CalcShell {test} {story} {error} {solution} onexample={loadExample} onsolve={solve}>
   {#if ctl.design}
     <div class="seg">
-      <button type="button" class:on={design === 'independence'} onclick={() => (design = 'independence')}>Bağımsızlık</button>
-      <button type="button" class:on={design === 'homogeneity'} onclick={() => (design = 'homogeneity')}>Homojenlik</button>
+      <button type="button" class:on={design === 'independence'} onclick={() => (design = 'independence')}>{L("Bağımsızlık", "Independence")}</button>
+      <button type="button" class:on={design === 'homogeneity'} onclick={() => (design = 'homogeneity')}>{L("Homojenlik", "Homogeneity")}</button>
     </div>
     <p class="hint">
       {design === 'independence'
-        ? 'Tek örneklemde iki kategorik değişken birlikte gözlendi: değişkenler bağımsız mı?'
-        : 'Satırlar ayrı ayrı örneklenen gruplar: grupların kategorilere dağılımı aynı mı?'}
+        ? L('Tek örneklemde iki kategorik değişken birlikte gözlendi: değişkenler bağımsız mı?', 'Two categorical variables observed together in one sample: are they independent?')
+        : L('Satırlar ayrı ayrı örneklenen gruplar: grupların kategorilere dağılımı aynı mı?', 'Rows are separately sampled groups: do the groups have the same distribution over the categories?')}
     </p>
   {/if}
 
   <div class="grid2">
-    <label><span>Satır değişkeni</span><input bind:value={rowVar} placeholder={design === 'homogeneity' ? 'ör. Fakülte (gruplar)' : 'ör. Kurs'} /></label>
-    <label><span>Sütun değişkeni</span><input bind:value={colVar} placeholder="ör. Sınav sonucu" /></label>
+    <label><span>{L("Satır değişkeni", "Row variable")}</span><input bind:value={rowVar} placeholder={design === 'homogeneity' ? L('ör. Fakülte (gruplar)', 'e.g. Faculty (groups)') : L('ör. Kurs', 'e.g. Course')} /></label>
+    <label><span>{L("Sütun değişkeni", "Column variable")}</span><input bind:value={colVar} placeholder={L("ör. Sınav sonucu", "e.g. Exam result")} /></label>
   </div>
 
   {#if !fixed}
     <div class="dims">
-      <span>Satır <button type="button" class="mini" onclick={() => resize(rows - 1, cols)}>−</button> <b>{rows}</b> <button type="button" class="mini" onclick={() => resize(rows + 1, cols)}>+</button></span>
-      <span>Sütun <button type="button" class="mini" onclick={() => resize(rows, cols - 1)}>−</button> <b>{cols}</b> <button type="button" class="mini" onclick={() => resize(rows, cols + 1)}>+</button></span>
+      <span>{L("Satır", "Rows")} <button type="button" class="mini" onclick={() => resize(rows - 1, cols)}>−</button> <b>{rows}</b> <button type="button" class="mini" onclick={() => resize(rows + 1, cols)}>+</button></span>
+      <span>{L("Sütun", "Columns")} <button type="button" class="mini" onclick={() => resize(rows, cols - 1)}>−</button> <b>{cols}</b> <button type="button" class="mini" onclick={() => resize(rows, cols + 1)}>+</button></span>
     </div>
   {:else}
-    <p class="hint">Bu test {fixed[0]} × {fixed[1]} tablo kullanır.</p>
+    <p class="hint">{L("Bu test", "This test uses a")} {fixed[0]} × {fixed[1]} {L("tablo kullanır.", "table.")}</p>
   {/if}
 
   <div class="grid-wrap">
     <table class="ct">
       <thead>
         <tr>
-          <th class="corner">{rowVar || 'Satır'} \ {colVar || 'Sütun'}</th>
+          <th class="corner">{rowVar || L('Satır', 'Row')} \ {colVar || L('Sütun', 'Column')}</th>
           {#each colNames as _, j}
-            <th><input class="name" bind:value={colNames[j]} placeholder={`Sütun ${j + 1}`} aria-label={`${j + 1}. sütun adı`} /></th>
+            <th><input class="name" bind:value={colNames[j]} placeholder={L(`Sütun ${j + 1}`, `Column ${j + 1}`)} aria-label={L(`${j + 1}. sütun adı`, `Name of column ${j + 1}`)} /></th>
           {/each}
-          <th class="tot">Toplam</th>
+          <th class="tot">{L("Toplam", "Total")}</th>
         </tr>
       </thead>
       <tbody>
         {#each cells as row, i}
           <tr>
-            <th><input class="name" bind:value={rowNames[i]} placeholder={`Satır ${i + 1}`} aria-label={`${i + 1}. satır adı`} /></th>
+            <th><input class="name" bind:value={rowNames[i]} placeholder={L(`Satır ${i + 1}`, `Row ${i + 1}`)} aria-label={L(`${i + 1}. satır adı`, `Name of row ${i + 1}`)} /></th>
             {#each row as _, j}
-              <td><input class="cell" inputmode="numeric" bind:value={cells[i][j]} aria-label={`Hücre ${i + 1}, ${j + 1}`} /></td>
+              <td><input class="cell" inputmode="numeric" bind:value={cells[i][j]} aria-label={L(`Hücre ${i + 1}, ${j + 1}`, `Cell ${i + 1}, ${j + 1}`)} /></td>
             {/each}
             <td class="tot">{rowTotals[i]}</td>
           </tr>
         {/each}
         <tr class="totrow">
-          <th>Toplam</th>
+          <th>{L("Toplam", "Total")}</th>
           {#each colTotals as v}<td class="tot">{v}</td>{/each}
           <td class="tot"><b>{total}</b></td>
         </tr>
@@ -154,10 +155,10 @@
   </div>
 
   <details class="paste">
-    <summary>Excel / Google Sheets'ten yapıştır</summary>
-    <p class="hint">Tabloyu (isteğe bağlı başlık satırı ve satır adlarıyla) kopyalayıp buraya yapıştırın.</p>
-    <textarea rows="4" bind:value={pasteText} placeholder={'\tGeçti\tKaldı\nKatıldı\t30\t10\nKatılmadı\t20\t25'}></textarea>
-    <div class="pasterow"><button type="button" class="chip" onclick={applyPaste}>Tabloya aktar</button> <span class="muted">{pasteMsg}</span></div>
+    <summary>{L("Excel / Google Sheets'ten yapıştır", "Paste from Excel / Google Sheets")}</summary>
+    <p class="hint">{L("Tabloyu (isteğe bağlı başlık satırı ve satır adlarıyla) kopyalayıp buraya yapıştırın.", "Copy the table (optionally with a header row and row names) and paste it here.")}</p>
+    <textarea rows="4" bind:value={pasteText} placeholder={L('\tGeçti\tKaldı\nKatıldı\t30\t10\nKatılmadı\t20\t25', '\tPassed\tFailed\nAttended\t30\t10\nDid not attend\t20\t25')}></textarea>
+    <div class="pasterow"><button type="button" class="chip" onclick={applyPaste}>{L("Tabloya aktar", "Fill table")}</button> <span class="muted">{pasteMsg}</span></div>
   </details>
 
   <CsvImport need={'crosstab'} onload={fromCsv} />

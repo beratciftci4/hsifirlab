@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { L } from '../i18n';
   // Hesaplayıcı iskeleti: örnek veri düğmeleri, hikâye, form çerçevesi, hata ve çözüm.
   // Her giriş formu kendi alanlarını children ile verir.
   import type { Snippet } from 'svelte';
@@ -26,7 +27,7 @@
 
 {#if test.example?.length}
   <div class="examples">
-    <span class="muted">Örnek veri:</span>
+    <span class="muted">{L("Örnek veri:", "Example data:")}</span>
     {#each test.example as ex, i}
       <button class="chip" onclick={() => onexample(i)}>{ex.label}</button>
     {/each}
@@ -37,7 +38,7 @@
 <form class="card form" onsubmit={(e) => { e.preventDefault(); onsolve(); }}>
   {@render children()}
   {#if error}<div class="callout err">{error}</div>{/if}
-  <button class="primary" type="submit">Adım adım çöz</button>
+  <button class="primary" type="submit">{L("Adım adım çöz", "Solve step by step")}</button>
 </form>
 
 {#if solution}

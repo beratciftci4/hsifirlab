@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { L } from '../i18n';
   import type { ScatterSpec } from '../core/types';
   import { fmt } from '../core/utils/format';
 
@@ -38,7 +39,7 @@
 </script>
 
 <figure class="sc">
-  <svg viewBox="0 0 {W} {H}" role="img" aria-label="Saçılım grafiği">
+  <svg viewBox="0 0 {W} {H}" role="img" aria-label={L("Saçılım grafiği", "Scatter plot")}>
     <defs><clipPath id={clipId}><rect x={PL} y={PT} width={iw} height={ih} /></clipPath></defs>
     {#each v.yt as t}
       <line x1={PL} x2={W - PR} y1={t.p} y2={t.p} class="grid" />
@@ -51,7 +52,7 @@
     {#each v.pts as p}<circle cx={p.cx} cy={p.cy} r="4.5" class="pt" />{/each}
     <text x={PL + iw / 2} y={H - 4} class="lab" text-anchor="middle">{spec.xLabel}</text>
   </svg>
-  <figcaption><span class="key kp"></span> Gözlemler ({spec.yLabel} – {spec.xLabel}){#if spec.line}<span class="key kl"></span> {spec.line.label}{/if}</figcaption>
+  <figcaption><span class="key kp"></span> {L("Gözlemler (", "Observations (")}{spec.yLabel} – {spec.xLabel}){#if spec.line}<span class="key kl"></span> {spec.line.label}{/if}</figcaption>
 </figure>
 
 <style>

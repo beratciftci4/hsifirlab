@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { L } from '../i18n';
   import { tree, START, type Question, type Result } from '../wizard/tree';
   import { getTest } from '../tests/registry';
 
@@ -28,15 +29,15 @@
   }
 </script>
 
-<h1>Hangi test?</h1>
-<p class="muted lead">Birkaç soruyu yanıtla; uygun testi, seçilme nedenini ve parametrik karşılığını gösterelim.</p>
+<h1>{L("Hangi test?", "Which test?")}</h1>
+<p class="muted lead">{L("Birkaç soruyu yanıtla; uygun testi, seçilme nedenini ve parametrik karşılığını gösterelim.", "Answer a few questions; we will show the right test, why it fits and its parametric counterpart.")}</p>
 
 {#if history.length}
   <ol class="trail">
     {#each history as h, k}
       {@const q = tree[h.id] as Question}
       <li>
-        <button onclick={() => backTo(k)} title="Bu adıma dön">
+        <button onclick={() => backTo(k)} title={L("Bu adıma dön", "Go back to this step")}>
           <span class="tstep">{q.step}</span>
           <span class="tval">{q.options[h.choice].label}</span>
         </button>
@@ -47,7 +48,7 @@
 
 {#if node.kind === 'q'}
   <section class="card qcard">
-    <div class="qhead"><span class="badge">Adım {stepNo}</span> <span class="muted">{node.step}</span></div>
+    <div class="qhead"><span class="badge">{L("Adım", "Step")} {stepNo}</span> <span class="muted">{node.step}</span></div>
     <h2>{node.question}</h2>
     {#if node.help}<p class="help">{node.help}</p>{/if}
     <div class="opts">
@@ -60,20 +61,20 @@
     </div>
   </section>
   {#if history.length}
-    <button class="ghostlink" onclick={() => backTo(history.length - 1)}>← Önceki soru</button>
+    <button class="ghostlink" onclick={() => backTo(history.length - 1)}>{L("← Önceki soru", "← Previous question")}</button>
   {/if}
 {:else}
   {@const ready = node.testId && getTest(node.testId)}
   <section class="card result">
-    <span class="badge ok">Önerilen test</span>
+    <span class="badge ok">{L("Önerilen test", "Recommended test")}</span>
     <h2>{node.test}</h2>
     <p>{node.reason}</p>
 
     {#if node.parametric}
-      <p class="param"><b>Parametrik karşılığı:</b> {node.parametric}</p>
+      <p class="param"><b>{L("Parametrik karşılığı:", "Parametric counterpart:")}</b> {node.parametric}</p>
     {/if}
     {#if node.alternatives?.length}
-      <div class="alts"><b>Ayrıca düşünülebilir:</b>
+      <div class="alts"><b>{L("Ayrıca düşünülebilir:", "Also consider:")}</b>
         <ul>{#each node.alternatives as a}<li>{a}</li>{/each}</ul>
       </div>
     {/if}
@@ -81,15 +82,15 @@
 
     <div class="actions">
       {#if ready}
-        <a class="btn primary" href={testLink(node)}>Hesaplayıcıda aç →</a>
-        <a class="btn" href="#/test/{node.testId}?tab=info">Bilgi kartı</a>
+        <a class="btn primary" href={testLink(node)}>{L("Hesaplayıcıda aç →", "Open in calculator →")}</a>
+        <a class="btn" href="#/test/{node.testId}?tab=info">{L("Bilgi kartı", "Info card")}</a>
       {:else}
-        <span class="soon">Bu test için hesaplayıcı yakında eklenecek.</span>
+        <span class="soon">{L("Bu test için hesaplayıcı yakında eklenecek.", "The calculator for this test is coming soon.")}</span>
       {/if}
-      <button class="btn" onclick={restart}>Baştan başla</button>
+      <button class="btn" onclick={restart}>{L("Baştan başla", "Start over")}</button>
     </div>
   </section>
-  <button class="ghostlink" onclick={() => backTo(history.length - 1)}>← Son seçimi değiştir</button>
+  <button class="ghostlink" onclick={() => backTo(history.length - 1)}>{L("← Son seçimi değiştir", "← Change last answer")}</button>
 {/if}
 
 <style>

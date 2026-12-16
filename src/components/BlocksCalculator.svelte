@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { L } from '../i18n';
   // Blok × koşul tablosu (Friedman, Cochran Q): satır = denek, sütun = koşul.
   import type { TestModule, Solution, Alternative } from '../core/types';
   import CalcShell from './CalcShell.svelte';
@@ -39,11 +40,11 @@
     if (grid[0].some((x) => x && !isNum(x))) { header = grid[0]; grid = grid.slice(1); }
     if (grid.every((r) => !isNum(r[0]))) { grid = grid.map((r) => r.slice(1)); if (header.length > grid[0].length) header = header.slice(1); }
     const nk = Math.max(...grid.map((r) => r.length));
-    if (nk < 2 || grid.length < 2) { pasteMsg = 'En az 2 satır ve 2 sütun gerekir.'; return; }
+    if (nk < 2 || grid.length < 2) { pasteMsg = L('En az 2 satır ve 2 sütun gerekir.', 'At least 2 rows and 2 columns are needed.'); return; }
     k = nk;
     treatments = Array.from({ length: nk }, (_, j) => header[j] ?? '');
     cells = grid.map((r) => Array.from({ length: nk }, (_, j) => r[j] ?? ''));
-    pasteMsg = `${grid.length} blok × ${nk} koşul yüklendi.`;
+    pasteMsg = L(`${grid.length} blok × ${nk} koşul yüklendi.`, `${grid.length} blocks × ${nk} conditions loaded.`);
   }
 
   function loadExample(i: number) {
@@ -62,24 +63,24 @@
   }
   function fromCsv(r: CsvResult): string | void {
     if (r.kind !== 'multi') return;
-    if (r.data.length < 2) return 'En az iki tam satır gerekir.';
+    if (r.data.length < 2) return L('En az iki tam satır gerekir.', 'At least two complete rows are needed.');
     k = r.names.length; treatments = [...r.names];
     cells = r.data.map((row) => row.map((v) => String(v).replace('.', ',')));
   }
 </script>
 
 <CalcShell {test} {story} {error} {solution} onexample={loadExample} onsolve={solve}>
-  <p class="hint">Her satır bir blok (denek), her sütun bir koşuldur. {binary ? 'Hücrelere 1 (evet/başarılı) ya da 0 yazın.' : 'Boş satırlar dikkate alınmaz.'}</p>
+  <p class="hint">{L("Her satır bir blok (denek), her sütun bir koşuldur.", "Each row is a block (subject), each column a condition.")} {binary ? L('Hücrelere 1 (evet/başarılı) ya da 0 yazın.', 'Write 1 (yes/success) or 0 in the cells.') : L('Boş satırlar dikkate alınmaz.', 'Empty rows are ignored.')}</p>
   <div class="dims">
-    <span>Koşul sayısı <button type="button" class="mini" onclick={() => setK(k - 1)}>−</button> <b>{k}</b> <button type="button" class="mini" onclick={() => setK(k + 1)}>+</button></span>
-    <span class="muted">{cells.length} satır</span>
+    <span>{L("Koşul sayısı", "Number of conditions")} <button type="button" class="mini" onclick={() => setK(k - 1)}>−</button> <b>{k}</b> <button type="button" class="mini" onclick={() => setK(k + 1)}>+</button></span>
+    <span class="muted">{cells.length} {L("satır", "rows")}</span>
   </div>
   <div class="grid-wrap">
     <table class="bt">
       <thead>
         <tr>
-          <th>Blok</th>
-          {#each treatments as _, j}<th><input class="name" bind:value={treatments[j]} placeholder={`Koşul ${j + 1}`} aria-label={`${j + 1}. koşul adı`} /></th>{/each}
+          <th>{L("Blok", "Block")}</th>
+          {#each treatments as _, j}<th><input class="name" bind:value={treatments[j]} placeholder={L(`Koşul ${j + 1}`, `Condition ${j + 1}`)} aria-label={L(`${j + 1}. koşul adı`, `Name of condition ${j + 1}`)} /></th>{/each}
           <th></th>
         </tr>
       </thead>
@@ -87,21 +88,21 @@
         {#each cells as row, i}
           <tr>
             <td class="bn">{i + 1}</td>
-            {#each row as _, j}<td><input class="cell" inputmode="decimal" bind:value={cells[i][j]} aria-label={`Blok ${i + 1}, koşul ${j + 1}`} /></td>{/each}
-            <td><button type="button" class="x" onclick={() => removeRow(i)} aria-label="Satırı sil">×</button></td>
+            {#each row as _, j}<td><input class="cell" inputmode="decimal" bind:value={cells[i][j]} aria-label={L(`Blok ${i + 1}, koşul ${j + 1}`, `Block ${i + 1}, condition ${j + 1}`)} /></td>{/each}
+            <td><button type="button" class="x" onclick={() => removeRow(i)} aria-label={L("Satırı sil", "Delete row")}>×</button></td>
           </tr>
         {/each}
       </tbody>
     </table>
   </div>
-  <button type="button" class="chip add" onclick={addRow}>+ Satır ekle</button>
+  <button type="button" class="chip add" onclick={addRow}>{L("+ Satır ekle", "+ Add row")}</button>
   <details class="paste">
-    <summary>Excel / Google Sheets'ten yapıştır</summary>
-    <textarea rows="4" bind:value={pasteText} placeholder={'Video\tOkuma\tAlıştırma\n6\t5\t8\n7\t6\t9'}></textarea>
-    <div class="pasterow"><button type="button" class="chip" onclick={applyPaste}>Tabloya aktar</button> <span class="muted">{pasteMsg}</span></div>
+    <summary>{L("Excel / Google Sheets'ten yapıştır", "Paste from Excel / Google Sheets")}</summary>
+    <textarea rows="4" bind:value={pasteText} placeholder={L('Video\tOkuma\tAlıştırma\n6\t5\t8\n7\t6\t9', 'Video\tReading\tExercise\n6\t5\t8\n7\t6\t9')}></textarea>
+    <div class="pasterow"><button type="button" class="chip" onclick={applyPaste}>{L("Tabloya aktar", "Fill table")}</button> <span class="muted">{pasteMsg}</span></div>
   </details>
   {#if !binary}
-    <label><span>Değişken adı <small class="muted">(yorum için)</small></span><input bind:value={variable} placeholder="ör. anlama puanı" /></label>
+    <label><span>{L("Değişken adı", "Variable name")} <small class="muted">{L("(yorum için)", "(for the interpretation)")}</small></span><input bind:value={variable} placeholder={L("ör. anlama puanı", "e.g. comprehension score")} /></label>
   {/if}
   <CsvImport need={'multi'} onload={fromCsv} />
   <TestOptions meta={test.meta} {altLabels} bind:alternative bind:alpha bind:method bind:correct />

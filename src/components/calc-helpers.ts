@@ -1,4 +1,5 @@
 import { InputError, type Solution, type TestModule } from '../core/types';
+import { L } from '../i18n';
 
 /** compute'u çalıştırır; hatayı kullanıcıya gösterilecek metne çevirir. */
 export function runSolve(test: TestModule, input: unknown): { solution: Solution | null; error: string } {
@@ -9,7 +10,7 @@ export function runSolve(test: TestModule, input: unknown): { solution: Solution
   } catch (e) {
     return {
       solution: null,
-      error: e instanceof InputError ? e.message : 'Beklenmeyen bir hata oluştu: ' + (e as Error).message,
+      error: e instanceof InputError ? e.message : L('Beklenmeyen bir hata oluştu: ', 'An unexpected error occurred: ') + (e as Error).message,
     };
   }
 }
@@ -20,5 +21,5 @@ export function toText(v: number[] | undefined): string {
 }
 
 export function countOf(parse: (t: string) => number[], t: string): string {
-  try { return `${parse(t).length} değer`; } catch { return 'hatalı değer var'; }
+  try { return L(`${parse(t).length} değer`, `${parse(t).length} values`); } catch { return L('hatalı değer var', 'contains invalid values'); }
 }

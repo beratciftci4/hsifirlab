@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { L } from '../i18n';
   // Tek örneklem + teorik dağılım (Kolmogorov-Smirnov tek örneklem).
   import type { TestModule, Solution, Alternative } from '../core/types';
   import { parseNumbers } from '../core/utils/parse';
@@ -17,8 +18,8 @@
   let story = $state('');
   let solution = $state<Solution | null>(null);
   let error = $state('');
-  const altLabels = { 'two.sided': 'Çift yönlü (F ≠ F₀)', less: 'D⁻ (değerler daha büyük: F < F₀)', greater: 'D⁺ (değerler daha küçük: F > F₀)' } as const;
-  const labels = $derived(dist === 'normal' ? ['Ortalama μ', 'Standart sapma σ'] : dist === 'uniform' ? ['Alt sınır a', 'Üst sınır b'] : ['Oran λ']);
+  const altLabels = { 'two.sided': L('Çift yönlü (F ≠ F₀)', 'Two-sided (F ≠ F₀)'), less: L('D⁻ (değerler daha büyük: F < F₀)', 'D⁻ (values larger: F < F₀)'), greater: L('D⁺ (değerler daha küçük: F > F₀)', 'D⁺ (values smaller: F > F₀)') } as const;
+  const labels = $derived(dist === 'normal' ? [L('Ortalama μ', 'Mean μ'), L('Standart sapma σ', 'Standard deviation σ')] : dist === 'uniform' ? [L('Alt sınır a', 'Lower bound a'), L('Üst sınır b', 'Upper bound b')] : [L('Oran λ', 'Rate λ')]);
   const num = (s: string) => (s.trim() === '' ? NaN : Number(s.replace(',', '.')));
 
   function loadExample(i: number) {
@@ -34,7 +35,7 @@
     let input;
     try {
       const params = (dist === 'exponential' ? [num(p1)] : [num(p1), num(p2)]).filter((v) => !Number.isNaN(v));
-      input = { x: parseNumbers(xText, 'Veri'), dist, params, alternative, alpha, method };
+      input = { x: parseNumbers(xText, L('Veri', 'Data')), dist, params, alternative, alpha, method };
     } catch (e) { error = (e as Error).message; solution = null; return; }
     ({ solution, error } = runSolve(test, input));
   }
@@ -45,21 +46,21 @@
 
 <CalcShell {test} {story} {error} {solution} onexample={loadExample} onsolve={solve}>
   <label>
-    <span>Veri <small class="muted">({countOf(parseNumbers, xText)})</small></span>
+    <span>{L("Veri", "Data")} <small class="muted">({countOf(parseNumbers, xText)})</small></span>
     <textarea rows="3" bind:value={xText} placeholder="72  85  64  91 …"></textarea>
   </label>
   <div class="grid3">
-    <label><span>Teorik dağılım (F₀)</span>
+    <label><span>{L("Teorik dağılım (F₀)", "Theoretical distribution (F₀)")}</span>
       <select bind:value={dist}>
         <option value="normal">Normal</option>
-        <option value="uniform">Düzgün (uniform)</option>
-        <option value="exponential">Üstel</option>
+        <option value="uniform">{L("Düzgün (uniform)", "Uniform")}</option>
+        <option value="exponential">{L("Üstel", "Exponential")}</option>
       </select>
     </label>
     <label><span>{labels[0]}</span><input inputmode="decimal" bind:value={p1} /></label>
     {#if labels[1]}<label><span>{labels[1]}</span><input inputmode="decimal" bind:value={p2} /></label>{/if}
   </div>
-  <p class="hint">Parametreler önceden belli olmalı. Boş bırakılırsa veriden tahmin edilir; bu durumda KS sonucu geçerli olmaz (uyarı verilir).</p>
+  <p class="hint">{L("Parametreler önceden belli olmalı. Boş bırakılırsa veriden tahmin edilir; bu durumda KS sonucu geçerli olmaz (uyarı verilir).", "The parameters must be known in advance. If left blank they are estimated from the data; then the KS result is not valid (a warning is shown).")}</p>
   <CsvImport need={'one'} onload={fromCsv} />
   <TestOptions meta={test.meta} {altLabels} bind:alternative bind:alpha bind:method bind:correct />
 </CalcShell>
